@@ -1,62 +1,30 @@
-# Amara Odisha Adventures - Bhubaneswar (?? ??????)
+# Odisha · Roads of Home
 
-A small 3D open-world browser game set in Bhubaneswar, where the player is **Babu**, a newcomer who arrives at Baramunda Bus Terminal, explores the streets on foot, and drives an auto-rickshaw to Master Canteen.
+A 3D browser driving game across a condensed, fictional route inspired by Odisha. Start in Bhubaneswar, visit Pipili, Konark and Puri, then drive to Chilika and a cyclone shelter. Pick any of six stories from the journal or explore in Free Drive.
 
-[![GitHub Pages](https://img.shields.io/badge/Live-GitHub%20Pages-success?style=for-the-badge&logo=github)](https://forbesayush.github.io/odisha-simulator/)
-[![Three.js](https://img.shields.io/badge/Three.js-r128-black?style=for-the-badge&logo=three.js)](https://threejs.org/)
-[![Web Audio API](https://img.shields.io/badge/Audio-Procedural%20Synthesis-orange?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
+## Run locally
 
-?? **Play Live Now:** [https://forbesayush.github.io/odisha-simulator/](https://forbesayush.github.io/odisha-simulator/)  
-?? **Project PRD:** [PRD.md](PRD.md)
+From the repository root, run `node serve.mjs` with Node.js 20 or later and open `http://127.0.0.1:4173/`. No installation is required. Alternatively, serve the contents of `_game/` from a static web server. The game needs a modern browser with WebGL 2. The engine and game assets are included.
 
----
+- **Drive** with WASD or the arrow keys. Press **Space** to brake.
+- **Interact** with marked objectives or board an Ama Bus at a stop by pressing **E**. Alight at a later stop with **E**. The road trip continues with a replacement touring car at the destination.
+- **Change camera** with **C** and recover the car to the road with **R**. The game provides touch controls on mobile.
+- Language, position, and completed missions save in the browser. The camera scenes use text dialogue in Odia, Hindi, and English.
 
-## ?? Core Gameplay & Story Experience
+## Extend the game
 
-1. **Title Screen:** Warm Pattachitra palette, soft relaxing flute and tanpura ambience, language selector (Odia, Hindi, English), and "Tap to Start".
-2. **Opening Arrival Cinematic:** Swooping crane shot over Bhubaneswar dawn into Baramunda Bus Terminal as a green Mo Bus pulls up. Spoken arrival lines with synchronized subtitles.
-3. **Free Roam on Foot:** Walk around Baramunda as Babu wearing an authentic blue check shirt, white lungi with red border, and gamucha.
-4. **Auto Stand Dialogue & Bargaining:** Talk to Babula Bhai at the auto stand. Bargain the fare from ?50 down to ?40 ("???? ????? ?????!") and board the auto.
-5. **Driving Mission "Reach Master Canteen - 1.2 km":**
-   - **Cow Crossing (~800m):** Sacred cow steps onto road; driver shouts *"???! ???? ????! ???? ???!"*. Braking in time gives **+50 XP**; collision costs **-20 XP**.
-   - **Motorcycle Overtake (~500m):** Bike speeds past shouting *"???! ????? ???!"*. Lane discipline gives **+30 XP**.
-   - **Tea Stall Stop (~250m):** Stop for ?10 hot tea for sipping sound, +25 stamina, and turbo speed boost!
-6. **Arrival & Mission Complete:** Crossing into Master Canteen roundabout triggers arrival fanfare, driver & Babu closing lines, score breakdown, and ?100 coins reward.
-7. **Puri Adventure Teaser Map:** Highlights Bhubaneswar to Dhauli to Pipili to Puri Sea Beach for Mission 02!
-8. **City Atlas ([M]):** Interactive 10-sector tactical map with live telemetry and spoken audio guides by the browser speech engine.
-9. **12 Scripted 3D Cutscenes:** Story scenes covering Baramunda, Dahibara, Omfed, Patia, Master Canteen, Lingaraj, Rasulgarh, KIIT, Chhena Poda, Barabati, and Antigravity Zero-G!
+| Module | Contains |
+| --- | --- |
+| `_game/stories.js` | Localized UI, locations, and story objectives. Objectives are surveyed as fractions of the route. |
+| `_game/world.js` | Road spline, terrain, props, landmarks, foliage, and bus stops. |
+| `_game/driving.js` | Fixed-step vehicle and bus motion. |
+| `_game/actors.js` | Touring car, Ama Bus, pedestrians, and visual animation. |
+| `_game/game.js` | Game startup, camera scenes, UI, inputs, audio, and progress. |
 
----
+The layouts and route are an artistic interpretation. The driving model uses engine torque, gearing, drag, braking, and limited tire grip in a simplified vehicle simulation. The bus livery and local architecture are original interpretations.
 
-## ?? Controls
+## Credits
 
-| Action | Desktop Key | Mobile Touch | Function |
-| :--- | :--- | :--- | :--- |
-| **Move / Drive** | `W/A/S/D` | **  ? ?** | Walk on foot / drive vehicle |
-| **Interact / Action** | `E` / `Enter` | **ACT [E]** | Talk to driver, bargain, buy tea |
-| **Brake / Sprint** | `Space` / `Shift`| **BRAKE** | Apply vehicle brakes / sprint on foot |
-| **Open City Atlas** | `M` | **MAP [M]** | Opens 10-sector map with spoken guide |
-| **Play Cutscenes** | `X` | **SCENE [X]** | Watch opening story cutscene |
-| **Advance Cutscene** | `Space` / `Enter`| **?? NEXT** | Next dialogue step |
-| **Skip Cutscene** | `Esc` | **? SKIP** | Skip cutscene |
-| **Vehicle Horn** | `H` | **?? HORN** | Sound auto-rickshaw horn |
-| **Zero-G Mode** | `G` | **?? ZERO-G** | Toggles sandbox antigravity levitation |
-| **Switch Language** | `L` | **?? LANG** | Toggles Odia / Hindi / English |
-
----
-
-## ?? Instant Deployment & Local Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/forbesayush/odisha-simulator.git
-cd odisha-simulator
-
-# Open index.html directly in any browser!
-start index.html
-```
-Or view the live build at **[https://forbesayush.github.io/odisha-simulator/](https://forbesayush.github.io/odisha-simulator/)**.
-
-## v4.0 Upgrade Pack
-
-The repository includes integrated vehicle textures, 128m map streaming, a dynamic day/night cycle, and an adaptive FPS quality governor. See [UPGRADE-PACK-V4.md](UPGRADE-PACK-V4.md) for module purposes, runtime hooks, and verification commands.
+- Kenney, CC0 1.0. [Car Kit](https://kenney.nl/assets/car-kit) sedan model from [shorepine/kenney](https://github.com/shorepine/kenney) and [Nature Kit](https://kenney.nl/assets/nature-kit) palm and oak models from [syuhei176/ai-game-assets](https://github.com/syuhei176/ai-game-assets).
+- [Three.js r170](https://github.com/mrdoob/three.js/tree/r170), MIT. See `_game/vendor/LICENSE`.
+- [Instrument Serif](https://github.com/google/fonts/tree/main/ofl/instrumentserif), SIL Open Font License 1.1. See `_game/assets/OFL-InstrumentSerif.txt`.
