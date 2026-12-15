@@ -93,7 +93,7 @@ try{
  await call('Page.enable');
  const navigation=await call('Page.navigate',{url:game});
  assert.ok(!navigation.errorText,navigation.errorText);
- assert.ok(await retry(()=>evaluate(`document.documentElement.dataset.game==='ready' &&
+ assert.ok(await retry(()=>evaluate(`document.documentElement?.dataset.game==='ready' &&
    document.documentElement.dataset.engine==='rust' && !!document.querySelector('#viewport canvas')`)),
  'The game did not initialize WebGL and activate its Rust engine');
  assert.ok(await evaluate(`document.getElementById('explore').click();
