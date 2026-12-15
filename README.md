@@ -17,6 +17,22 @@ Run `node serve.mjs` from the repository root and open <http://127.0.0.1:4173/> 
 
 Android browsers with a touch screen show on-screen movement, interaction, and camera controls. Use the Journal to start or replay a story or to track a landmark. The selected language (English, Odia, or Hindi), story progress, discoveries, and travel state save in the browser. This is a stylized indie-sized world with compressed geography and simplified handling.
 
+Choose Mousa or Mousi on the opening screen. Press **H** or tap the character name to switch during play. Use **F** or **Gather / Rest** at a supply cache or cyclone shelter. Use **Eat** and **Drink** in the HUD to replenish meters. See the [product requirements](PRD.md).
+
+## Build the Rust engine and Blender art
+
+From the repository root, with Rust and Blender installed:
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo test --manifest-path engine/Cargo.toml
+cargo build --manifest-path engine/Cargo.toml --release --target wasm32-unknown-unknown
+Copy-Item engine/target/wasm32-unknown-unknown/release/odisha_survival.wasm _game/survival_core.wasm
+blender --background --python art/build_odisha.py -- --output _game/assets/blender
+```
+
+Run the local server and use `http://127.0.0.1:4173/?engine=rust&models=blender` to select the compiled engine and generated models. The portable browser build can use the included JavaScript simulation and procedural models. Blender saves the editable project as `_game/assets/blender/odisha-asset-library.blend`.
+
 ## Source layout
 
 | File | Responsibility |
@@ -34,3 +50,4 @@ Android browsers with a touch screen show on-screen movement, interaction, and c
 - Kenney, CC0 1.0. [Car Kit](https://kenney.nl/assets/car-kit) sedan model from [shorepine/kenney](https://github.com/shorepine/kenney). [Nature Kit](https://kenney.nl/assets/nature-kit) palm and oak models from [syuhei176/ai-game-assets](https://github.com/syuhei176/ai-game-assets).
 - [Three.js r170](https://github.com/mrdoob/three.js/tree/r170), MIT. See `_game/vendor/LICENSE`.
 - [Instrument Serif](https://github.com/google/fonts/tree/main/ofl/instrumentserif), SIL Open Font License 1.1. See `_game/assets/OFL-InstrumentSerif.txt`.
+

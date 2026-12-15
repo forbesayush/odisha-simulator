@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const folder=dirname(fileURLToPath(import.meta.url));
 const root=process.argv[2]?resolve(process.argv[2]):resolve(folder,'_game');
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.glb':'model/gltf-binary','.ttf':'font/ttf'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.glb':'model/gltf-binary','.ttf':'font/ttf','.wasm':'application/wasm'};
 const server=createServer(async (req,res)=>{
  try{
   const path=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
@@ -18,3 +18,4 @@ const server=createServer(async (req,res)=>{
 });
 const port=Number(process.env.ODISHA_PORT)||4173;
 server.listen(port,'127.0.0.1',()=>console.log('Odisha · Roads of Home — http://127.0.0.1:'+port+'/'));
+

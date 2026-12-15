@@ -28,6 +28,9 @@
     <p class="eyebrow" data-t="introLabel">An open-world driving adventure</p>
     <h1 id="title">Roads<br>of <em>Home.</em></h1>
     <p class="lead" data-t="introBody">Follow the road from Bhubaneswar’s market lanes to the tides of Chilika. Six stories are waiting along the way.</p>
+    <label class="character-picker"><span data-t="character">Character</span>
+      <select id="character"><option value="mousa" data-t="mousa">Mousa</option><option value="mousi" data-t="mousi">Mousi</option></select>
+    </label>
     <button class="primary" id="start" data-t="loading" disabled>Preparing the world…</button>
     <button class="subtle" id="explore" data-t="free" disabled>Free drive</button>
     <p class="error" id="error" role="alert" hidden></p>
@@ -36,7 +39,13 @@
     <div class="objective card"><p id="chapter" class="eyebrow"></p><h2 id="mission"></h2><p id="goal"></p><p id="distance"></p></div>
     <div id="nearby" class="card" role="status" hidden></div>
     <div class="map card"><div class="maphead"><strong id="region"></strong><span id="clock">Dawn</span></div><canvas id="map" width="238" height="156" role="img" aria-label="Route map"></canvas></div>
-    <div class="speed card"><span id="speed">000</span><div id="driveStats"><small>KM/H</small><strong id="gear">N</strong></div><small id="vehicle"></small></div>
+    <div class="speed card"><span id="speed">000</span><div id="driveStats"><small>KM/H</small><strong id="gear">N</strong></div><small id="vehicle"></small><button id="switchCharacter" aria-keyshortcuts="H">Mousa</button></div>
+    <section class="survival card" aria-label="Survival">
+      <label><span data-t="food">Food</span><progress id="stat-food" max="100" value="100"></progress><span id="value-food">100%</span></label>
+      <label><span data-t="water">Water</span><progress id="stat-water" max="100" value="100"></progress><span id="value-water">100%</span></label>
+      <label><span data-t="stamina">Stamina</span><progress id="stat-stamina" max="100" value="100"></progress><span id="value-stamina">100%</span></label>
+      <div><button id="eat"><span data-t="eat">Eat</span> <span id="mealCount">2</span></button><button id="drink"><span data-t="drink">Drink</span> <span id="bottleCount">2</span></button><button id="gather" aria-keyshortcuts="F" data-t="collect">Gather / Rest</button></div>
+    </section>
     <p class="keys card" data-t="keys">WASD or arrows · Space brake · E interact · C camera · R recover</p>
     <div class="touch" aria-label="Driving controls">
       <div><button data-key="ArrowLeft" aria-label="Steer left">◀</button><button data-key="ArrowRight" aria-label="Steer right">▶</button></div>

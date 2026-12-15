@@ -25,3 +25,15 @@ dialog{background:#19261e;color:var(--paper);border:1px solid #eed7ab60;border-r
 .walking #speed,.walking #driveStats{display:none}.walking #vehicle{font-size:.9rem}
 @media(max-width:700px){.bar{gap:.3rem}.bar nav{gap:.24rem}.bar button,.bar select{padding:.45rem .44rem}.maphead{display:block}.maphead strong{display:block}#clock{display:block;margin-top:.2rem}}
 @media(max-width:390px){.wordmark{font-size:.72rem;gap:.22rem;letter-spacing:.08em}.wordmark>span{display:none}.bar nav{gap:.18rem}.bar button,.bar select{font-size:.74rem}}
+
+.character-picker{display:flex;align-items:center;gap:.55rem;margin:0 0 .65rem;color:var(--dim);font-size:.9rem}
+#switchCharacter{font-size:.82rem;min-height:32px;padding:.3rem .5rem;border-color:#fff3cd50;color:var(--paper)}
+@media(max-height:460px){.character-picker{margin-bottom:.35rem}.character-picker select{min-height:34px;padding:.3rem .55rem}}
+.survival{position:absolute;left:1.2rem;bottom:5.7rem;width:min(280px,88vw);padding:.55rem .65rem;display:grid;gap:.35rem;font-size:.72rem}
+.survival label{display:grid;grid-template-columns:5.5em 1fr 3.25em;align-items:center;gap:.3rem}
+.survival label span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.survival progress{width:100%;height:.45rem;accent-color:var(--gold)}
+.survival #stat-water{accent-color:#5ac7db}.survival #stat-stamina{accent-color:#abd279}
+.survival div{display:flex;gap:.25rem;flex-wrap:wrap}
+.survival button{font-size:.72rem;padding:.24rem .35rem;min-height:28px}
+@media(max-width:700px),(pointer:coarse){.survival{bottom:7.75rem;left:.65rem;width:min(230px,calc(100vw - 1.3rem))}#nearby{bottom:15rem}}

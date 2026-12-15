@@ -2,7 +2,11 @@ import {tr} from './stories.js';
 
 export const copy = {
  walk: tr('On foot', 'पैदल', 'ପାଦରେ'),
- scooter: tr('Scooter', 'स्कूटर', 'ସ୍କୁଟର'),
+ scooter: tr('Scooty', 'स्कूटी', 'ସ୍କୁଟି'),
+ character: tr('Character', 'पात्र', 'ଚରିତ୍ର'),
+ switchCharacter: tr('Switch character', 'पात्र बदलें', 'ଚରିତ୍ର ବଦଳାନ୍ତୁ'),
+ mousa: tr('Mousa', 'मौसा', 'ମଉସା'),
+ mousi: tr('Mousi', 'मौसी', 'ମାଉସୀ'),
  transport: tr('Travel', 'यात्रा', 'ଯାତ୍ରା'),
  travel: tr('Travel mode', 'यात्रा का साधन', 'ଯାତ୍ରାର ମାଧ୍ୟମ'),
  moving: tr('Stop to change travel mode.', 'साधन बदलने के लिए रुकें।', 'ଯାତ୍ରା ମାଧ୍ୟମ ବଦଳାଇବା ପାଇଁ ରୁହନ୍ତୁ।'),
@@ -68,3 +72,4 @@ export function walk(state, input, dt, blocked) {
  if (!blocked(state.x, z)) state.z = z;
  state.wheel = (state.wheel + state.speed * dt * 3.4) % (2 * Math.PI);
 }
+

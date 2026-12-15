@@ -88,7 +88,16 @@ export function label(text,w=7,h=1.45){
  ctx.strokeStyle='#e8c486';ctx.lineWidth=7;ctx.strokeRect(7,7,498,98);
  ctx.fillStyle='#fff3d4';ctx.font='bold 47px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,57,460);
  const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
- return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}));
+ const board=new T.Group();
+ const geometry=new T.PlaneGeometry(w,h);
+ const material=new T.MeshBasicMaterial({map:texture});
+ for(const side of [1,-1]){
+  const face=new T.Mesh(geometry,material);
+  face.position.z=side*.013;
+  face.rotation.y=side===1?0:Math.PI;
+  board.add(face);
+ }
+ return board;
 }
 function sign(scene,text,x,z,y=2.6){
  const mesh=label(text);mesh.position.set(x,y,z);mesh.rotation.y=Math.PI;scene.add(mesh);
@@ -304,6 +313,11 @@ export async function asset(key){
  try{return (await loader.loadAsync(assets[key])).scene;}
  catch{return null;}
 }
+export async function blenderAsset(key){
+ if(globalThis.location?.protocol==='file:'||new URLSearchParams(globalThis.location?.search).get('models')!=='blender')return null;
+ try{return (await loader.loadAsync('./assets/blender/'+key+'.glb')).scene;}
+ catch{return null;}
+}
 function plantModel(model,items,scene,height){
  model.updateMatrixWorld(true);
  const size=new T.Box3().setFromObject(model),scale=height/Math.max(.01,size.max.y-size.min.y);
@@ -362,3 +376,4 @@ export function buildWorld(scene){
  objective.visible=false;scene.add(objective);
  return {water,sky:back,obstacles,objective,beacon,landscape};
 }
+

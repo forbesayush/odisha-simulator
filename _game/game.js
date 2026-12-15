@@ -5,7 +5,10 @@ import {carState,drive,scooterSpec} from './driving.js';
 import {stories,ui,tr} from './stories.js';
 import {copy,travelModes,walk} from './exploration.js';
 import {makeAtmosphere} from './atmosphere.js';
-Object.assign(ui,copy,{error:tr(
+import {makeWildlife} from './wildlife.js';
+import {createSupplies,loadRustMeter,survivalCopy} from './survival.js';
+import {restoreSurvival,survivalMeter} from './survival-rules.js';
+Object.assign(ui,copy,survivalCopy,{error:tr(
  'The 3D world could not load. Reload in a browser with WebGL enabled.',
  '3D दुनिया लोड नहीं हुई। WebGL चालू करके फिर खोलें।',
  '୩ଡି ଦୁନିଆ ଲୋଡ୍ ହେଲା ନାହିଁ। WebGL ଚାଲୁ କରି ପୁଣି ଖୋଲନ୍ତୁ।'
@@ -25,7 +28,16 @@ const read=()=>{
  catch{return {};}
 };
 const loaded=read();
+const survival=restoreSurvival(loaded.survival);
+let resources=[],supplyMessage=null,supplyMessageUntil=0;
+let meter=survivalMeter;
+if(location.protocol!=='file:'&&new URLSearchParams(location.search).get('engine')==='rust'){
+ loadRustMeter().then(compiled=>{meter=compiled;document.documentElement.dataset.engine='rust';})
+  .catch(error=>{console.warn(error.message);document.documentElement.dataset.engine='javascript';});
+}
 let mode=travelModes.includes(loaded.mode)?loaded.mode:'car';
+const characters=['mousa','mousi'];
+let character=characters.includes(loaded.character)?loaded.character:'mousa';
 let hour=Number.isFinite(loaded.hour)?((loaded.hour%24)+24)%24:7.3;
 const discovered=new Set(discoveryPoints.filter(p=>Array.isArray(loaded.discovered)&&loaded.discovered.includes(p.id)).map(p=>p.id));
 let tracked=discoveryPoints.find(p=>p.id===loaded.tracked)||null;
@@ -48,7 +60,8 @@ const goalPoint=()=>tracked?.position||(story&&point(story.stops[step][0],-5.1))
 const save=()=>{
  try{localStorage.setItem(storageKey,JSON.stringify({
   lang,complete:[...complete],story:story?.id,step,car:[vehicle.x,vehicle.z,vehicle.yaw],mode,hour,
-  discovered:[...discovered],tracked:tracked?.id
+  discovered:[...discovered],tracked:tracked?.id,character,survival,
+  supplies:Object.fromEntries(resources.map(item=>[item.id,item.readyAt]))
  }));}
  catch{ /* The game can run with browser storage disabled. */ }
 };
@@ -58,6 +71,8 @@ function localize(){
  $('travel').setAttribute('aria-label',label(ui.travel));
  telemetryFormatter=new Intl.NumberFormat(lang==='or'?'or-IN':lang==='hi'?'hi-IN':'en-IN');
  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=label(ui[el.dataset.t]);});
+ $('character').value=character;
+ $('switchCharacter').setAttribute('aria-label',label(ui.switchCharacter));
  const title=$('title');
  if(lang==='en'){
   const emphasis=document.createElement('em');emphasis.textContent='Home.';
@@ -78,6 +93,7 @@ function refreshObjective(){
  $('mission').hidden=!tracked&&!story;
  $('goal').textContent=label(tracked?ui.visit:story?story.stops[step][1]:ui.freeGoal);
  $('vehicle').textContent=label(riding?ui.riding:ui[mode]);
+ $('switchCharacter').textContent=label(ui[character]);
  $('travel').disabled=!playing||riding;
  $('speed').parentElement.classList.toggle('walking',mode==='walk'&&!riding);
  for(const [code,key] of Object.entries({Space:mode==='walk'?'sprint':'brake',ArrowDown:mode==='walk'?'back':'reverse',ArrowUp:mode==='walk'?'forward':'accelerate'})){
@@ -133,6 +149,59 @@ function changeMode(){
  mode=travelModes[(travelModes.indexOf(mode)+1)%travelModes.length];
  vehicle=carState(vehicle.x,vehicle.z,vehicle.yaw);
  held.clear();view=0;refreshObjective();save();
+}
+function setCharacter(value){
+ if(!characters.includes(value))return;
+ character=value;
+ $('character').value=value;
+ refreshObjective();save();
+}
+function switchCharacter(){
+ if(!playing||cut||journal.open||$('discovery').open)return;
+ setCharacter(character==='mousa'?'mousi':'mousa');
+}
+function survivalActive(){
+ return playing&&!cut&&!journal.open&&!$('discovery').open&&!document.hidden;
+}
+function alertSupplies(text){
+ supplyMessage=text;supplyMessageUntil=Date.now()+2800;
+}
+function nearestSupply(){
+ if(riding||Math.abs(vehicle.speed)>1.4)return null;
+ return resources.find(item=>item.readyAt<Date.now()&&Math.hypot(vehicle.x-item.p.x,vehicle.z-item.p.z)<8);
+}
+function gather(){
+ if(!survivalActive())return;
+ const item=nearestSupply();
+ if(!item){alertSupplies(ui.noSupplies);return;}
+ if(item.kind==='camp'){
+  Object.assign(survival,{food:Math.max(65,survival.food),water:100,stamina:100});
+  alertSupplies(ui.recovered);
+ }else{
+  const stock=item.kind==='food'?'meals':'bottles';
+  if(survival[stock]===9)return;
+  survival[stock]++;
+  item.readyAt=Date.now()+75000;
+ }
+ save();
+}
+function consume(stat,inventory){
+ if(!survivalActive())return;
+ if(!survival[inventory]){alertSupplies(ui.empty);return;}
+ if(survival[stat]>=100)return;
+ survival[inventory]--;
+ survival[stat]=Math.min(100,survival[stat]+42);
+ save();
+}
+function tickSurvival(dt,running){
+ const movement=Math.min(1,Math.abs(vehicle.speed)/6);
+ for(const [i,stat] of ['food','water','stamina'].entries()){
+  survival[stat]=meter(survival[stat],movement,running?1:0,storm,dt,i);
+ }
+ if(survival.food===0||survival.water===0){
+  Object.assign(survival,{food:70,water:70,stamina:100});
+  recover(.858,-11);held.clear();alertSupplies(ui.exhausted);
+ }
 }
 function begin(){
  if(!ready)return;
@@ -222,7 +291,7 @@ async function toggleSound(){
   updateSoundButton();
  }catch{sound=false;updateSoundButton();}
 }
-const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyC','KeyR','KeyV']);
+const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyC','KeyR','KeyV','KeyH','KeyF']);
 window.addEventListener('keydown',e=>{
  if(e.target.closest?.('button,select,input,dialog')){
   if(e.code==='Escape')held.clear();
@@ -234,6 +303,8 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyE')interact();
   if(e.code==='KeyC')view=(view+1)%3;
   if(e.code==='KeyV')changeMode();
+  if(e.code==='KeyH')switchCharacter();
+  if(e.code==='KeyF')gather();
   if(e.code==='KeyR'&&!riding)recover();
  }
  held.set(e.code,true);
@@ -248,6 +319,11 @@ document.querySelectorAll('[data-key]').forEach(el=>{
 });
 $('touchInteract').onclick=interact;
 $('travel').onclick=()=>{changeMode();$('travel').blur();};
+$('character').onchange=()=>setCharacter($('character').value);
+$('switchCharacter').onclick=()=>{switchCharacter();$('switchCharacter').blur();};
+$('gather').onclick=()=>{gather();$('gather').blur();};
+$('eat').onclick=()=>{consume('food','meals');$('eat').blur();};
+$('drink').onclick=()=>{consume('water','bottles');$('drink').blur();};
 $('discoveryClose').onclick=()=>$('discovery').close();
 $('discovery').addEventListener('close',()=>{held.clear();document.activeElement?.blur();});
 $('touchCam').onclick=()=>{view=(view+1)%3;};
@@ -270,7 +346,7 @@ const go=()=>held.has('KeyW')||held.has('ArrowUp');
 const backwards=()=>held.has('KeyS')||held.has('ArrowDown');
 const steer=()=>Number(held.has('KeyA')||held.has('ArrowLeft'))-Number(held.has('KeyD')||held.has('ArrowRight'));
 
-let renderer,scene,camera,bus,world,car,people,hemi,sun,traveler,weather;
+let renderer,scene,camera,bus,world,car,people,hemi,sun,traveler,weather,wildlife;
 const targetLook=new T.Vector3(),smoothLook=new T.Vector3(),camGoal=new T.Vector3();
 const where=new T.Vector3();
 const busDelta=new T.Vector3();
@@ -292,6 +368,11 @@ function drawMap(p,yaw,target){
  for(const item of discoveryPoints){
   ctx.fillStyle=discovered.has(item.id)?'#a0d4a2':'#d3a16b';
   ctx.fillRect(mapX(item.position.x)-1.75,mapY(item.position.z)-1.75,3.5,3.5);
+ }
+ for(const item of resources){
+  if(item.readyAt>Date.now())continue;
+  ctx.fillStyle=item.kind==='camp'?'#abd279':item.kind==='water'?'#5ac7db':'#dfa24c';
+  ctx.fillRect(mapX(item.p.x)-1,mapY(item.p.z)-1,2.5,2.5);
  }
  ctx.fillStyle='#b4e4b4';
  for(const v of [bus.root.position]){
@@ -324,13 +405,23 @@ function hud(p,yaw,target,zone){
  const arrow=['↑','↗','→','↘','↓','↙','←','↖'][((Math.round(t/(Math.PI/4))%8)+8)%8];
  distanceEl.textContent=target?arrow+' '+telemetryFormatter.format(Math.round(d))+' m':'';
  const b=bus.root.position;
+ for(const stat of ['food','water','stamina']){
+  const value=Math.round(survival[stat]);
+  $('stat-'+stat).value=value;
+  $('value-'+stat).textContent=value+'%';
+ }
+ $('mealCount').textContent=survival.meals;
+ $('bottleCount').textContent=survival.bottles;
+ const item=nearestSupply();
  let hint='';
- if(riding&&bus.stopped)hint=label(ui.exit);
+ if(Date.now()<supplyMessageUntil)hint=label(supplyMessage);
+ else if(riding&&bus.stopped)hint=label(ui.exit);
  else if(!riding&&d<15&&slowWarning>0)hint=label(tr('Slow down and stop here.','धीरे चलें और यहीं रुकें।','ଧୀରେ ଚଲାଇ ଏଠି ରହନ୍ତୁ।'));
  else if(!riding&&modeWarning>0)hint=label(ui.moving);
  else if(!riding&&nearbyLandmark()&&(tracked||!story||d>=15))hint=label(ui.examine);
  else if(!riding&&!tracked&&d<15)hint=label(ui.stop);
  else if(!riding&&bus.stopped&&Math.hypot(vehicle.x-b.x,vehicle.z-b.z)<13)hint=label(ui.board);
+ else if(item)hint=label(item.kind==='camp'?ui.camp:ui.cache);
  nearby.hidden=!hint;nearby.textContent=hint;drawMap(p,yaw,target);
 }
 let last=0,time=0,uiTimer=0,saveTimer=0,accumulator=0,storm=0,modeWarning=0;
@@ -339,7 +430,7 @@ let telemetryFormatter;
 function render(now){
  const dt=Math.min(.20,Math.max(.001,(now-(last||now))/1000));last=now;
  time+=dt;
- const active=playing&&!cut&&!journal.open&&!$('discovery').open;
+ const active=survivalActive();
  if(active)hour=(hour+dt/35)%24;
  modeWarning=Math.max(0,modeWarning-dt);
  if(active||!playing){
@@ -348,7 +439,7 @@ function render(now){
 
    if(active&&!riding){
     const input={up:go(),down:backwards(),brake:held.has('Space'),steer:steer()};
-    if(mode==='walk')walk(vehicle,input,FIXED,collision);
+    if(mode==='walk')walk(vehicle,{...input,brake:input.brake&&survival.stamina>4},FIXED,collision);
     else drive(vehicle,input,FIXED,roadGrip(vehicle.x,vehicle.z),collision,mode==='scooter'?scooterSpec:undefined);
    }
    bus.update(FIXED,playing&&!riding?vehicle:{x:Infinity,z:Infinity});accumulator-=FIXED;
@@ -357,10 +448,11 @@ function render(now){
  if(!journal.open)people.forEach(person=>person.update(time));
  car.root.visible=mode==='car'&&!riding;
  car.update(vehicle,dt,car.root.visible);
- traveler.update(vehicle,mode,mode!=='car'&&!riding,dt);
+ traveler.update(vehicle,mode,mode!=='car'&&!riding,dt,character);
  world.landscape.update(time);
  const busPos=bus.root.position;
  where.set(riding?busPos.x:vehicle.x,0,riding?busPos.z:vehicle.z);
+ wildlife.update(time,where);
  const pose=riding?bus.root.rotation.y:vehicle.yaw;
  forward.set(Math.sin(pose),0,Math.cos(pose));right.set(-forward.z,0,forward.x);
  const target=goalPoint();
@@ -396,6 +488,8 @@ function render(now){
  }
  const stormTarget=story?.id==='shelter'?1:0;
  storm=T.MathUtils.damp(storm,stormTarget,.7,dt);
+ if(active)tickSurvival(dt,mode==='walk'&&!riding&&go()&&held.has('Space')&&survival.stamina>4);
+ for(const item of resources)item.mesh.visible=item.readyAt<Date.now();
 
  weather({world,sun,hemi,camera,time,hour:playing?hour:7.3,storm,position:where,forward,headlights:playing&&mode!=='walk'&&!riding});
  
@@ -433,8 +527,15 @@ try{
  sun=new T.DirectionalLight(0xffd1a0,2.25);sun.position.set(-80,74,112);scene.add(sun);
  world=buildWorld(scene);car=makeCar(scene);bus=makeBus(scene);people=pedestrians(scene);
  traveler=makeTraveler(scene);weather=makeAtmosphere(scene,matchMedia('(pointer:coarse)').matches?300:700);
+ wildlife=makeWildlife(scene);
+ resources=createSupplies(scene,point);
+ for(const item of resources){
+  const readyAt=loaded.supplies?.[item.id];
+  if(Number.isFinite(readyAt))item.readyAt=Math.min(readyAt,Date.now()+75000);
+ }
  resize();window.addEventListener('resize',resize);
  ready=true;$('start').disabled=false;$('explore').disabled=false;localize();
  document.documentElement.dataset.game='ready';
  requestAnimationFrame(render);
 }catch(error){console.error(error);fail();}
+

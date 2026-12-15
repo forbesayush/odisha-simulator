@@ -1,0 +1,67 @@
+name: Build Odisha Survival
+
+on:
+  push:
+    branches: [odisha-survival]
+    paths:
+      - '.github/workflows/odisha-build.yml'
+      - 'art/**'
+      - 'engine/**'
+      - '_game/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test and build Rust
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo test --manifest-path engine/Cargo.toml
+          cargo build --manifest-path engine/Cargo.toml --release --target wasm32-unknown-unknown
+          cp engine/target/wasm32-unknown-unknown/release/odisha_survival.wasm _game/survival_core.wasm
+      - name: Export Blender models
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender
+          blender --background --python-exit-code 1 --python art/build_odisha.py -- --output _game/assets/blender
+          test -s _game/assets/blender/odisha-asset-library.blend
+          for model in mousa mousi scooty cow deer dog wayfinding-sign; do
+            test -s "_game/assets/blender/$model.glb"
+          done
+          mv _game/assets/blender/odisha-asset-library.blend odisha-asset-library.blend
+      - name: Verify survival rules match in WebAssembly and JavaScript
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          import { survivalMeter } from './_game/survival-rules.js';
+          const { instance } = await WebAssembly.instantiate(await readFile('_game/survival_core.wasm'));
+          for (const meter of [0, 1, 2]) for (const value of [0, 20, 98, 100]) {
+            for (const motion of [0, 0.7, 1]) for (const running of [0, 1]) {
+              for (const storm of [0, 0.8]) for (const dt of [0.016, 2, 90]) {
+                const args = [value, motion, running, storm, dt, meter];
+                assert.equal(instance.exports.survival_meter(...args), survivalMeter(...args));
+              }
+            }
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: odisha-survival-browser
+          path: |
+            _game/
+            serve.mjs
+            README.md
+            PRD.md
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: odisha-blender-project
+          path: odisha-asset-library.blend
+          if-no-files-found: error

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {asset,label,point,yawAt,busStops,length} from './world.js';
+import {asset,blenderAsset,label,point,yawAt,busStops,length} from './world.js';
 import {busMotion} from './driving.js';
 const S=(c,extra={})=>new T.MeshStandardMaterial({color:c,roughness:.7,...extra});
 const G={box:new T.BoxGeometry(1,1,1),wheel:new T.CylinderGeometry(1,1,1,20),ball:new T.IcosahedronGeometry(1,1)};
@@ -119,7 +119,8 @@ function limb(parent,x,y,z,material,w,h,d){
  box(p,material,0,-h/2,0,w,h,d);return p;
 }
 export function pedestrians(scene){
- return Array.from({length:18},(_,i)=>{
+ const villageRoutes=[[-299,-67,-274,-67],[18,54,74,54],[-290,362,-267,362],[506,163,535,163]];
+ return Array.from({length:30},(_,i)=>{
   const root=new T.Group(),shade=i%2===0?.94:1.06;root.scale.setScalar(shade);scene.add(root);
   const top=cloth[i%cloth.length],face=skin[i%skin.length];
   box(root,top,0,1.02,0,.46,.6,.25);
@@ -130,24 +131,36 @@ export function pedestrians(scene){
   const arms=[limb(root,-.275,1.27,0,top,.14,.43,.16),limb(root,.275,1.27,0,top,.14,.43,.16)];
   arms.forEach(p=>box(p,face,0,-.45,0,.11,.16,.12));
   return {root,update(time){
+   const local=i>=18?villageRoutes[(i-18)%villageRoutes.length]:null;
    const center=[.035,.112,.206,.345,.478,.634][i%6];
    const wave=Math.sin(time*.055+i);
    const t=center+wave*.012;
-   const p=point(t,i%2?10.2:-10.3);p.y=.06+Math.abs(Math.sin(time*4.5+i))*.04;
-   root.position.copy(p);root.rotation.y=yawAt(t)+(Math.cos(time*.055+i)<0?Math.PI:0);
+   const p=local
+    ?new T.Vector3(T.MathUtils.lerp(local[0],local[2],(wave+1)*.5),0,local[1]+(i%3-1)*1.6)
+    :point(t,i%2?10.2:-10.3);
+   p.y=.06+Math.abs(Math.sin(time*4.5+i))*.04;
+   root.position.copy(p);root.rotation.y=(local?Math.PI*.5:yawAt(t))+(Math.cos(time*.055+i)<0?Math.PI:0);
    const stride=Math.sin(time*4.5+i)*.37;
    legs[0].rotation.x=stride;legs[1].rotation.x=-stride;arms[0].rotation.x=-stride*.67;arms[1].rotation.x=stride*.67;
   }};
  });
 }
 
-function traveler(root,seated){
- const model=new T.Group(),shirt=S(0xd68d51),pants=S(0x34484c),skin=S(0x9f694b),helmet=S(0x202a2d);
+function traveler(root,seated,character){
+ const mousi=character==='mousi';
+ const model=new T.Group(),shirt=S(mousi?0x955a91:0xd68d51),pants=S(mousi?0x233b50:0x34484c);
+ const skin=S(mousi?0xb47b56:0x9f694b),helmet=S(mousi?0xeedabb:0x202a2d),hair=S(0x28201b);
  root.add(model);
  model.position.set(0,seated?1.01:.92,seated?-.25:0);
  box(model,shirt,0,.25,0,.44,.53,.27);
  mesh(model,G.ball,seated?helmet:skin,0,.66,.035,.17,.22,.17);
  if(seated)box(model,glass,0,.65,.167,.26,.10,.058);
+ else{
+  mesh(model,G.ball,hair,0,.775,-.016,.17,.115,.17);
+  if(mousi)mesh(model,G.ball,hair,0,.58,-.12,.08,.22,.072);
+  for(const x of [-.05,.05])mesh(model,G.ball,hair,x,.685,.179,.014,.017,.012);
+ }
+ if(mousi)box(model,pants,.13,.25,.149,.095,.48,.027).rotation.z=-.42;
  const legs=[],arms=[];
  for(const side of [-1,1]){
   const leg=new T.Group(),arm=new T.Group();
@@ -175,25 +188,47 @@ export function makeTraveler(scene){
  box(scooter,steel,0,1.22,.66,.76,.062,.071);
  box(scooter,headlight,0,1.09,.765,.25,.14,.10);
  box(scooter,taillight,0,.69,-.97,.26,.104,.096);
+ const scooterBody=scooter.children.slice();
+ const blenderScooty=blenderAsset('scooty');
  const front=wheel(scooter,0,.69,.27),back=wheel(scooter,0,-.68,.27);
  for(const item of [front,back])item.spin.scale.x=.53;
- traveler(scooter,true);
+ blenderScooty.then(model=>{
+  if(!model)return;
+  scooterBody.forEach(part=>{part.visible=false;});
+  model.traverse(part=>{if(/^(Tire|Hub)/.test(part.name))part.visible=false;});
+  scooter.add(model);
+ });
+ const riders={mousa:traveler(scooter,true,'mousa'),mousi:traveler(scooter,true,'mousi')};
  const walker=new T.Group();root.add(walker);
- const person=traveler(walker,false),shade=shadow(scene,0,0,2.2,3.4);
+ const walkers={mousa:traveler(walker,false,'mousa'),mousi:traveler(walker,false,'mousi')};
+ const blenderWalkers={};
+ for(const id of Object.keys(walkers))blenderAsset(id).then(model=>{
+  if(!model)return;
+  model.visible=false;walker.add(model);blenderWalkers[id]=model;
+ });
+ const shade=shadow(scene,0,0,2.2,3.4);
  return {
-  update(state,mode,visible,dt){
+  update(state,mode,visible,dt,character){
    root.visible=shade.visible=visible;
    if(!visible)return;
    const walking=mode==='walk';
    root.position.set(state.x,.055,state.z);root.rotation.y=state.yaw;
    shade.position.x=state.x;shade.position.z=state.z;shade.rotation.z=state.yaw;
    walker.visible=walking;scooter.visible=!walking;
+   for(const id of Object.keys(walkers)){
+    const visual=blenderWalkers[id];
+    walkers[id].model.visible=id===character&&!visual;
+    if(visual)visual.visible=id===character;
+    riders[id].model.visible=id===character;
+   }
+   const person=walkers[character];
    if(walking){
     const strength=Math.min(1,Math.abs(state.speed)/3.4);
     const sway=Math.sin(state.wheel)*.66*strength;
     person.legs[0].rotation.x=sway;person.legs[1].rotation.x=-sway;
     person.arms[0].rotation.x=-sway*.62;person.arms[1].rotation.x=sway*.62;
     person.model.position.y=.92+Math.abs(sway)*.068;
+    if(blenderWalkers[character])blenderWalkers[character].position.y=Math.abs(sway)*.05;
    }else{
     scooter.rotation.z=T.MathUtils.damp(scooter.rotation.z,T.MathUtils.clamp(state.steer*state.speed*.08,-.29,.29),6,dt);
     front.pivot.rotation.y=state.steer;
@@ -202,3 +237,4 @@ export function makeTraveler(scene){
   },
  };
 }
+
