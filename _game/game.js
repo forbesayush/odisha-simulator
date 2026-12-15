@@ -31,7 +31,8 @@ const loaded=read();
 const survival=restoreSurvival(loaded.survival);
 let resources=[],supplyMessage=null,supplyMessageUntil=0;
 let meter=survivalMeter;
-if(location.protocol!=='file:'&&new URLSearchParams(location.search).get('engine')==='rust'){
+const compiledBuild=document.querySelector('meta[name="odisha-build"]')?.content==='rust-blender';
+if(location.protocol!=='file:'&&(compiledBuild||new URLSearchParams(location.search).get('engine')==='rust')){
  loadRustMeter().then(compiled=>{meter=compiled;document.documentElement.dataset.engine='rust';})
   .catch(error=>{console.warn(error.message);document.documentElement.dataset.engine='javascript';});
 }

@@ -314,7 +314,8 @@ export async function asset(key){
  catch{return null;}
 }
 export async function blenderAsset(key){
- if(globalThis.location?.protocol==='file:'||new URLSearchParams(globalThis.location?.search).get('models')!=='blender')return null;
+ const compiled=globalThis.document?.querySelector('meta[name="odisha-build"]')?.content==='rust-blender';
+ if(globalThis.location?.protocol==='file:'||(!compiled&&new URLSearchParams(globalThis.location?.search).get('models')!=='blender'))return null;
  try{return (await loader.loadAsync('./assets/blender/'+key+'.glb')).scene;}
  catch{return null;}
 }

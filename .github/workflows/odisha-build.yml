@@ -28,13 +28,14 @@ jobs:
       - name: Export Blender models
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends blender
-          blender --background --python-exit-code 1 --python art/build_odisha.py -- --output _game/assets/blender
+          sudo apt-get install -y --no-install-recommends blender python3-numpy
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python art/build_odisha.py -- --output _game/assets/blender
           test -s _game/assets/blender/odisha-asset-library.blend
           for model in mousa mousi scooty cow deer dog wayfinding-sign; do
             test -s "_game/assets/blender/$model.glb"
           done
           mv _game/assets/blender/odisha-asset-library.blend odisha-asset-library.blend
+          sed -i '/<head>/a\<meta name="odisha-build" content="rust-blender">' _game/index.html
       - name: Verify survival rules match in WebAssembly and JavaScript
         run: |
           node --input-type=module <<'JS'
