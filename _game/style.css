@@ -12,3 +12,16 @@ dialog{background:#19261e;color:var(--paper);border:1px solid #eed7ab60;border-r
 @media(max-height:460px){.intro h1{font-size:clamp(2.7rem,7vw,5rem);margin:.4rem 0}.intro{padding-top:4rem;padding-bottom:.5rem}.lead{margin-bottom:.55rem;font-size:.95rem}.objective{top:3.5rem}.cut{bottom:.5rem}}
 
 .photos{display:flex;gap:.4rem;grid-column:1/-1}.photos img{width:min(42%,180px);height:auto;border-radius:5px}.flash{position:fixed;inset:0;z-index:9;background:#fff8e4;pointer-events:none;animation:flash .32s ease-out forwards}@keyframes flash{to{opacity:0}}
+
+#landmarks{display:grid;gap:.55rem}dialog h3{margin:.75rem .15rem .55rem;font-size:.9rem;letter-spacing:.035em}
+.landmarkhead{display:flex;align-items:baseline;gap:.55rem;margin-top:.8rem;color:var(--gold)}
+#landmarkCount,#clock{font-variant-numeric:tabular-nums}
+#clock{white-space:nowrap;font-size:.72rem}
+.maphead{align-items:baseline;gap:.35rem}.maphead strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#discovery{max-width:30rem;padding:1.6rem}
+#discovery h2{margin:.45rem 0;font:2.55rem/1 "Instrument Serif",Georgia,serif}
+#discovery:lang(or) h2,#discovery:lang(hi) h2{font-family:inherit;font-size:1.9rem}
+#discoveryBody{margin:0 0 1.2rem;color:var(--dim);line-height:1.5}
+.walking #speed,.walking #driveStats{display:none}.walking #vehicle{font-size:.9rem}
+@media(max-width:700px){.bar{gap:.3rem}.bar nav{gap:.24rem}.bar button,.bar select{padding:.45rem .44rem}.maphead{display:block}.maphead strong{display:block}#clock{display:block;margin-top:.2rem}}
+@media(max-width:390px){.wordmark{font-size:.72rem;gap:.22rem;letter-spacing:.08em}.wordmark>span{display:none}.bar nav{gap:.18rem}.bar button,.bar select{font-size:.74rem}}

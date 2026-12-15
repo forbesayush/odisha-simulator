@@ -16,6 +16,7 @@
 <header class="bar">
   <div class="wordmark"><span aria-hidden="true">◉</span> ODISHA <small data-t="edition">ROADS OF HOME</small></div>
   <nav>
+    <button id="travel" data-t="transport" aria-keyshortcuts="V" aria-label="Travel mode" disabled>Travel</button>
     <button id="journalToggle" data-t="journal">Journal</button>
     <button id="sound" data-t="soundOff" aria-pressed="false">Sound off</button>
     <label class="sr" for="language" data-t="language">Language</label>
@@ -34,8 +35,8 @@
   <section id="hud" hidden>
     <div class="objective card"><p id="chapter" class="eyebrow"></p><h2 id="mission"></h2><p id="goal"></p><p id="distance"></p></div>
     <div id="nearby" class="card" role="status" hidden></div>
-    <div class="map card"><div class="maphead"><strong id="region"></strong><span>N</span></div><canvas id="map" width="238" height="156" role="img" aria-label="Route map"></canvas></div>
-    <div class="speed card"><span id="speed">000</span><div><small>KM/H</small><strong id="gear">N</strong></div><small id="vehicle"></small></div>
+    <div class="map card"><div class="maphead"><strong id="region"></strong><span id="clock">Dawn</span></div><canvas id="map" width="238" height="156" role="img" aria-label="Route map"></canvas></div>
+    <div class="speed card"><span id="speed">000</span><div id="driveStats"><small>KM/H</small><strong id="gear">N</strong></div><small id="vehicle"></small></div>
     <p class="keys card" data-t="keys">WASD or arrows · Space brake · E interact · C camera · R recover</p>
     <div class="touch" aria-label="Driving controls">
       <div><button data-key="ArrowLeft" aria-label="Steer left">◀</button><button data-key="ArrowRight" aria-label="Steer right">▶</button></div>
@@ -44,13 +45,14 @@
     </div>
   </section>
   <aside class="cut" id="cut" hidden aria-live="polite"><div><p class="eyebrow" id="cutName"></p><p id="dialogue"></p></div><button id="next" data-t="next">Continue</button><button id="skip" data-t="skip">Skip</button></aside>
-  <dialog id="journal"><div class="journalhead"><h2 data-t="journal">Journal</h2><button id="close" data-t="close">Close</button></div><div id="stories"></div></dialog>
+  <dialog id="journal"><div class="journalhead"><h2 data-t="journal">Journal</h2><button id="close" data-t="close">Close</button></div><h3 data-t="stories">Stories</h3><div id="stories"></div><div class="landmarkhead"><h3 data-t="landmarks">Landmarks</h3><span id="landmarkCount"></span></div><div id="landmarks"></div></dialog>
+  <dialog id="discovery" aria-labelledby="discoveryName"><p class="eyebrow" data-t="discovered">Landmark discovered</p><h2 id="discoveryName"></h2><p id="discoveryBody"></p><button class="primary" id="discoveryClose" data-t="keepExploring">Keep exploring</button></dialog>
 </main>
 <script type="module">
 import('./game.js').catch(error=>{
   console.error(error);
   const notice=document.getElementById('error');
-  notice.textContent='The 3D engine could not load. Check your connection and reload.';
+  notice.textContent='The 3D engine could not load. Reload in a browser with WebGL enabled.';
   notice.hidden=false;
 });
 </script>

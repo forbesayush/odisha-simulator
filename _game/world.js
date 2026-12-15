@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {places,stories} from './stories.js';
+import {landmarks} from './exploration.js';
+import {makeLandscape} from './landscape.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const wrap=t=>((t%1)+1)%1;
 const wide=8.5;
@@ -37,6 +39,24 @@ let seed=82101;
 function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;}
 const rand=(a,b)=>a+(b-a)*random();
 const mat=(color,options={})=>new T.MeshStandardMaterial({color,roughness:.86,...options});
+function surfaceMaterial(color,options={}){
+ const material=mat(color,options);
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader=shader.vertexShader.replace('#include <common>',
+   '#include <common>\nvarying vec2 groundXZ;').replace('#include <begin_vertex>',
+   '#include <begin_vertex>\ngroundXZ = (modelMatrix * vec4(position,1.)).xz;');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',
+   '#include <common>\nvarying vec2 groundXZ;').replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec2 uv = groundXZ * 5.0;
+   float grain = fract(52.9829189 * fract(dot(floor(uv), vec2(.06711056,.00583715))));
+   float fineDetail = 1.0 - smoothstep(.45,1.35,max(length(dFdx(uv)),length(dFdy(uv))));
+   float mottled = sin(groundXZ.x*.71)*sin(groundXZ.y*.61) + .5*sin(groundXZ.x*.31+groundXZ.y*.43);
+   diffuseColor.rgb *= .98 + mottled*.05 + (grain-.5)*.27*fineDetail;
+   `);
+ };
+ return material;
+}
 const markerMat=new T.MeshBasicMaterial({color:0xffc878,transparent:true,opacity:.87,side:T.DoubleSide,depthWrite:false});
 const unit={
  box:new T.BoxGeometry(1,1,1),
@@ -85,11 +105,21 @@ function ribbon(scene,curve,width,y,color,steps=720){
  }
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();
- scene.add(new T.Mesh(g,mat(color,{side:T.DoubleSide})));
+ scene.add(new T.Mesh(g,surfaceMaterial(color,{side:T.DoubleSide})));
 }
-let bypassSamples=[];
+const connectors=[
+ {width:5,curve:new T.CatmullRomCurve3([point(.10),V(-207,0,-131),V(-143,0,8),V(-14,0,85),V(166,0,103),V(273,0,172),point(.52)])},
+ {width:4,curve:new T.CatmullRomCurve3([point(.975),V(-439,0,-210),V(-373,0,-110),V(-326,0,-69),V(-252,0,-67),V(-156,0,-30)])},
+ {width:3.5,curve:new T.CatmullRomCurve3([V(12,0,87),V(5,0,59),V(14,0,54),V(78,0,54),V(91,0,74),V(95,0,99)])},
+ {width:4,curve:new T.CatmullRomCurve3([point(.62),V(18,0,281),V(-72,0,244),V(-180,0,225),V(-279,0,280),point(.755)])},
+ {width:3.7,curve:new T.CatmullRomCurve3([V(-279,0,280),V(-291,0,334),V(-293,0,363),V(-254,0,363),V(-222,0,349),point(.725)])},
+];
+export const surveyPaths=connectors.map(({width,curve})=>({width,samples:curve.getSpacedPoints(Math.ceil(curve.getLength()/3))}));
+export const discoveryPoints=landmarks.map(item=>({
+ ...item,position:item.at===undefined?V(item.markerX,0,item.markerZ):point(item.at,item.offset)
+}));
 export function roadGrip(x,z){
- return closest(x,z).distance<=wide || bypassSamples.some(p=>(x-p.x)**2+(z-p.z)**2<25);
+ return closest(x,z).distance<=wide || surveyPaths.some(({width,samples})=>samples.some(p=>(x-p.x)**2+(z-p.z)**2<width**2));
 }
 function road(scene){
  ribbon(scene,route,wide+1.5,.015,0x8a8060);
@@ -101,9 +131,19 @@ function road(scene){
    const p=point(t,side*7.7);box(p.x,.045,p.z,.09,.016,4.3,0xeee2c9,a);
   }
  }
- const bypass=new T.CatmullRomCurve3([point(.10),V(-207,0,-131),V(-143,0,8),V(-14,0,85),V(166,0,103),V(273,0,172),point(.52)]);
- ribbon(scene,bypass,5,.046,0x6b6b5b,210);
- bypassSamples=bypass.getSpacedPoints(280);
+
+ connectors.forEach(({width,curve},i)=>{
+  const steps=Math.ceil(curve.getLength()/4);
+  ribbon(scene,curve,width+1.1,.019+i*.001,0xa2885e,steps);
+  ribbon(scene,curve,width,.027+i*.001,0x716d59,steps);
+ });
+ for(let i=0;i<76;i++){
+  const t=i/76;
+  if(t>.375&&t<.47)continue;
+  const p=point(t,10.2);
+  pole(p.x,.41,p.z,.14,.82,.14,0xeee0bc);
+  box(p.x,.65,p.z,.26,.14,.24,0xad573c,yawAt(t));
+ }
 }
 function ground(scene){
  const g=new T.PlaneGeometry(terrainSize,terrainSize,96,96);g.rotateX(-Math.PI/2);
@@ -115,15 +155,18 @@ function ground(scene){
   c.set(shoreline?0xbc9d66:0x769652).multiplyScalar(1+grain);colors.push(c.r,c.g,c.b);
  }
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- const ground=new T.Mesh(g,mat(0xffffff,{vertexColors:true}));ground.position.y=-.085;scene.add(ground);
- const water=new T.ShaderMaterial({uniforms:{time:{value:0}},vertexShader:`
+ const ground=new T.Mesh(g,surfaceMaterial(0xffffff,{vertexColors:true}));ground.position.y=-.085;scene.add(ground);
+ const water=new T.ShaderMaterial({uniforms:{time:{value:0},day:{value:1},weather:{value:0}},vertexShader:`
  varying vec3 p;
  void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}
  `,fragmentShader:`
- uniform float time;varying vec3 p;
+ uniform float time,day,weather;varying vec3 p;
  void main(){float d=sin(p.x*.067+p.z*.12+time*1.25)+.5*sin(p.z*.21-p.x*.077-time*.8);
  vec3 c=mix(vec3(.085,.27,.29),vec3(.22,.46,.43),smoothstep(-1.2,1.6,d));
  c+=vec3(.15,.22,.18)*smoothstep(1.24,1.5,d);
+ float eastFoam=(1.-smoothstep(0.,11.,abs(p.x-552.))) * smoothstep(.48,.75,sin(p.x*.72+p.z*.05-time*1.8));
+ c=mix(c,vec3(.51,.71,.65),eastFoam*.7);
+ c*=mix(.16,1.,day)*(1.-weather*.3);
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -134,18 +177,25 @@ function ground(scene){
  return water;
 }
 function sky(scene){
- const uniforms={};
+ const uniforms={sunDirection:{value:new T.Vector3(-.49,.23,.84).normalize()},day:{value:1},weather:{value:0},time:{value:0}};
  const material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms,vertexShader:`
  varying vec3 direction;void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
  `,fragmentShader:`
  varying vec3 direction;
+ uniform vec3 sunDirection;
+ uniform float day,weather,time;
  void main(){
  vec3 n=normalize(direction);
  vec3 c=mix(vec3(.93,.65,.37),vec3(.17,.47,.62),smoothstep(-.12,.63,n.y));
- float sun=max(dot(n,normalize(vec3(-.49,.23,.84))),0.);
+ float sun=max(dot(n,sunDirection),0.);
  c+=vec3(.45,.23,.08)*pow(sun,9.)+vec3(1.,.78,.38)*smoothstep(.9989,.9993,sun);
- float clouds=sin(n.x*17.+sin(n.z*21.))+sin(n.z*29.+sin(n.x*14.))+.38*sin((n.z+n.x)*72.);
+ float clouds=sin(n.x*17.+sin(n.z*21.)+time*.003)+sin(n.z*29.+sin(n.x*14.)-time*.014)+.38*sin((n.z+n.x)*72.);
  c=mix(c,vec3(.86,.73,.59),smoothstep(1.0,2.3,clouds)*smoothstep(.13,.23,n.y)*(1.-smoothstep(.3,.54,n.y))*.5);
+ vec3 night=mix(vec3(.09,.12,.20),vec3(.008,.027,.066),smoothstep(-.08,.63,n.y));
+ float stars=step(.997,fract(sin(dot(floor(n.xz*720.),vec2(127.1,311.7)))*43758.5453));
+ night+=stars*vec3(.52,.61,.8)*smoothstep(.16,.45,n.y);
+ c=mix(night,c,day);
+ c=mix(c,vec3(.24,.29,.29)*(.35+.65*day),weather*.8);
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -273,7 +323,7 @@ function nature(scene,obstacles){
  const palms=[],oaks=[];
  for(let i=0;i<3800;i++){
   const x=rand(-810,552),z=rand(-790,410),s=rand(.55,1.48);
-  if(isWater(x,z)||closest(x,z).distance<18||Math.abs(z-(-.33*x+40))<13||obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+5))continue;
+  if(isWater(x,z)||closest(x,z).distance<18||roadGrip(x,z)||discoveryPoints.some(o=>Math.hypot(x-o.position.x,z-o.position.z)<20)||obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+5))continue;
   if(i%5===0&&x>395||i%13===0&&z>180){
    palms.push({x,z,s,yaw:rand(0,6.28)});
   }else if(i%6===0){
@@ -302,10 +352,13 @@ function nature(scene,obstacles){
 }
 export function buildWorld(scene){
  const back=sky(scene),water=ground(scene),obstacles=[];
- road(scene);zones(scene,obstacles);shelters(scene);beach(scene);nature(scene,obstacles);flush(scene);
+ seed=82101;
+ road(scene);zones(scene,obstacles);shelters(scene);beach(scene);
+ const landscape=makeLandscape(scene,{box,pole,sphere,sign,stall,obstacles});
+ nature(scene,obstacles);flush(scene);
  const objective=new T.Group();const ring=new T.Mesh(new T.RingGeometry(2.5,2.72,48),markerMat);
  ring.rotation.x=-Math.PI/2;objective.add(ring);
  const beacon=new T.Mesh(new T.OctahedronGeometry(.6),markerMat);beacon.position.y=2.8;objective.add(beacon);
  objective.visible=false;scene.add(objective);
- return {water,sky:back,obstacles,objective,beacon};
+ return {water,sky:back,obstacles,objective,beacon,landscape};
 }

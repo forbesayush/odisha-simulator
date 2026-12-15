@@ -54,7 +54,9 @@ export function makeCar(scene){
  });
  return {
   root,
-  update(car,dt){
+  update(car,dt,visible=true){
+   shade.visible=visible;
+   if(!visible)return;
    root.position.set(car.x,.055,car.z);root.rotation.y=car.yaw;
    shade.position.x=car.x;shade.position.z=car.z;shade.rotation.z=car.yaw;
    shell.rotation.x=T.MathUtils.damp(shell.rotation.x,-T.MathUtils.clamp(car.ax*.011,-.09,.09),5,dt);
@@ -137,4 +139,66 @@ export function pedestrians(scene){
    legs[0].rotation.x=stride;legs[1].rotation.x=-stride;arms[0].rotation.x=-stride*.67;arms[1].rotation.x=stride*.67;
   }};
  });
+}
+
+function traveler(root,seated){
+ const model=new T.Group(),shirt=S(0xd68d51),pants=S(0x34484c),skin=S(0x9f694b),helmet=S(0x202a2d);
+ root.add(model);
+ model.position.set(0,seated?1.01:.92,seated?-.25:0);
+ box(model,shirt,0,.25,0,.44,.53,.27);
+ mesh(model,G.ball,seated?helmet:skin,0,.66,.035,.17,.22,.17);
+ if(seated)box(model,glass,0,.65,.167,.26,.10,.058);
+ const legs=[],arms=[];
+ for(const side of [-1,1]){
+  const leg=new T.Group(),arm=new T.Group();
+  leg.position.set(side*.125,0,0);arm.position.set(side*.275,.43,0);
+  model.add(leg,arm);legs.push(leg);arms.push(arm);
+  box(leg,pants,0,-.218,0,.17,.43,.18);
+  const shin=new T.Group();shin.position.set(0,-.4,0);leg.add(shin);
+  box(shin,pants,0,-.195,0,.15,.4,.16);box(shin,tire,0,-.42,.06,.18,.13,.28);
+  box(arm,shirt,0,-.11,0,.125,.25,.14);
+  const elbow=new T.Group();elbow.position.set(0,-.21,0);arm.add(elbow);
+  box(elbow,skin,0,-.11,0,.095,.25,.095);
+  if(seated){leg.rotation.x=-1.24;shin.rotation.x=1.56;arm.rotation.x=-.82;elbow.rotation.x=-.78;}
+ }
+ return {model,legs,arms};
+}
+
+export function makeTraveler(scene){
+ const root=new T.Group();scene.add(root);
+ const scooter=new T.Group();root.add(scooter);
+ const paint=S(0x538b88,{metalness:.25,roughness:.38});
+ box(scooter,paint,0,.42,0,.60,.22,1.58);
+ mesh(scooter,G.ball,paint,0,.62,-.44,.38,.31,.66);
+ box(scooter,tire,0,.91,-.27,.44,.135,.72);
+ box(scooter,paint,0,.80,.60,.51,.69,.22).rotation.x=-.23;
+ box(scooter,steel,0,1.22,.66,.76,.062,.071);
+ box(scooter,headlight,0,1.09,.765,.25,.14,.10);
+ box(scooter,taillight,0,.69,-.97,.26,.104,.096);
+ const front=wheel(scooter,0,.69,.27),back=wheel(scooter,0,-.68,.27);
+ for(const item of [front,back])item.spin.scale.x=.53;
+ traveler(scooter,true);
+ const walker=new T.Group();root.add(walker);
+ const person=traveler(walker,false),shade=shadow(scene,0,0,2.2,3.4);
+ return {
+  update(state,mode,visible,dt){
+   root.visible=shade.visible=visible;
+   if(!visible)return;
+   const walking=mode==='walk';
+   root.position.set(state.x,.055,state.z);root.rotation.y=state.yaw;
+   shade.position.x=state.x;shade.position.z=state.z;shade.rotation.z=state.yaw;
+   walker.visible=walking;scooter.visible=!walking;
+   if(walking){
+    const strength=Math.min(1,Math.abs(state.speed)/3.4);
+    const sway=Math.sin(state.wheel)*.66*strength;
+    person.legs[0].rotation.x=sway;person.legs[1].rotation.x=-sway;
+    person.arms[0].rotation.x=-sway*.62;person.arms[1].rotation.x=sway*.62;
+    person.model.position.y=.92+Math.abs(sway)*.068;
+   }else{
+    scooter.rotation.z=T.MathUtils.damp(scooter.rotation.z,T.MathUtils.clamp(state.steer*state.speed*.08,-.29,.29),6,dt);
+    front.pivot.rotation.y=state.steer;
+    front.spin.rotation.x=back.spin.rotation.x=state.wheel;
+   }
+  },
+ };
 }

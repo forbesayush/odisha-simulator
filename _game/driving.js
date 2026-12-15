@@ -2,11 +2,12 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const toward=(from,to,delta)=>from+clamp(to-from,-delta,delta);
 const ratios=[3.58,2.14,1.48,1.12,.88,.73];
 export const vehicleSpec={mass:1370,wheelRadius:.38,wheelbase:2.65,finalDrive:3.55};
+export const scooterSpec={mass:186,wheelRadius:.27,wheelbase:1.28,finalDrive:5.8,torque:9,forward:19,offRoad:10,reverse:2.3};
 export function carState(x,z,yaw){
  return {x,z,yaw,speed:0,lateral:0,steer:0,gear:0,rpm:850,ax:0,wheel:0,slip:0};
 }
-export function drive(car,input,dt,onRoad,blocked){
- const {mass,wheelRadius,wheelbase,finalDrive}=vehicleSpec;
+export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
+ const {mass,wheelRadius,wheelbase,finalDrive}=spec;
  const sign=Math.sign(car.speed);
  const abs=Math.abs(car.speed);
  const surface=onRoad?1:.54;
@@ -24,16 +25,16 @@ export function drive(car,input,dt,onRoad,blocked){
  const ratio=reverse?3.2:ratios[gear-1];
  rpm=abs/wheelRadius*ratio*finalDrive*60/(2*Math.PI);
  car.rpm=clamp(Math.max(throttle?1350:850,rpm),850,6600);
- const torque=202*(.62+.38*Math.max(0,1-((car.rpm-3425)/3825)**2));
+ const torque=(spec.torque??202)*(.62+.38*Math.max(0,1-((car.rpm-3425)/3825)**2));
  const traction=surface*7.7*mass;
  const driveForce=throttle?direction*Math.min(traction,torque*ratio*finalDrive*.88/wheelRadius):0;
- const rolling=(onRoad?155:590)*sign;
- const drag=.44*car.speed*abs;
- const brake=(input.brake?10100:pedalBrake?8600:0)*surface;
+ const rolling=(onRoad?155:590)*sign*mass/vehicleSpec.mass;
+ const drag=(spec===scooterSpec ? .23 : .44)*car.speed*abs;
+ const brake=(input.brake?10100:pedalBrake?8600:0)*surface*mass/vehicleSpec.mass;
  const oldSpeed=car.speed;
  car.speed=toward(car.speed+(driveForce-drag)*dt/mass,0,(brake+Math.abs(rolling))*dt/mass);
  if(throttle&&Math.abs(car.speed)<.24&&Math.sign(car.speed)!==direction)car.speed=0;
- car.speed=clamp(car.speed,-7,onRoad?45:16);
+ car.speed=clamp(car.speed,-(spec.reverse??7),onRoad?(spec.forward??45):(spec.offRoad??16));
  car.ax=(car.speed-oldSpeed)/dt;
  const yawRate=car.speed*Math.tan(car.steer)/wheelbase;
  const lateralAcceleration=yawRate*car.speed;
