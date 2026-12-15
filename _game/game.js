@@ -1,8 +1,15 @@
 import * as T from 'three';
-import {buildWorld,point,yawAt,closest,roadGrip,isWater,worldLimit,zoneAt} from './world.js';
-import {makeCar,makeBus,pedestrians} from './actors.js';
-import {carState,drive} from './driving.js';
+import {buildWorld,point,yawAt,closest,roadGrip,isWater,worldLimit,zoneAt,surveyPaths,discoveryPoints} from './world.js';
+import {makeCar,makeBus,pedestrians,makeTraveler} from './actors.js';
+import {carState,drive,scooterSpec} from './driving.js';
 import {stories,ui,tr} from './stories.js';
+import {copy,travelModes,walk} from './exploration.js';
+import {makeAtmosphere} from './atmosphere.js';
+Object.assign(ui,copy,{error:tr(
+ 'The 3D world could not load. Reload in a browser with WebGL enabled.',
+ '3D दुनिया लोड नहीं हुई। WebGL चालू करके फिर खोलें।',
+ '୩ଡି ଦୁନିଆ ଲୋଡ୍ ହେଲା ନାହିଁ। WebGL ଚାଲୁ କରି ପୁଣି ଖୋଲନ୍ତୁ।'
+)});
 
 const $=id=>document.getElementById(id);
 const clamp=T.MathUtils.clamp;
@@ -18,6 +25,11 @@ const read=()=>{
  catch{return {};}
 };
 const loaded=read();
+let mode=travelModes.includes(loaded.mode)?loaded.mode:'car';
+let hour=Number.isFinite(loaded.hour)?((loaded.hour%24)+24)%24:7.3;
+const discovered=new Set(discoveryPoints.filter(p=>Array.isArray(loaded.discovered)&&loaded.discovered.includes(p.id)).map(p=>p.id));
+let tracked=discoveryPoints.find(p=>p.id===loaded.tracked)||null;
+let notice=null;
 let lang=options.has(loaded.lang)?loaded.lang:'en';
 let complete=new Set(Array.isArray(loaded.complete)?loaded.complete.filter(id=>storyIds.has(id)):[]);
 let story=stories.find(s=>s.id===loaded.story)||null;
@@ -25,23 +37,25 @@ let step=story&&Number.isInteger(loaded.step)?clamp(loaded.step,0,story.stops.le
 const startPoint=point(startAt,-3.4);
 const saved=Array.isArray(loaded.car)&&loaded.car.length===3&&loaded.car.every(Number.isFinite)&&!bounds(...loaded.car);
 let vehicle=carState(...(saved?loaded.car:[startPoint.x,startPoint.z,yawAt(startAt)]));
-let playing=false,riding=false,ready=false,cut=null,view=0,slowWarning=0,level=0;
+let playing=false,riding=false,ready=false,cut=null,view=0,slowWarning=0;
 let audio=null,sound=false;
 const label=x=>x?.[lang]||x?.en||'';
 const langEl=$('language'),intro=$('intro'),journal=$('journal');
 const map=$('map'),ctx=map.getContext('2d');
 const speedEl=$('speed'),gearEl=$('gear'),distanceEl=$('distance'),nearby=$('nearby'),regionEl=$('region');
 const allComplete=()=>complete.size===stories.length;
-const goalPoint=()=>story&&point(story.stops[step][0],-5.1);
+const goalPoint=()=>tracked?.position||(story&&point(story.stops[step][0],-5.1));
 const save=()=>{
  try{localStorage.setItem(storageKey,JSON.stringify({
-  lang,complete:[...complete],story:story?.id,step,car:[vehicle.x,vehicle.z,vehicle.yaw]
+  lang,complete:[...complete],story:story?.id,step,car:[vehicle.x,vehicle.z,vehicle.yaw],mode,hour,
+  discovered:[...discovered],tracked:tracked?.id
  }));}
  catch{ /* The game can run with browser storage disabled. */ }
 };
 function localize(){
  document.documentElement.lang=lang;
  langEl.value=lang;
+ $('travel').setAttribute('aria-label',label(ui.travel));
  telemetryFormatter=new Intl.NumberFormat(lang==='or'?'or-IN':lang==='hi'?'hi-IN':'en-IN');
  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=label(ui[el.dataset.t]);});
  const title=$('title');
@@ -49,20 +63,26 @@ function localize(){
   const emphasis=document.createElement('em');emphasis.textContent='Home.';
   title.replaceChildren('Roads',document.createElement('br'),'of ',emphasis);
  }else title.textContent=label(ui.title);
- $('start').textContent=label(ready?(story||complete.size?ui.resume:ui.start):ui.loading);
+ $('start').textContent=label(ready?(story||tracked||complete.size?ui.resume:ui.start):ui.loading);
  [['map','map'],['touchInteract','interact'],['touchCam','camera'],['touchRecover','recover']].forEach(([id,key])=>$(id).setAttribute('aria-label',label(ui[key])));
  for(const [code,key] of Object.entries({ArrowLeft:'steerLeft',ArrowRight:'steerRight',Space:'brake',ArrowDown:'reverse',ArrowUp:'accelerate'})){
   document.querySelector('[data-key="'+code+'"]').setAttribute('aria-label',label(ui[key]));
  }
- refreshObjective();renderJournal();refreshCut();
+ refreshObjective();renderJournal();refreshCut();refreshDiscovery();
 }
 function refreshObjective(){
  const index=stories.indexOf(story);
- $('chapter').textContent=story?(index+1)+' / '+stories.length:label(allComplete()?ui.all:ui.free);
- $('mission').textContent=story?label(story.title):'';
- $('mission').hidden=!story;
- $('goal').textContent=label(story?story.stops[step][1]:ui.freeGoal);
- $('vehicle').textContent=label(riding?ui.riding:ui.car);
+
+ $('chapter').textContent=tracked?label(ui.landmarks):story?(index+1)+' / '+stories.length:label(allComplete()?ui.all:ui.free);
+ $('mission').textContent=label(tracked?.name||story?.title);
+ $('mission').hidden=!tracked&&!story;
+ $('goal').textContent=label(tracked?ui.visit:story?story.stops[step][1]:ui.freeGoal);
+ $('vehicle').textContent=label(riding?ui.riding:ui[mode]);
+ $('travel').disabled=!playing||riding;
+ $('speed').parentElement.classList.toggle('walking',mode==='walk'&&!riding);
+ for(const [code,key] of Object.entries({Space:mode==='walk'?'sprint':'brake',ArrowDown:mode==='walk'?'back':'reverse',ArrowUp:mode==='walk'?'forward':'accelerate'})){
+  document.querySelector('[data-key="'+code+'"]').setAttribute('aria-label',label(ui[key]));
+ }
 }
 function renderJournal(){
  const list=$('stories');
@@ -80,10 +100,43 @@ function renderJournal(){
   }
   return row;
  }));
+ $('landmarkCount').textContent=discovered.size+' / '+discoveryPoints.length;
+ $('landmarks').replaceChildren(...discoveryPoints.map(item=>{
+  const row=document.createElement('article'),text=document.createElement('div');
+  const name=document.createElement('strong'),note=document.createElement('small'),button=document.createElement('button');
+  row.className='story';name.textContent=label(item.name);
+  const visited=discovered.has(item.id);
+  note.textContent=label(visited?item.note:ui.undiscovered);
+  button.textContent=label(tracked===item?ui.untrack:ui.track);
+  button.disabled=!ready;
+  button.addEventListener('click',()=>{
+   tracked=tracked===item?null:item;
+   journal.close();begin();refreshObjective();save();
+  });
+  text.append(name,note);row.append(text,button);return row;
+ }));
+}
+function refreshDiscovery(){
+ if(!notice)return;
+ $('discoveryName').textContent=label(notice.name);
+ $('discoveryBody').textContent=label(notice.note);
+}
+function visitLandmark(item){
+ discovered.add(item.id);
+ if(tracked===item)tracked=null;
+ notice=item;held.clear();refreshDiscovery();refreshObjective();save();
+ $('discovery').showModal();
+}
+function changeMode(){
+ if(!playing||cut||journal.open||$('discovery').open||riding)return;
+ if(Math.abs(vehicle.speed)>1.3){modeWarning=2;return;}
+ mode=travelModes[(travelModes.indexOf(mode)+1)%travelModes.length];
+ vehicle=carState(vehicle.x,vehicle.z,vehicle.yaw);
+ held.clear();view=0;refreshObjective();save();
 }
 function begin(){
  if(!ready)return;
- intro.hidden=true;$('hud').hidden=false;playing=true;document.activeElement?.blur();
+ intro.hidden=true;$('hud').hidden=false;playing=true;refreshObjective();document.activeElement?.blur();
 }
 function recover(t=closest(vehicle.x,vehicle.z).t,offset=-3.8){
  const p=point(t,offset);
@@ -105,10 +158,13 @@ function endCut(){
  $('journalToggle').blur();
 }
 function startStory(index,move){
- story=stories[index];step=0;slowWarning=0;
+ story=stories[index];tracked=null;step=0;slowWarning=0;
  if(move)recover(story.at-.022);
  save();refreshObjective();
  showCut(story,story.at,[story.open,story.stops[0][1]]);
+}
+function vehicleDistanceToGoal(){
+ const p=goalPoint();return p?Math.hypot(vehicle.x-p.x,vehicle.z-p.z):Infinity;
 }
 function threshold(speeds,limit){return Math.abs(speeds)*3.6<limit;}
 function flash(){
@@ -122,15 +178,22 @@ function takePhoto(){
   photos.set(step,preview.toDataURL('image/jpeg',.75));flash();
  }catch{ /* A photo objective can still advance if browser capture is disabled. */ }
 }
+function nearbyLandmark(){
+ return discoveryPoints.find(item=>(tracked===item||!discovered.has(item.id))&&Math.hypot(vehicle.x-item.position.x,vehicle.z-item.position.z)<11);
+}
 function interact(){
- if(!playing||cut||journal.open)return;
+ if(!playing||cut||journal.open||$('discovery').open)return;
  const b=bus.root.position;
  if(riding){
   if(bus.stopped)recover(closest(b.x,b.z).t,-7.1);
   return;
  }
+ const item=nearbyLandmark();
+ if(item&&threshold(vehicle.speed,6)&&(tracked||!story||vehicleDistanceToGoal()>15)){
+  visitLandmark(item);return;
+ }
  const target=goalPoint();
- if(target&&Math.hypot(vehicle.x-target.x,vehicle.z-target.z)<15&&threshold(vehicle.speed,5)&&slowWarning<=0){
+ if(story&&!tracked&&target&&Math.hypot(vehicle.x-target.x,vehicle.z-target.z)<15&&threshold(vehicle.speed,5)&&slowWarning<=0){
   if(story.id==='sun')takePhoto();
   if(step+1<story.stops.length){
    step++;save();refreshObjective();return;
@@ -159,30 +222,34 @@ async function toggleSound(){
   updateSoundButton();
  }catch{sound=false;updateSoundButton();}
 }
-const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyC','KeyR']);
+const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyC','KeyR','KeyV']);
 window.addEventListener('keydown',e=>{
  if(e.target.closest?.('button,select,input,dialog')){
   if(e.code==='Escape')held.clear();
   return;
  }
- if(!playing||journal.open||cut||!controls.has(e.code))return;
+ if(!playing||journal.open||$('discovery').open||cut||!controls.has(e.code))return;
  e.preventDefault();
  if(!e.repeat){
   if(e.code==='KeyE')interact();
   if(e.code==='KeyC')view=(view+1)%3;
+  if(e.code==='KeyV')changeMode();
   if(e.code==='KeyR'&&!riding)recover();
  }
  held.set(e.code,true);
 });
 window.addEventListener('keyup',e=>held.delete(e.code));
 window.addEventListener('blur',()=>held.clear());
-document.addEventListener('visibilitychange',()=>{held.clear();save();});
+document.addEventListener('visibilitychange',()=>{held.clear();if(playing)save();});
 document.querySelectorAll('[data-key]').forEach(el=>{
  const code=el.dataset.key;
  el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);held.set(code,true);});
  for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,()=>held.delete(code));
 });
 $('touchInteract').onclick=interact;
+$('travel').onclick=()=>{changeMode();$('travel').blur();};
+$('discoveryClose').onclick=()=>$('discovery').close();
+$('discovery').addEventListener('close',()=>{held.clear();document.activeElement?.blur();});
 $('touchCam').onclick=()=>{view=(view+1)%3;};
 $('touchRecover').onclick=()=>{if(!riding)recover();};
 langEl.onchange=()=>{lang=langEl.value;localize();save();langEl.blur();};
@@ -194,15 +261,16 @@ $('next').onclick=()=>{if(++cut.line>=cut.lines.length)endCut();else refreshCut(
 $('skip').onclick=endCut;
 $('start').onclick=()=>{
  begin();
+ if(tracked)return;
  if(!story&&!complete.size)startStory(0,false);
  else if(!story&&!allComplete())startStory(stories.findIndex(s=>!complete.has(s.id)),true);
 };
-$('explore').onclick=()=>{begin();story=null;step=0;refreshObjective();save();};
+$('explore').onclick=()=>{begin();story=null;tracked=null;step=0;refreshObjective();save();};
 const go=()=>held.has('KeyW')||held.has('ArrowUp');
 const backwards=()=>held.has('KeyS')||held.has('ArrowDown');
 const steer=()=>Number(held.has('KeyA')||held.has('ArrowLeft'))-Number(held.has('KeyD')||held.has('ArrowRight'));
 
-let renderer,scene,camera,bus,world,car,people,hemi,sun;
+let renderer,scene,camera,bus,world,car,people,hemi,sun,traveler,weather;
 const targetLook=new T.Vector3(),smoothLook=new T.Vector3(),camGoal=new T.Vector3();
 const where=new T.Vector3();
 const busDelta=new T.Vector3();
@@ -217,6 +285,14 @@ function drawMap(p,yaw,target){
  ctx.fillStyle='#365956';ctx.fillRect(mapX(552),0,238,156);ctx.fillRect(mapX(-370),mapY(410),175,30);
  ctx.beginPath();mapRoad.forEach((v,i)=>i?ctx.lineTo(mapX(v.x),mapY(v.z)):ctx.moveTo(mapX(v.x),mapY(v.z)));
  ctx.closePath();ctx.lineWidth=2.2;ctx.strokeStyle='#849888';ctx.stroke();
+ ctx.lineWidth=1;ctx.strokeStyle='#718471';
+ for(const {samples} of surveyPaths){
+  ctx.beginPath();samples.forEach((v,i)=>i?ctx.lineTo(mapX(v.x),mapY(v.z)):ctx.moveTo(mapX(v.x),mapY(v.z)));ctx.stroke();
+ }
+ for(const item of discoveryPoints){
+  ctx.fillStyle=discovered.has(item.id)?'#a0d4a2':'#d3a16b';
+  ctx.fillRect(mapX(item.position.x)-1.75,mapY(item.position.z)-1.75,3.5,3.5);
+ }
  ctx.fillStyle='#b4e4b4';
  for(const v of [bus.root.position]){
   ctx.fillRect(mapX(v.x)-2,mapY(v.z)-2,4,4);
@@ -230,7 +306,7 @@ function drawMap(p,yaw,target){
  ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,4);ctx.lineTo(0,2);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();ctx.restore();
 }
 function collision(x,z){
- if(bounds(x,z)||world.obstacles.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+1)**2))return true;
+ if(bounds(x,z)||world.obstacles.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+(mode==='walk' ? .27 : mode==='scooter' ? .55 : 1))**2))return true;
  const p=bus.root.position,yaw=bus.root.rotation.y;
  busDelta.set(x-p.x,0,z-p.z);
  return Math.abs(busDelta.x*Math.sin(yaw)+busDelta.z*Math.cos(yaw))<5.9&&Math.abs(busDelta.x*Math.cos(yaw)-busDelta.z*Math.sin(yaw))<2.59;
@@ -238,6 +314,9 @@ function collision(x,z){
 function hud(p,yaw,target,zone){
  const kmh=Math.round(Math.abs(riding?bus.speed:vehicle.speed)*3.6);
  speedEl.textContent=String(kmh).padStart(3,'0');
+ const clockHour=Math.floor(hour),clockMinutes=Math.floor((hour-clockHour)*60);
+ const period=hour<5||hour>=20?'night':hour<8?'dawn':hour<17?'day':'dusk';
+ $('clock').textContent=label(ui[period])+' · '+String(clockHour).padStart(2,'0')+':'+String(clockMinutes).padStart(2,'0');
  gearEl.textContent=riding?'A':vehicle.gear<0?'R':vehicle.gear||'N';
  regionEl.textContent=label(zoneAt(zone));
  const d=target?Math.hypot(p.x-target.x,p.z-target.z):Infinity;
@@ -248,32 +327,44 @@ function hud(p,yaw,target,zone){
  let hint='';
  if(riding&&bus.stopped)hint=label(ui.exit);
  else if(!riding&&d<15&&slowWarning>0)hint=label(tr('Slow down and stop here.','धीरे चलें और यहीं रुकें।','ଧୀରେ ଚଲାଇ ଏଠି ରହନ୍ତୁ।'));
- else if(!riding&&d<15)hint=label(ui.stop);
+ else if(!riding&&modeWarning>0)hint=label(ui.moving);
+ else if(!riding&&nearbyLandmark()&&(tracked||!story||d>=15))hint=label(ui.examine);
+ else if(!riding&&!tracked&&d<15)hint=label(ui.stop);
  else if(!riding&&bus.stopped&&Math.hypot(vehicle.x-b.x,vehicle.z-b.z)<13)hint=label(ui.board);
  nearby.hidden=!hint;nearby.textContent=hint;drawMap(p,yaw,target);
 }
-let last=0,time=0,uiTimer=0,saveTimer=0,accumulator=0,storm=0;
+let last=0,time=0,uiTimer=0,saveTimer=0,accumulator=0,storm=0,modeWarning=0;
 const FIXED=1/90;
 let telemetryFormatter;
 function render(now){
  const dt=Math.min(.20,Math.max(.001,(now-(last||now))/1000));last=now;
  time+=dt;
- const active=playing&&!cut&&!journal.open;
+ const active=playing&&!cut&&!journal.open&&!$('discovery').open;
+ if(active)hour=(hour+dt/35)%24;
+ modeWarning=Math.max(0,modeWarning-dt);
  if(active||!playing){
   accumulator+=dt;
   while(accumulator>=FIXED){
-   if(active&&!riding)drive(vehicle,{up:go(),down:backwards(),brake:held.has('Space'),steer:steer()},FIXED,roadGrip(vehicle.x,vehicle.z),collision);
+
+   if(active&&!riding){
+    const input={up:go(),down:backwards(),brake:held.has('Space'),steer:steer()};
+    if(mode==='walk')walk(vehicle,input,FIXED,collision);
+    else drive(vehicle,input,FIXED,roadGrip(vehicle.x,vehicle.z),collision,mode==='scooter'?scooterSpec:undefined);
+   }
    bus.update(FIXED,playing&&!riding?vehicle:{x:Infinity,z:Infinity});accumulator-=FIXED;
   }
  }
  if(!journal.open)people.forEach(person=>person.update(time));
- car.update(vehicle,dt);
+ car.root.visible=mode==='car'&&!riding;
+ car.update(vehicle,dt,car.root.visible);
+ traveler.update(vehicle,mode,mode!=='car'&&!riding,dt);
+ world.landscape.update(time);
  const busPos=bus.root.position;
  where.set(riding?busPos.x:vehicle.x,0,riding?busPos.z:vehicle.z);
  const pose=riding?bus.root.rotation.y:vehicle.yaw;
  forward.set(Math.sin(pose),0,Math.cos(pose));right.set(-forward.z,0,forward.x);
  const target=goalPoint();
- const finalSlow=story?.stops[step]?.[2];
+ const finalSlow=!tracked&&story?.stops[step]?.[2];
  if(finalSlow&&target&&where.distanceTo(target)<48&&!threshold(vehicle.speed,finalSlow))slowWarning=2.3;
  else slowWarning=Math.max(0,slowWarning-dt);
  if(!playing||cut){
@@ -284,8 +375,9 @@ function render(now){
  }else{
   const high=view===2;
   const attached=view===1;
-  const gap=attached?-.42:riding?16:high?15:8.6;
-  const height=attached?(riding?3.1:1.73):high?13.5:riding?6:3.6;
+  const onFoot=mode==='walk'&&!riding;
+  const gap=attached?(onFoot?-.24:-.42):riding?16:high?15:onFoot?4.6:8.6;
+  const height=attached?(riding?3.1:1.73):high?13.5:riding?6:onFoot?2.7:3.6;
   camGoal.copy(where).addScaledVector(forward,-gap).addScaledVector(right,attached?-.34:0);
   camGoal.y=height;
   targetLook.copy(where).addScaledVector(forward,attached?34:high?12:11);
@@ -296,7 +388,7 @@ function render(now){
  else{camera.position.lerp(camGoal,alpha);smoothLook.lerp(targetLook,alpha);}
  camera.lookAt(smoothLook);
  world.sky.position.copy(camera.position);
- world.water.uniforms.time.value=time;
+
  world.objective.visible=!!target&&playing&&!cut;
  if(target){
   world.objective.position.copy(target);world.objective.position.y=.13;
@@ -304,9 +396,11 @@ function render(now){
  }
  const stormTarget=story?.id==='shelter'?1:0;
  storm=T.MathUtils.damp(storm,stormTarget,.7,dt);
- scene.fog.density=.00175+storm*.0015;sun.intensity=2.25-storm*1.12;hemi.intensity=1.6-storm*.24;
+
+ weather({world,sun,hemi,camera,time,hour:playing?hour:7.3,storm,position:where,forward,headlights:playing&&mode!=='walk'&&!riding});
+ 
  if(audio){
-  const now=audio.ac.currentTime,gain=sound&&playing&&!cut&&!journal.open?(riding?.034:.024+vehicle.rpm/130000):0;
+  const now=audio.ac.currentTime,gain=sound&&active&&(mode!=='walk'||riding)?(riding?.034:.024+vehicle.rpm/130000):0;
   audio.gain.gain.setTargetAtTime(gain,now,.1);
   audio.osc.frequency.setTargetAtTime(riding?32+bus.speed*2:18+vehicle.rpm/47,now,.08);
   audio.low.frequency.setTargetAtTime(95+(riding?bus.speed*5:vehicle.rpm*.048),now,.12);
@@ -338,6 +432,7 @@ try{
  hemi=new T.HemisphereLight(0xffe1b9,0x59705d,1.6);scene.add(hemi);
  sun=new T.DirectionalLight(0xffd1a0,2.25);sun.position.set(-80,74,112);scene.add(sun);
  world=buildWorld(scene);car=makeCar(scene);bus=makeBus(scene);people=pedestrians(scene);
+ traveler=makeTraveler(scene);weather=makeAtmosphere(scene,matchMedia('(pointer:coarse)').matches?300:700);
  resize();window.addEventListener('resize',resize);
  ready=true;$('start').disabled=false;$('explore').disabled=false;localize();
  document.documentElement.dataset.game='ready';
