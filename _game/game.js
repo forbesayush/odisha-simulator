@@ -427,6 +427,9 @@ function hud(p,yaw,target,zone){
 }
 let last=0,time=0,uiTimer=0,saveTimer=0,accumulator=0,storm=0,modeWarning=0;
 const FIXED=1/90;
+const visualVehicle={};
+let previousVehicle=null,lastVehicle=null;
+const angleLerp=(a,b,alpha)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*alpha;
 let telemetryFormatter;
 function render(now){
  const dt=Math.min(.20,Math.max(.001,(now-(last||now))/1000));last=now;
@@ -439,6 +442,8 @@ function render(now){
   while(accumulator>=FIXED){
 
    if(active&&!riding){
+    lastVehicle=vehicle;
+    previousVehicle={x:vehicle.x,z:vehicle.z,yaw:vehicle.yaw,wheel:vehicle.wheel};
     const input={up:go(),down:backwards(),brake:held.has('Space'),steer:steer()};
     if(mode==='walk')walk(vehicle,{...input,brake:input.brake&&survival.stamina>4},FIXED,collision);
     else drive(vehicle,input,FIXED,roadGrip(vehicle.x,vehicle.z),collision,mode==='scooter'?scooterSpec:undefined);
@@ -446,15 +451,23 @@ function render(now){
    bus.update(FIXED,playing&&!riding?vehicle:{x:Infinity,z:Infinity});accumulator-=FIXED;
   }
  }
+ Object.assign(visualVehicle,vehicle);
+ if(active&&lastVehicle===vehicle&&previousVehicle){
+  const blend=accumulator/FIXED;
+  visualVehicle.x=T.MathUtils.lerp(previousVehicle.x,vehicle.x,blend);
+  visualVehicle.z=T.MathUtils.lerp(previousVehicle.z,vehicle.z,blend);
+  visualVehicle.yaw=angleLerp(previousVehicle.yaw,vehicle.yaw,blend);
+  visualVehicle.wheel=angleLerp(previousVehicle.wheel,vehicle.wheel,blend);
+ }
  if(!journal.open)people.forEach(person=>person.update(time));
  car.root.visible=mode==='car'&&!riding;
- car.update(vehicle,dt,car.root.visible);
- traveler.update(vehicle,mode,mode!=='car'&&!riding,dt,character);
+ car.update(visualVehicle,dt,car.root.visible);
+ traveler.update(visualVehicle,mode,mode!=='car'&&!riding,dt,character);
  world.landscape.update(time);
  const busPos=bus.root.position;
- where.set(riding?busPos.x:vehicle.x,0,riding?busPos.z:vehicle.z);
+ where.set(riding?busPos.x:visualVehicle.x,0,riding?busPos.z:visualVehicle.z);
  wildlife.update(time,where);
- const pose=riding?bus.root.rotation.y:vehicle.yaw;
+ const pose=riding?bus.root.rotation.y:visualVehicle.yaw;
  forward.set(Math.sin(pose),0,Math.cos(pose));right.set(-forward.z,0,forward.x);
  const target=goalPoint();
  const finalSlow=!tracked&&story?.stops[step]?.[2];
@@ -469,7 +482,8 @@ function render(now){
   const high=view===2;
   const attached=view===1;
   const onFoot=mode==='walk'&&!riding;
-  const gap=attached?(onFoot?-.24:-.42):riding?16:high?15:onFoot?4.6:8.6;
+  const speedOffset=reduceMotion?0:Math.min(2.8,Math.abs(vehicle.speed)*.08);
+  const gap=attached?(onFoot?-.24:-.42):riding?16:high?15:onFoot?4.6:8.6+speedOffset;
   const height=attached?(riding?3.1:1.73):high?13.5:riding?6:onFoot?2.7:3.6;
   camGoal.copy(where).addScaledVector(forward,-gap).addScaledVector(right,attached?-.34:0);
   camGoal.y=height;

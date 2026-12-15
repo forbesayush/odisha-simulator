@@ -7,6 +7,7 @@ import {join,resolve} from 'node:path';
 import {setTimeout as wait} from 'node:timers/promises';
 
 const directory=resolve(process.argv[2]||'extracted');
+const verifyArt=process.env.ODISHA_ART_EDITION==='1';
 const project=await readFile(join(directory,'blender','odisha-asset-library.blend'));
 assert.equal(project.subarray(0,7).toString(),'BLENDER');
 console.log('Extracted an editable Blender project.');
@@ -33,6 +34,11 @@ try{
   assert.equal(model.subarray(0,4).toString(),'glTF',name);
   assert.equal(model.readUInt32LE(4),2,name);
   assert.equal(model.readUInt32LE(8),model.length,name);
+  if(verifyArt&&['mousa','mousi'].includes(name)){
+   const json=JSON.parse(model.subarray(20,20+model.readUInt32LE(12)).toString());
+   assert.ok(json.skins?.some(skin=>skin.joints.length>=13),name+' has an articulated skin');
+   assert.ok(json.meshes.some(mesh=>mesh.primitives.some(p=>p.attributes.JOINTS_0!==undefined&&p.attributes.WEIGHTS_0!==undefined)));
+  }
  }
  const response=await fetch(new URL('survival_core.wasm',game));
  assert.equal(response.status,200);
@@ -105,6 +111,24 @@ try{
   assert.ok(await retry(()=>responses.get(url)===200),'The game did not load '+filename);
  }
  assert.equal(responses.get(new URL('survival_core.wasm',game).href),200);
+ if(verifyArt){
+  for(const material of ['asphalt_02','aerial_grass_rock','coast_sand_05']){
+   for(const type of ['diff','nor_gl','rough']){
+    const url=new URL('assets/surfaces/'+material+'_'+type+'_1k.jpg',game).href;
+    assert.ok(await retry(()=>responses.get(url)===200),'The game did not load '+url);
+   }
+  }
+  const before=await evaluate(`document.getElementById('travel').click();
+   document.getElementById('travel').click();
+   JSON.parse(localStorage.getItem('odisha-roads-of-home-v1')).car`);
+  await call('Input.dispatchKeyEvent',{type:'rawKeyDown',code:'KeyW',key:'w'});
+  await wait(1700);
+  await call('Input.dispatchKeyEvent',{type:'keyUp',code:'KeyW',key:'w'});
+  const after=await evaluate(`document.dispatchEvent(new Event('visibilitychange'));
+   JSON.parse(localStorage.getItem('odisha-roads-of-home-v1')).car`);
+  assert.ok(Math.hypot(after[0]-before[0],after[1]-before[1])>.5,'Mousi should move on foot');
+  console.log('Verified character skinning, on-foot movement and nine PBR maps.');
+ }
  assert.deepEqual(thrown,[]);
  console.log('Chromium entered Free Roam, switched to Mousi, loaded Blender models, and ran with the Rust engine.');
 }finally{

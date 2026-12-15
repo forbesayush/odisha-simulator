@@ -8,6 +8,7 @@ on:
       - 'art/**'
       - 'engine/**'
       - '_game/**'
+      - 'ci/verify-packaged-game.mjs'
   workflow_dispatch:
 
 permissions:
@@ -36,6 +37,10 @@ jobs:
           done
           mv _game/assets/blender/odisha-asset-library.blend odisha-asset-library.blend
           sed -i '/<head>/a\<meta name="odisha-build" content="rust-blender">' _game/index.html
+      - name: Package licensed PBR textures
+        run: |
+          bash art/fetch-textures.sh _game/assets/surfaces
+          sed -i '/<head>/a\<meta name="odisha-surfaces" content="pbr">' _game/index.html
       - name: Verify survival rules match in WebAssembly and JavaScript
         run: |
           node --input-type=module <<'JS'
@@ -66,3 +71,25 @@ jobs:
           name: odisha-blender-project
           path: odisha-asset-library.blend
           if-no-files-found: error
+  verify:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: odisha-survival-browser
+          path: extracted/browser
+      - uses: actions/download-artifact@v4
+        with:
+          name: odisha-blender-project
+          path: extracted/blender
+      - name: Verify the packaged game in Chromium
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+          ODISHA_ART_EDITION: '1'
+        run: node ci/verify-packaged-game.mjs extracted

@@ -39,15 +39,41 @@ let seed=82101;
 function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;}
 const rand=(a,b)=>a+(b-a)*random();
 const mat=(color,options={})=>new T.MeshStandardMaterial({color,roughness:.86,...options});
-function surfaceMaterial(color,options={}){
- const material=mat(color,options);
+let surfacePacks=null;
+function prepareSurfacePacks(){
+ if(document.querySelector('meta[name="odisha-surfaces"]')?.content!=='pbr')return;
+ const loader=new T.TextureLoader();
+ surfacePacks=Object.fromEntries(['asphalt_02','aerial_grass_rock','coast_sand_05'].map(name=>{
+  const textures=['diff','nor_gl','rough'].map(type=>{
+   const texture=loader.load('./assets/surfaces/'+name+'_'+type+'_1k.jpg',undefined,undefined,error=>console.warn('Surface map unavailable',name,type,error));
+   texture.wrapS=texture.wrapT=T.RepeatWrapping;
+   texture.anisotropy=4;
+   if(type==='diff')texture.colorSpace=T.SRGBColorSpace;
+   return texture;
+  });
+  return [name,textures];
+ }));
+}
+function surfaceMaterial(color,options={},pack){
+ const textures=surfacePacks?.[pack];
+ const material=textures
+  ?mat(0xffffff,{...options,map:textures[0],normalMap:textures[1],roughnessMap:textures[2],roughness:.94})
+  :mat(color,options);
+ const coast=pack==='aerial_grass_rock'?surfacePacks?.coast_sand_05[0]:null;
  material.onBeforeCompile=shader=>{
+  if(coast)shader.uniforms.coastMap={value:coast};
   shader.vertexShader=shader.vertexShader.replace('#include <common>',
    '#include <common>\nvarying vec2 groundXZ;').replace('#include <begin_vertex>',
    '#include <begin_vertex>\ngroundXZ = (modelMatrix * vec4(position,1.)).xz;');
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',
-   '#include <common>\nvarying vec2 groundXZ;').replace('#include <color_fragment>',`
+   '#include <common>\nvarying vec2 groundXZ;'+(coast?'\nuniform sampler2D coastMap;':'')).replace('#include <color_fragment>',`
    #include <color_fragment>
+   ${coast?`
+   float shoreNoise=sin(groundXZ.y*.11+sin(groundXZ.x*.17))*4.;
+   float coastline=max(smoothstep(500.,535.,groundXZ.x+shoreNoise),
+    smoothstep(376.,405.,groundXZ.y+shoreNoise)*smoothstep(-377.,-356.,groundXZ.x));
+   diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(coastMap,groundXZ/3.).rgb*.82,coastline);
+   `:''}
    vec2 uv = groundXZ * 5.0;
    float grain = fract(52.9829189 * fract(dot(floor(uv), vec2(.06711056,.00583715))));
    float fineDetail = 1.0 - smoothstep(.45,1.35,max(length(dFdx(uv)),length(dFdy(uv))));
@@ -55,6 +81,7 @@ function surfaceMaterial(color,options={}){
    diffuseColor.rgb *= .98 + mottled*.05 + (grain-.5)*.27*fineDetail;
    `);
  };
+ material.customProgramCacheKey=()=>coast?'coastal-surface':'dry-surface';
  return material;
 }
 const markerMat=new T.MeshBasicMaterial({color:0xffc878,transparent:true,opacity:.87,side:T.DoubleSide,depthWrite:false});
@@ -104,17 +131,17 @@ function sign(scene,text,x,z,y=2.6){
  pole(x-3.1,y/2,z+.1,.075,y,.075,0x675347);
  pole(x+3.1,y/2,z+.1,.075,y,.075,0x675347);
 }
-function ribbon(scene,curve,width,y,color,steps=720){
+function ribbon(scene,curve,width,y,color,steps=720,pack){
  const vertices=[],indices=[],uv=[];
  for(let i=0;i<=steps;i++){
   const t=i/steps,p=curve.getPointAt(t),f=curve.getTangentAt(t);
   vertices.push(p.x+f.z*width,y,p.z-f.x*width,p.x-f.z*width,y,p.z+f.x*width);
-  uv.push(0,i/steps,1,i/steps);
+  uv.push((p.x+f.z*width)/3,(p.z-f.x*width)/3,(p.x-f.z*width)/3,(p.z+f.x*width)/3);
   if(i<steps){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}
  }
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();
- scene.add(new T.Mesh(g,surfaceMaterial(color,{side:T.DoubleSide})));
+ scene.add(new T.Mesh(g,surfaceMaterial(color,{side:T.DoubleSide},pack)));
 }
 const connectors=[
  {width:5,curve:new T.CatmullRomCurve3([point(.10),V(-207,0,-131),V(-143,0,8),V(-14,0,85),V(166,0,103),V(273,0,172),point(.52)])},
@@ -132,7 +159,7 @@ export function roadGrip(x,z){
 }
 function road(scene){
  ribbon(scene,route,wide+1.5,.015,0x8a8060);
- ribbon(scene,route,wide,.034,0x464944);
+ ribbon(scene,route,wide,.034,0x464944,720,'asphalt_02');
  ribbon(scene,route,.065,.043,0xddb675);
  for(let i=0;i<310;i++){
   const t=i/310,a=yawAt(t);
@@ -144,7 +171,7 @@ function road(scene){
  connectors.forEach(({width,curve},i)=>{
   const steps=Math.ceil(curve.getLength()/4);
   ribbon(scene,curve,width+1.1,.019+i*.001,0xa2885e,steps);
-  ribbon(scene,curve,width,.027+i*.001,0x716d59,steps);
+  ribbon(scene,curve,width,.027+i*.001,0x716d59,steps,'coast_sand_05');
  });
  for(let i=0;i<76;i++){
   const t=i/76;
@@ -156,15 +183,16 @@ function road(scene){
 }
 function ground(scene){
  const g=new T.PlaneGeometry(terrainSize,terrainSize,96,96);g.rotateX(-Math.PI/2);
- const colors=[],c=new T.Color(),base=g.attributes.position;
+ const colors=[],uv=g.attributes.uv,c=new T.Color(),base=g.attributes.position;
  for(let i=0;i<base.count;i++){
   const x=base.getX(i),z=base.getZ(i);
+  uv.setXY(i,x/3,z/3);
   const grain=Math.sin(x*.028)*Math.cos(z*.031)*.12+rand(-.065,.065);
   const shoreline=(x>510||z>380&&x>-365);
   c.set(shoreline?0xbc9d66:0x769652).multiplyScalar(1+grain);colors.push(c.r,c.g,c.b);
  }
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- const ground=new T.Mesh(g,surfaceMaterial(0xffffff,{vertexColors:true}));ground.position.y=-.085;scene.add(ground);
+ const ground=new T.Mesh(g,surfaceMaterial(0xffffff,{vertexColors:true},'aerial_grass_rock'));ground.position.y=-.085;scene.add(ground);
  const water=new T.ShaderMaterial({uniforms:{time:{value:0},day:{value:1},weather:{value:0}},vertexShader:`
  varying vec3 p;
  void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}
@@ -366,6 +394,7 @@ function nature(scene,obstacles){
  }
 }
 export function buildWorld(scene){
+ prepareSurfacePacks();
  const back=sky(scene),water=ground(scene),obstacles=[];
  seed=82101;
  road(scene);zones(scene,obstacles);shelters(scene);beach(scene);

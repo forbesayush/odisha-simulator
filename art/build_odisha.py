@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 
 import bpy
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from human_rig import create_human
 
 
 def material(name, color, roughness=0.78, metallic=0.0):
@@ -34,6 +36,9 @@ def piece(parent, name, location, scale, surface, shape="cube", rotation=(0, 0, 
     node.rotation_euler = rotation
     node.scale = scale
     node.data.materials.append(surface)
+    if shape == "round":
+        for polygon in node.data.polygons:
+            polygon.use_smooth = True
     return node
 
 
@@ -43,23 +48,6 @@ def root(name):
     return obj
 
 
-def person(name, shirt, female):
-    model = root(name)
-    piece(model, "Tunic", (0, 0, 1.15), (.235, .14, .28), shirt, "round")
-    piece(model, "Face", (0, -.024, 1.59), (.171, .15, .205), skin, "round")
-    piece(model, "Hair", (0, .027, 1.70), (.167, .13, .12), dark, "round")
-    if female:
-        piece(model, "Braid", (.086, .122, 1.39), (.055, .052, .20), dark, "round")
-        piece(model, "Scarf", (.096, -.141, 1.20), (.028, .027, .25), brass, rotation=(0, -.30, 0))
-    for side in (-1, 1):
-        piece(model, "Boot", (side*.118, -.051, .10), (.082, .138, .086), dark, "round")
-        piece(model, "Trouser", (side*.117, 0, .47), (.074, .074, .38), teal, "round")
-        piece(model, "Sleeve", (side*.267, 0, 1.11), (.08, .085, .21), shirt, "round")
-        piece(model, "Hand", (side*.28, 0, .887), (.066, .067, .10), skin, "round")
-        piece(model, "Eye", (side*.055, -.163, 1.625), (.017, .014, .015), dark, "round")
-    return model
-
-
 def scooty():
     vehicle = root("Odisha Scooty")
     piece(vehicle, "Step-through deck", (0, 0, .39), (.28, .76, .095), teal, "round")
@@ -67,7 +55,11 @@ def scooty():
     piece(vehicle, "Seat", (0, .27, .87), (.25, .48, .092), dark, "round")
     piece(vehicle, "Front fairing", (0, -.53, .84), (.28, .147, .34), teal, "round", (.20, 0, 0))
     piece(vehicle, "Headlamp", (0, -.67, 1.05), (.13, .08, .076), brass, "round")
+    piece(vehicle, "Tail lamp", (0, .899, .683), (.145, .039, .038), tail_light, "round")
     piece(vehicle, "Handlebar", (0, -.56, 1.22), (.37, .035, .036), dark)
+    for side in (-1, 1):
+        piece(vehicle, "Mirror stalk", (side*.316, -.55, 1.315), (.014, .014, .11), brass, "tube", (0, side*.36, 0))
+        piece(vehicle, "Mirror glass", (side*.36, -.54, 1.418), (.078, .025, .039), mirror, "round")
     for y in (-.70, .70):
         for name, surface, dims in (("Tire", dark, (.25, .25, .068)), ("Hub", brass, (.115, .115, .079))):
             piece(vehicle, name, (0, y, .255), dims, surface, "tube", (0, math.pi/2, 0))
@@ -121,11 +113,14 @@ teal = material("Coastal teal", (.045, .32, .30), .36, .2)
 brass = material("Warm brass", (.71, .46, .18), .32, .37)
 turmeric = material("Turmeric cotton", (.79, .35, .10))
 berry = material("Berry cotton", (.49, .13, .34))
+indigo = material("Indigo trousers", (.047, .077, .113))
+tail_light = material("Red light cover", (.58, .029, .015), .24)
+mirror = material("Mirror steel", (.52, .58, .62), .22, .78)
 hide = material("Fawn", (.56, .31, .14))
 cream = material("Cream", (.69, .56, .41))
 objects = {
-    "mousa": person("Mousa", turmeric, False),
-    "mousi": person("Mousi", berry, True),
+    "mousa": create_human("Mousa", turmeric, indigo, skin, dark, brass, False),
+    "mousi": create_human("Mousi", berry, indigo, skin, dark, brass, True),
     "scooty": scooty(),
     "cow": quadruped("Cow", cream, 1.18, True),
     "deer": quadruped("Spotted Deer", hide, 1.04, True),

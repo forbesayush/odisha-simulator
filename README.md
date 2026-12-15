@@ -33,6 +33,8 @@ blender --background --python art/build_odisha.py -- --output _game/assets/blend
 
 Run the local server and use `http://127.0.0.1:4173/?engine=rust&models=blender` to select the compiled engine and generated models. The portable browser build can use the included JavaScript simulation and procedural models. Blender saves the editable project as `_game/assets/blender/odisha-asset-library.blend`.
 
+The packaged Actions build includes rigged Mousa and Mousi characters and tiled 1K PBR maps. Character joints deform a weighted mesh as walking blends into running. The road, shore, and terrain use diffuse, normal, and roughness maps from [Asphalt 02](https://polyhaven.com/a/asphalt_02), [Coast Sand 05](https://polyhaven.com/a/coast_sand_05), and [Aerial Grass Rock](https://polyhaven.com/a/aerial_grass_rock). The maps are provided under [Poly Haven's CC0 asset license](https://polyhaven.com/license).
+
 ## Source layout
 
 | File | Responsibility |

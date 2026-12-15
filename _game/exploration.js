@@ -63,13 +63,18 @@ export const travelModes = ['car', 'scooter', 'walk'];
 const clamp = (x, limit) => Math.max(-limit, Math.min(limit, x));
 
 export function walk(state, input, dt, blocked) {
- state.yaw += input.steer * 2.7 * dt;
+ const turn=1-Math.exp(-11*dt);
+ state.turnRate+=(input.steer*2.7-state.turnRate)*turn;
+ state.yaw+=state.turnRate*dt;
  const requested = (input.up ? 1 : input.down ? -.6 : 0) * (input.brake ? 6.1 : 3.4);
- state.speed += clamp(requested - state.speed, 16 * dt);
+ state.speed+=clamp(requested-state.speed,14*dt);
+ const oldX=state.x,oldZ=state.z;
  const x = state.x + Math.sin(state.yaw) * state.speed * dt;
  const z = state.z + Math.cos(state.yaw) * state.speed * dt;
  if (!blocked(x, state.z)) state.x = x;
  if (!blocked(state.x, z)) state.z = z;
- state.wheel = (state.wheel + state.speed * dt * 3.4) % (2 * Math.PI);
+ const distance=Math.hypot(state.x-oldX,state.z-oldZ);
+ state.gaitSpeed=distance/dt;
+ state.wheel=(state.wheel+Math.sign(state.speed)*distance*3.4)%(2*Math.PI);
 }
 

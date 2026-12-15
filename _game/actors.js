@@ -105,8 +105,8 @@ export function makeBus(scene){
    const ahead=new T.Vector3(Math.sin(root.rotation.y),0,Math.cos(root.rotation.y));
    const delta=new T.Vector3(car.x-root.position.x,0,car.z-root.position.z);
    const axial=delta.dot(ahead),cross=Math.abs(delta.x*ahead.z-delta.z*ahead.x);
-   if(!bus.dwell&&axial>0&&axial<13&&cross<2.65){bus.speed=0;}
-   else{bus=busMotion(bus.distance,bus.stopIndex,bus.dwell,dt,stops,length);}
+   const traffic=axial>0&&axial<13&&cross<2.65;
+   bus=busMotion(bus.distance,bus.stopIndex,bus.dwell,dt,stops,length,bus.speed,traffic);
    apply(dt);
   }
  };
@@ -202,10 +202,39 @@ export function makeTraveler(scene){
  const walker=new T.Group();root.add(walker);
  const walkers={mousa:traveler(walker,false,'mousa'),mousi:traveler(walker,false,'mousi')};
  const blenderWalkers={};
+ const strikeAxis=new T.Vector3(1,0,0),twistAxis=new T.Vector3(0,1,0),rotation=new T.Quaternion();
  for(const id of Object.keys(walkers))blenderAsset(id).then(model=>{
   if(!model)return;
-  model.visible=false;walker.add(model);blenderWalkers[id]=model;
+  const names=['hips','spine','head',...['L','R'].flatMap(side=>['thigh','shin','foot','arm','forearm'].map(part=>part+'_'+side))];
+  const joints=new Map();
+  for(const name of names){
+   const joint=model.getObjectByName(name);
+   if(!joint?.isBone)return;
+   joints.set(name,{joint,rest:joint.quaternion.clone()});
+  }
+  model.visible=false;walker.add(model);blenderWalkers[id]={model,joints,gait:0};
  });
+ function animateHuman(avatar,state,dt){
+  const strength=Math.min(1,(state.gaitSpeed??0)/2.4);
+  avatar.gait=T.MathUtils.damp(avatar.gait,strength,12,dt);
+  const running=T.MathUtils.smoothstep(state.gaitSpeed??0,3.2,5.8);
+  const phase=state.wheel;
+  const pose=(name,angle,axis=strikeAxis)=>{
+   const {joint,rest}=avatar.joints.get(name);
+   joint.quaternion.copy(rest).multiply(rotation.setFromAxisAngle(axis,angle));
+  };
+  pose('spine',Math.sin(phase)*.09*avatar.gait,twistAxis);
+  pose('head',-Math.sin(phase)*.045*avatar.gait,twistAxis);
+  for(const [side,offset] of [['L',0],['R',Math.PI]]){
+   const swing=Math.sin(phase+offset),lift=Math.max(0,Math.cos(phase+offset));
+   pose('thigh_'+side,swing*(.41+running*.34)*avatar.gait);
+   pose('shin_'+side,-lift*(.55+running*.6)*avatar.gait);
+   pose('foot_'+side,(lift*.17-swing*.12)*avatar.gait);
+   pose('arm_'+side,-swing*(.27+running*.25)*avatar.gait);
+   pose('forearm_'+side,(.13+running*.68+lift*.16)*avatar.gait);
+  }
+  avatar.model.position.y=(1-Math.cos(phase*2))*(.012+running*.026)*avatar.gait;
+ }
  const shade=shadow(scene,0,0,2.2,3.4);
  return {
   update(state,mode,visible,dt,character){
@@ -218,7 +247,7 @@ export function makeTraveler(scene){
    for(const id of Object.keys(walkers)){
     const visual=blenderWalkers[id];
     walkers[id].model.visible=id===character&&!visual;
-    if(visual)visual.visible=id===character;
+    if(visual)visual.model.visible=id===character;
     riders[id].model.visible=id===character;
    }
    const person=walkers[character];
@@ -228,7 +257,8 @@ export function makeTraveler(scene){
     person.legs[0].rotation.x=sway;person.legs[1].rotation.x=-sway;
     person.arms[0].rotation.x=-sway*.62;person.arms[1].rotation.x=sway*.62;
     person.model.position.y=.92+Math.abs(sway)*.068;
-    if(blenderWalkers[character])blenderWalkers[character].position.y=Math.abs(sway)*.05;
+    const avatar=blenderWalkers[character];
+    if(avatar)animateHuman(avatar,state,dt);
    }else{
     scooter.rotation.z=T.MathUtils.damp(scooter.rotation.z,T.MathUtils.clamp(state.steer*state.speed*.08,-.29,.29),6,dt);
     front.pivot.rotation.y=state.steer;
