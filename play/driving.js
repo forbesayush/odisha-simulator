@@ -2,8 +2,8 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const toward=(from,to,delta)=>from+clamp(to-from,-delta,delta);
 const damp=(from,to,rate,dt)=>from+(to-from)*(1-Math.exp(-rate*dt));
 const ratios=[3.58,2.14,1.48,1.12,.88,.73];
-export const vehicleSpec={mass:1370,wheelRadius:.38,wheelbase:2.65,finalDrive:3.55};
-export const scooterSpec={mass:186,wheelRadius:.27,wheelbase:1.28,finalDrive:5.8,torque:9,forward:19,offRoad:10,reverse:2.3};
+export const vehicleSpec={mass:1370,wheelRadius:.38,wheelbase:2.65,finalDrive:3.55,lock:.64,steeringRate:10};
+export const scooterSpec={mass:186,wheelRadius:.27,wheelbase:1.28,finalDrive:5.8,torque:12,forward:20,offRoad:12,reverse:3,lock:.72,steeringRate:13};
 export function carState(x,z,yaw){
  return {x,z,yaw,speed:0,lateral:0,steer:0,gear:0,rpm:850,ax:0,wheel:0,slip:0,throttle:0,braking:0,grip:1,shift:0,turnRate:0};
 }
@@ -13,13 +13,13 @@ export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
  const abs=Math.abs(car.speed);
  car.grip=damp(car.grip,onRoad?1:.54,4,dt);
  const surface=car.grip;
- const steerAngle=.51/(1+Math.pow(abs/18,1.45));
- car.steer=damp(car.steer,input.steer*steerAngle,7.5,dt);
+ const steerAngle=spec.lock/(1+Math.pow(abs/(spec===scooterSpec?13:18),1.38));
+ car.steer=damp(car.steer,input.steer*steerAngle,spec.steeringRate,dt);
  const direction=Number(input.up)-Number(input.down);
  const pedalBrake=direction!==0&&sign!==0&&direction!==sign&&abs>.28;
  const throttle=!pedalBrake&&!input.brake&&direction!==0;
  const reverse=direction<0&&(!pedalBrake||car.gear<0);
- car.throttle=damp(car.throttle,throttle?1:0,throttle?4.8:12,dt);
+ car.throttle=damp(car.throttle,throttle?1:0,throttle?7:15,dt);
  car.braking=damp(car.braking,input.brake?1:pedalBrake?.85:0,input.brake?20:11,dt);
  let gear=car.gear>0?car.gear:1;
  const previousGear=gear;
@@ -39,7 +39,7 @@ export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
  const shiftEngagement=1-.48*car.shift/.22;
  const driveForce=pedalBrake||input.brake?0:(direction||sign)*Math.min(traction,torque*ratio*finalDrive*.88/wheelRadius)*car.throttle*shiftEngagement;
  const rolling=(onRoad?155:590)*sign*mass/vehicleSpec.mass;
- const drag=(spec===scooterSpec ? .23 : .44)*car.speed*abs;
+ const drag=(spec===scooterSpec ? .28 : .44)*car.speed*abs;
  const brake=10100*car.braking*surface*mass/vehicleSpec.mass;
  const oldSpeed=car.speed;
  car.speed=toward(car.speed+(driveForce-drag)*dt/mass,0,(brake+Math.abs(rolling))*dt/mass);
@@ -49,7 +49,7 @@ export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
  car.ax=damp(car.ax,(car.speed-oldSpeed)/dt,10,dt);
  const yawRate=car.speed*Math.tan(car.steer)/wheelbase;
  const lateralAcceleration=yawRate*car.speed;
- const maxLat=surface*(input.brake?3.4:9.0);
+ const maxLat=surface*(input.brake?4.0:10.4);
  const drift=clamp(lateralAcceleration,-maxLat,maxLat);
  car.yaw+= (Math.abs(car.speed)>.15?drift/car.speed:0)*dt;
  car.slip=lateralAcceleration-drift;
@@ -58,9 +58,10 @@ export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
  const dz=(Math.cos(car.yaw)*car.speed-Math.sin(car.yaw)*car.lateral)*dt;
  if(blocked(car.x+dx,car.z+dz)){
   const glideX=car.x+dx,glideZ=car.z+dz;
-  if(!blocked(glideX,car.z))car.x=glideX;
+  if(Math.abs(dx)>=Math.abs(dz)&&!blocked(glideX,car.z))car.x=glideX;
   else if(!blocked(car.x,glideZ))car.z=glideZ;
-  car.speed*=.25;car.lateral=0;
+  else if(!blocked(glideX,car.z))car.x=glideX;
+  car.speed*=.34;car.lateral=0;
  }else{car.x+=dx;car.z+=dz;}
  car.wheel=(car.wheel+car.speed*dt/wheelRadius)%(2*Math.PI);
 }
