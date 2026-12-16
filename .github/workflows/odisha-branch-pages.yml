@@ -9,7 +9,7 @@ on:
       build_run:
         description: Successful build run containing the browser game archive
         required: true
-        default: '49548750834'
+        default: '49737874273'
         type: string
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
           name: odisha-survival-browser
           path: ${{ runner.temp }}/odisha-release
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.build_run || '49548750834' }}
+          run-id: ${{ inputs.build_run || '49737874273' }}
           github-token: ${{ github.token }}
       - name: Stage the verified game for Pages
         env:
@@ -54,15 +54,18 @@ jobs:
             commit -m "Stage the verified Odisha Survival release for GitHub Pages"
           git push origin HEAD:main
       - name: Verify the live game
-        if: ${{ hashFiles('index.html') != '' }}
+        if: ${{ contains(github.event.head_commit.modified, 'index.html') }}
         run: |
           set -euo pipefail
           site='https://forbesayush.github.io/odisha-simulator'
           for attempt in {1..24}; do
             if curl -fsSL --max-time 10 "$site/?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/odisha-home.html" \
               && grep -q 'url=play/' "$RUNNER_TEMP/odisha-home.html" \
+              && grep -q 'odisha-release" content="49737874273"' "$RUNNER_TEMP/odisha-home.html" \
               && curl -fsSL --max-time 10 "$site/play/" -o "$RUNNER_TEMP/odisha-live.html" \
-              && grep -q 'odisha-build.*rust-blender' "$RUNNER_TEMP/odisha-live.html"; then
+              && grep -q 'odisha-build.*rust-blender' "$RUNNER_TEMP/odisha-live.html" \
+              && grep -q 'id="craftRun"' "$RUNNER_TEMP/odisha-live.html" \
+              && curl -fsSL --max-time 10 "$site/play/assets/blender/touring-car.glb?check=$GITHUB_RUN_ID" -o /dev/null; then
               curl -fsSL --max-time 12 "$site/play/survival_core.wasm" -o /dev/null
               curl -fsSL --max-time 12 "$site/play/assets/blender/mousi.glb" -o /dev/null
               echo "Verified $site/ and $site/play/"
