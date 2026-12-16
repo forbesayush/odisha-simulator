@@ -216,6 +216,40 @@ try{
   assert.ok(!avatarCheck.exceptionDetails,avatarCheck.exceptionDetails?.exception?.description);
   assert.deepEqual(avatarCheck.result.value,[['mousa'],['mousi']]);
   console.log('Verified Craft Courier, one walker at a time, the car, Scooty, and motorbike.');
+  const press=async(code,value)=>{await key('rawKeyDown',code,value);await key('keyUp',code,value);};
+  async function shot(kind,line){
+   const ready=await retry(()=>evaluate(`(()=>{
+    const view=document.getElementById('cut');
+    return !view.hidden&&view.dataset.kind==='${kind}'&&view.dataset.line==='${line}'&&view.dataset.frame==='rendered';
+   })()`));
+   assert.ok(ready,'Missing rendered shot '+kind+' '+line);
+   assert.ok(await evaluate(`['speaker','dialogue','next'].every(id=>{
+    const el=document.getElementById(id),r=el.getBoundingClientRect();
+    return el.innerText.trim()&&r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1;
+   })`),'Cropped cutscene controls');
+  }
+  async function thumbnail(name){
+   const {width,height}=await evaluate('({width:innerWidth,height:innerHeight})');
+   const {data}=await call('Page.captureScreenshot',{format:'jpeg',quality:55,clip:{x:0,y:0,width,height,scale:Math.min(1,490/Math.max(width,height))}});
+   for(let i=0;i<data.length;i+=3000)console.log('FRAME_'+name+' '+data.slice(i,i+3000));
+  }
+  for(let i=0;i<6;i++){
+   await evaluate(`document.getElementById('journalToggle').click();document.querySelectorAll('#stories article button')[${i}].click()`);
+   await shot('open',0);
+   if(i===0)await thumbnail('opening');
+   await press('KeyE','e');await shot('open',1);
+   assert.equal(await evaluate("document.getElementById('speaker').textContent"),'Mousi');
+   if(i===0){
+    await call('Page.reload');
+    assert.ok(await retry(()=>evaluate("document.documentElement.dataset.game==='ready' && !document.getElementById('start').disabled && !document.getElementById('intro').hidden")));
+    await evaluate("document.getElementById('start').click()");
+    await shot('open',1);
+    await thumbnail('reply');
+   }
+   await press(i===1?'Escape':'Space',i===1?'Escape':' ');
+   assert.ok(await evaluate("document.getElementById('cut').hidden && !document.getElementById('hud').hidden"));
+  }
+  console.log('Verified every chapter opening, Mousi replies, keyboard controls and reload during dialogue.');
   const setup=await call('Runtime.evaluate',{
    expression:`Promise.all([import('./stories.js'),import('./world.js'),import('./story-encounters.js')]).then(([{stories},{point,yawAt},{finaleAt}])=>{
     const location=at=>{const p=point(at,-5.1);return [p.x,p.z,yawAt(at)];};
@@ -244,17 +278,26 @@ try{
   for(const chapter of chapters){
    for(const [step,car] of chapter.stops.entries()){
     await arrive({lang:'en',mode:'walk',character:'mousi',story:chapter.id,step,car,complete:completed});
+    await shot(step+1<chapter.stops.length?'handoff':'end',0);
     const state=await saveState();
     if(step+1<chapter.stops.length)assert.equal(state.step,step+1,chapter.id+' handoff');
     else assert.ok(state.complete.includes(chapter.id),chapter.id+' ending');
    }
    completed.push(chapter.id);
   }
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await arrive({lang:'en',mode:'walk',character:'mousi',car:finale,complete:completed});
+  await shot('finale',0);
   assert.match(await evaluate(`document.getElementById('cutName').textContent`),/The lantern comes home/);
   await evaluate(`document.getElementById('next').click()`);
   assert.equal(await evaluate(`document.getElementById('next').textContent`),'Light the lantern');
-  await evaluate(`document.getElementById('next').click();document.getElementById('next').click()`);
+  await press('Escape','Escape');await shot('finale',1);
+  assert.equal((await saveState()).finaleComplete,false);
+  await evaluate("document.getElementById('next').click()");
+  await shot('finale',2);await simulate(600);
+  await thumbnail('lantern');
+  await evaluate("document.getElementById('next').click()");
+  await call('Emulation.clearDeviceMetricsOverride');
   assert.equal((await saveState()).finaleComplete,true);
   assert.match(await evaluate(`document.getElementById('goal').textContent`),/Story complete/);
   console.log('Completed every character handoff and the finale with its browser save.');
