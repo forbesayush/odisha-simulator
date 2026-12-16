@@ -50,6 +50,7 @@ function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294
 const rand=(a,b)=>a+(b-a)*random();
 const mat=(color,options={})=>new T.MeshStandardMaterial({color,roughness:.86,...options});
 let surfacePacks=null;
+const wetRoad={value:0};
 function prepareSurfacePacks(){
  if(document.querySelector('meta[name="odisha-surfaces"]')?.content!=='pbr')return;
  const loader=new T.TextureLoader();
@@ -71,6 +72,16 @@ function surfaceMaterial(color,options={},pack){
   :mat(color,options);
  const coast=pack==='aerial_grass_rock'?surfacePacks?.coast_sand_05[0]:null;
  material.onBeforeCompile=shader=>{
+  if(pack==='asphalt_02'){
+   shader.uniforms.wetRoad=wetRoad;
+   shader.fragmentShader='uniform float wetRoad;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    float dampPatch=smoothstep(-.8,.85,sin(groundXZ.x*.83)+cos(groundXZ.y*.39+sin(groundXZ.x*.58)));
+    roughnessFactor=mix(roughnessFactor,.19,wetRoad*(.6+.4*dampPatch));
+    diffuseColor.rgb*=1.-wetRoad*(.2+.29*dampPatch);
+    diffuseColor.rgb+=wetRoad*dampPatch*vec3(.019,.037,.054);
+   `);
+  }
   if(coast)shader.uniforms.coastMap={value:coast};
   shader.vertexShader=shader.vertexShader.replace('#include <common>',
    '#include <common>\nvarying vec2 groundXZ;').replace('#include <begin_vertex>',
@@ -91,7 +102,7 @@ function surfaceMaterial(color,options={},pack){
    diffuseColor.rgb *= .98 + mottled*.05 + (grain-.5)*.27*fineDetail;
    `);
  };
- material.customProgramCacheKey=()=>coast?'coastal-surface':'dry-surface';
+ material.customProgramCacheKey=()=>coast?'coastal-surface':pack||'dry-surface';
  return material;
 }
 const markerMat=new T.MeshBasicMaterial({color:0xffc878,transparent:true,opacity:.87,side:T.DoubleSide,depthWrite:false});
@@ -446,9 +457,9 @@ function nature(scene,obstacles){
   sphere(x,h*.23,z,rand(36,100),h,rand(36,86),[0x788b69,0x6f8c76,0x819880][i%3],rand(0,6.28));
  }
 }
-export function buildWorld(scene){
+export function buildWorld(scene,reserved=[]){
  prepareSurfacePacks();
- const back=sky(scene),water=ground(scene),obstacles=[];
+ const back=sky(scene),water=ground(scene),obstacles=reserved;
  seed=82101;
  const stalls=[],floats=[];
  const stall=(x,z,color)=>{stalls.push({x,z,color});stallFrame(x,z,color);};
@@ -471,6 +482,6 @@ export function buildWorld(scene){
  ring.rotation.x=-Math.PI/2;objective.add(ring);
  const beacon=new T.Mesh(new T.OctahedronGeometry(.6),markerMat);beacon.position.y=2.8;objective.add(beacon);
  objective.visible=false;scene.add(objective);
- return {water,sky:back,obstacles,objective,beacon,landscape,scenery};
+ return {water,wetRoad,sky:back,obstacles,objective,beacon,landscape,scenery};
 }
 

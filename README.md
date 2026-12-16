@@ -29,6 +29,7 @@ cargo test --manifest-path engine/Cargo.toml
 cargo build --manifest-path engine/Cargo.toml --release --target wasm32-unknown-unknown
 Copy-Item engine/target/wasm32-unknown-unknown/release/odisha_survival.wasm _game/survival_core.wasm
 bash art/fetch-scenery.sh
+bash art/people.sh
 blender --background --python art/build_odisha.py -- --output _game/assets/blender
 ```
 
@@ -39,6 +40,12 @@ The packaged Actions build includes rigged Mousa and Mousi characters and tiled 
 Free Roam starts on foot with the selected character. Press **H** to switch between Mousa and Mousi. While stopped, press **V** to cycle travel modes, or press **1** for walking, **2** for the Scooty, **3** for the motorbike, and **4** for the car. Craft Courier keeps your best delivery time in the browser. The Blender touring car has a custom body, clearcoat, glazing and rotating wheels. Mousa and Mousi's clothing uses the [Terlenka woven fabric maps](https://polyhaven.com/a/terlenka).
 
 The six numbered stands use route references from the [CRUT Capital Region timetable](https://cms.bhubaneswarone.in/uploadDocuments/content/Ama_Bus_Schedule_w.e.f.19.08.2025.pdf). The signs distinguish the fictional Chilika and cyclone shelter stops from the real services available at their listed transfer locations.
+
+## Market Lane
+
+Open the wallet or Journal and choose Visit to arrive outside a building. Walk through its door with W and press E to speak with the host. Walk back through the doorway to use a vehicle again. Lata sells meals for ₹35 and water for ₹10. Her repeatable delivery to Saroj pays ₹80. Rest at Rina’s until dawn. Complete a new chapter for ₹120 or a Craft Courier run for ₹150. Repair each vehicle at Coast Garage for ₹2 per damage point. Cash, damage and an outstanding lunch delivery stay in the existing browser save.
+
+The main road carries two-way traffic. Watch for pedestrian crossings and signals. Monsoon showers darken the asphalt and extend braking distance. Heavy impacts reduce engine performance. The damage model uses gameplay penalties and visual cues rather than a structural crash simulation.
 
 ## Source layout
 
@@ -52,6 +59,10 @@ The six numbered stands use route references from the [CRUT Capital Region timet
 | `_game/stories.js`, `_game/exploration.js` | Localized objectives, landmark data and walking motion |
 
 ## Credits
+
+- The faces use the [MakeHuman HM08 mesh and morphs](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data) under CC0. The game rigs, hair treatment, clothing, Market Lane buildings and interior layouts are original.
+- The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. CMU takes 02_01 and 02_03 were adapted for in-place movement from [Bruce Hahne’s BVH conversion](https://github.com/una-dinosauria/cmu-mocap/tree/09a07f54f3bbb58797325f009282d0b2048a2871/data/002). See [CMU usage terms](https://mocap.cs.cmu.edu/). The motion data may not be resold separately.
+- Traffic models from [Kenney Car Kit](https://kenney.nl/assets/car-kit), CC0, use the same pinned mirror as the scenery below. See `art/cars.lock`.
 
 The 27 CC0 models from Kenney's [Food](https://kenney.nl/assets/food-kit), [Watercraft](https://kenney.nl/assets/watercraft-kit), [Nature](https://kenney.nl/assets/nature-kit), [Fantasy Town](https://kenney.nl/assets/fantasy-town-kit) and [City Roads](https://kenney.nl/assets/city-kit-roads) packs are fetched at build time from a [pinned mirror](https://github.com/Papyszoo/CC0-Public-Domain-Models/tree/77343cac874f06b73d16ad0063339df7c9ca254c/packs). The build checks Git blob hashes against `art/kenney.lock` and groups the meshes into an editable Blender collection. Use Bash, Git and curl for the download step. Browsers load the exported collection from the game host. The stepped hall and two appliqué canopy designs in `art/sun_hall.py` are original artistic interpretations.
 

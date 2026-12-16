@@ -29,7 +29,7 @@ try{
 
  const modelNames=['cow','deer','dog','mousa','mousi','scooty','wayfinding-sign'];
  if(verifyArt)modelNames.push('touring-car','motorbike','babu','mili','saroj','rina','lata','prakash',
-  'sun-hall','coastal-scenery','pipili-red','pipili-teal');
+  'sun-hall','coastal-scenery','pipili-red','pipili-teal','provisions','homestead','workshop','tiled-roof');
  for(const name of modelNames){
   const response=await fetch(new URL('assets/blender/'+name+'.glb',game));
   assert.equal(response.status,200,name);
@@ -128,7 +128,11 @@ try{
  'The game did not initialize WebGL and activate its Rust engine');
  if(verifyArt){
   assert.ok(await retry(()=>evaluate("window.sceneryDraws>0")),'Scenery did not load and render');
-  console.log('Rendered the populated world in WebGL 2.');
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.stride==='captured' && document.documentElement.dataset.market==='ready'")),'Buildings, hosts or captured strides unavailable');
+  for(const name of ['taxi','suv','van','hatchback_sports']){
+   assert.equal(responses.get(new URL('assets/traffic/'+name+'.glb',game).href),200);
+  }
+  console.log('Rendered the world and loaded all traffic models, captured strides and market hosts.');
  }
  assert.ok(await evaluate(`document.getElementById('explore').click();
    !document.getElementById('hud').hidden`));
@@ -235,6 +239,27 @@ try{
   assert.equal((await saveState()).finaleComplete,true);
   assert.match(await evaluate(`document.getElementById('goal').textContent`),/Story complete/);
   console.log('Completed every character handoff and the finale with its browser save.');
+  async function enter(index){
+   await evaluate(`document.getElementById('wallet').click();document.querySelectorAll('#addresses button')[${index}].click()`);
+   await key('rawKeyDown','KeyW','w');
+   assert.ok(await retry(()=>evaluate("document.getElementById('travel').disabled")),'Failed to enter building '+index);
+   await key('keyUp','KeyW','w');
+   await key('rawKeyDown','KeyE','e');await key('keyUp','KeyE','e');
+   assert.ok(await evaluate("document.getElementById('trade').open"),'Missing host');
+  }
+  const choose=id=>evaluate(`document.querySelector('[data-choice="${id}"]').click()`);
+  const leave=()=>evaluate("document.getElementById('trade').close()");
+  const cash=(await saveState()).account.cash;
+  await enter(0);await choose('meals');await choose('parcel');await leave();
+  assert.equal((await saveState()).account.cash,cash-35);
+  await enter(2);await choose('deliver');await leave();
+  assert.equal((await saveState()).account.cash,cash+45);
+  await enter(1);await choose('sleep');await leave();
+  const marketSave=await saveState();
+  assert.ok(marketSave.hour>=6.5&&marketSave.hour<7);
+  assert.equal(marketSave.finaleComplete,true);
+  assert.equal(marketSave.account.parcel,false);
+  console.log('Walked into three buildings, bought dalma, delivered lunch and rested without losing the ending.');
  }
  assert.deepEqual(thrown,[]);
  console.log('Chromium entered Free Roam, switched to Mousi, loaded Blender models, and ran with the Rust engine.');

@@ -10,6 +10,7 @@ from human_rig import create_human
 from scenery import build_collection
 from sun_hall import sun_hall, applique
 from gait import export_gaits
+from roads import architecture
 
 
 def material(name, color, roughness=0.78, metallic=0.0):
@@ -230,10 +231,13 @@ cast = [
 for key, name, color, female in cast:
     shirt = material(name + " cotton", color)
     objects[key] = create_human(name, shirt, indigo, skin, dark, brass, female)
+objects.update(architecture(material))
 for index, (key, obj) in enumerate(objects.items()):
     export_object(obj, output / f"{key}.glb")
     if key == "sun-hall":
         obj.location = (0, -22, 0)
+    elif key in ("provisions", "homestead", "workshop", "tiled-roof"):
+        obj.location = (index*12, -15, 0)
     else:
         obj.location.x = index * 6
 build_collection(output, root, export_object)

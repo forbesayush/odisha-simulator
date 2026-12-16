@@ -14,7 +14,9 @@ export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
  const sign=Math.sign(car.speed);
  const abs=Math.abs(car.speed);
  car.grip=damp(car.grip,onRoad?1:.54,4,dt);
- const surface=car.grip;
+ const service=1-clamp(car.damage||0,0,100)*.0045;
+ const surface=car.grip*(1-.26*clamp(input.rain||0,0,1));
+ car.impact=0;
  const steerAngle=spec.lock/(1+Math.pow(abs/spec.steeringSpeed,1.38));
  car.steer=damp(car.steer,input.steer*steerAngle,spec.steeringRate,dt);
  const direction=Number(input.up)-Number(input.down);
@@ -36,7 +38,7 @@ export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
  const ratio=reverse?3.2:ratios[gear-1];
  rpm=abs/wheelRadius*ratio*finalDrive*60/(2*Math.PI);
  car.rpm=damp(car.rpm,clamp(Math.max(throttle?1350:850,rpm),850,6600),10,dt);
- const torque=spec.torque*(.62+.38*Math.max(0,1-((car.rpm-3425)/3825)**2));
+ const torque=spec.torque*service*(.62+.38*Math.max(0,1-((car.rpm-3425)/3825)**2));
  const traction=surface*7.7*mass;
  const shiftEngagement=1-.48*car.shift/.22;
  const driveForce=pedalBrake||input.brake?0:(direction||sign)*Math.min(traction,torque*ratio*finalDrive*.88/wheelRadius)*car.throttle*shiftEngagement;
@@ -46,7 +48,7 @@ export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
  const oldSpeed=car.speed;
  car.speed=toward(car.speed+(driveForce-drag)*dt/mass,0,(brake+Math.abs(rolling))*dt/mass);
  if(throttle&&Math.abs(car.speed)<.24&&Math.sign(car.speed)!==direction)car.speed=0;
- const topSpeed=spec.offRoad+(spec.forward-spec.offRoad)*(surface-.54)/.46;
+ const topSpeed=service*(spec.offRoad+(spec.forward-spec.offRoad)*(car.grip-.54)/.46);
  car.speed=toward(car.speed,clamp(car.speed,-spec.reverse,topSpeed),dt*10);
  car.ax=damp(car.ax,(car.speed-oldSpeed)/dt,10,dt);
  const yawRate=car.speed*Math.tan(car.steer)/wheelbase;
@@ -63,6 +65,7 @@ export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
   if(Math.abs(dx)>=Math.abs(dz)&&!blocked(glideX,car.z))car.x=glideX;
   else if(!blocked(car.x,glideZ))car.z=glideZ;
   else if(!blocked(glideX,car.z))car.x=glideX;
+  car.impact=Math.abs(car.speed);
   car.speed*=.34;car.lateral=0;
  }else{car.x+=dx;car.z+=dz;}
  car.wheel=(car.wheel+car.speed*dt/wheelRadius)%(2*Math.PI);
