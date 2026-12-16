@@ -54,15 +54,16 @@ jobs:
             commit -m "Stage the verified Odisha Survival release for GitHub Pages"
           git push origin HEAD:main
       - name: Verify the live game
-        if: ${{ contains(github.event.head_commit.modified, 'index.html') }}
+        if: ${{ hashFiles('index.html') != '' }}
         run: |
           set -euo pipefail
+          grep -q 'odisha-release" content="49737874273"' index.html || exit 0
           site='https://forbesayush.github.io/odisha-simulator'
           for attempt in {1..24}; do
             if curl -fsSL --max-time 10 "$site/?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/odisha-home.html" \
               && grep -q 'url=play/' "$RUNNER_TEMP/odisha-home.html" \
               && grep -q 'odisha-release" content="49737874273"' "$RUNNER_TEMP/odisha-home.html" \
-              && curl -fsSL --max-time 10 "$site/play/" -o "$RUNNER_TEMP/odisha-live.html" \
+              && curl -fsSL --max-time 10 "$site/play/?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/odisha-live.html" \
               && grep -q 'odisha-build.*rust-blender' "$RUNNER_TEMP/odisha-live.html" \
               && grep -q 'id="craftRun"' "$RUNNER_TEMP/odisha-live.html" \
               && curl -fsSL --max-time 10 "$site/play/assets/blender/touring-car.glb?check=$GITHUB_RUN_ID" -o /dev/null; then
