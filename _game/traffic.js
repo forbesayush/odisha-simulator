@@ -48,6 +48,8 @@ export function makeTraffic(scene){
    model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
    model.traverse(o=>{if(/^wheel[_-](front|back)/i.test(o.name))car.wheels.push(o);});
    simple.forEach(m=>m.visible=false);root.add(model);
+   car.ready=true;
+   if(cars.every(c=>c.ready))document.documentElement.dataset.traffic=String(cars.length);
   });
   cars.push(car);
  }

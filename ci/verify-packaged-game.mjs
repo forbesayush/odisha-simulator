@@ -84,7 +84,11 @@ try{
    const {url,status}=message.params.response;
    responses.set(url,status);
   }
-  if(message.method==='Runtime.exceptionThrown')thrown.push(message.params.exceptionDetails.text);
+  if(message.method==='Runtime.exceptionThrown'){
+   const details=message.params.exceptionDetails;
+   console.error(details.exception?.description||details.text);
+   thrown.push(details.text);
+  }
   if(message.method==='Runtime.consoleAPICalled'&&message.params.type==='error'){
    const error=message.params.args.map(arg=>arg.value).join(' ');
    if(/shader|WebGLProgram/i.test(error))thrown.push(error);
@@ -128,7 +132,7 @@ try{
  'The game did not initialize WebGL and activate its Rust engine');
  if(verifyArt){
   assert.ok(await retry(()=>evaluate("window.sceneryDraws>0")),'Scenery did not load and render');
-  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.stride==='captured' && document.documentElement.dataset.market==='ready'")),'Buildings, hosts or captured strides unavailable');
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.stride==='captured' && document.documentElement.dataset.market==='ready' && document.documentElement.dataset.traffic==='20'")),'Buildings, hosts, traffic or captured strides unavailable');
   for(const name of ['taxi','suv','van','hatchback_sports']){
    assert.equal(responses.get(new URL('assets/traffic/'+name+'.glb',game).href),200);
   }
@@ -156,20 +160,35 @@ try{
   const key=(type,code,value)=>call('Input.dispatchKeyEvent',{type,code,key:value});
   const before=await saveState();
   assert.equal(before.mode,'walk','Free Roam starts on foot');
+  // The game caps delta at 200ms. Count simulated time, including under
+  // software WebGL where the first frame can compile many shader variants.
+  async function simulate(ms){
+   const response=await call('Runtime.evaluate',{expression:`new Promise(resolve=>{
+    let last=performance.now(),elapsed=0,frames=0;
+    function next(t){
+     elapsed+=Math.max(0,Math.min(200,t-last));last=t;frames++;
+     if(elapsed>=${ms})resolve({frames,elapsed,speed:document.getElementById('speed').textContent});
+     else requestAnimationFrame(next);
+    }
+    requestAnimationFrame(next);
+   })`,awaitPromise:true,returnByValue:true});
+   console.log('Simulated input',response.result.value);
+  }
   await key('rawKeyDown','KeyW','w');
-  await wait(1700);
+  await simulate(950);
   await key('keyUp','KeyW','w');
   const after=await saveState();
   assert.ok(Math.hypot(after.car[0]-before.car[0],after.car[1]-before.car[1])>.5,'Mousi should move on foot');
-  await wait(900);
+  await simulate(450);
   for(const mode of ['car','scooter','bike']){
    await evaluate(`document.getElementById('travel').click()`);
    const start=await saveState();
    assert.equal(start.mode,mode);
    await key('rawKeyDown','KeyW','w');
-   await wait(2600);
+   await simulate(1100);
    await key('keyUp','KeyW','w');
    const finish=await saveState();
+   console.log('Vehicle test',mode,start.car,finish.car,finish.account,thrown);
    assert.ok(Math.hypot(finish.car[0]-start.car[0],finish.car[1]-start.car[1])>.5,mode+' should move');
    await key('rawKeyDown','Space',' ');
    assert.ok(await retry(()=>evaluate(`Number(document.getElementById('speed').textContent)<3`)),mode+' should brake');

@@ -1,7 +1,6 @@
 import * as T from 'three';
 import {makeTraffic} from './traffic.js';
 import {wallet,words,makeBazaar} from './bazaar.js';
-Object.assign(ui,words);
 import {buildWorld,point,yawAt,closest,roadGrip,isWater,worldLimit,zoneAt,surveyPaths,discoveryPoints} from './world.js';
 import {makeCar,makeBus,pedestrians,makeTraveler} from './actors.js';
 import {carState,drive,vehicleSpecs} from './driving.js';
@@ -13,7 +12,7 @@ import {createSupplies,loadRustMeter,survivalCopy} from './survival.js';
 import {restoreSurvival,survivalMeter} from './survival-rules.js';
 import {craftStart,craftStops,craftCopy} from './craft-run.js';
 import {createStoryEncounters,finaleAt,finaleLines,lanternLit,storyCopy} from './story-encounters.js';
-Object.assign(ui,copy,survivalCopy,craftCopy,storyCopy,{error:tr(
+Object.assign(ui,words,copy,survivalCopy,craftCopy,storyCopy,{error:tr(
  'The 3D world could not load. Reload in a browser with WebGL enabled.',
  '3D दुनिया लोड नहीं हुई। WebGL चालू करके फिर खोलें।',
  '୩ଡି ଦୁନିଆ ଲୋଡ୍ ହେଲା ନାହିଁ। WebGL ଚାଲୁ କରି ପୁଣି ଖୋଲନ୍ତୁ।'
@@ -627,8 +626,9 @@ function render(now){
   targetLook.y=attached?2.02:1.3;
  }
  if(room){
-  camGoal.copy(room.world(0,3.65));camGoal.y=5.25;
-  targetLook.copy(room.world(0,.45));targetLook.y=.68;
+  const local=room.local(vehicle.x,vehicle.z);
+  camGoal.copy(room.world(local.x*.72,3.72));camGoal.y=5.65;
+  targetLook.copy(room.world(local.x*.73,1+local.z*.41));targetLook.y=.76;
  }
  const alpha=1-Math.exp(-dt*(view===1?12:5));
  if(room||camera.position.distanceTo(camGoal)>56){camera.position.copy(camGoal);smoothLook.copy(targetLook);}
@@ -644,7 +644,7 @@ function render(now){
   world.beacon.position.y=2.45+Math.sin(time*2.8)*.45;world.beacon.rotation.y=time;
  }
  const shower=(hour+1.6)%4;
- const stormTarget=story?.id==='shelter'?1:playing&&shower<.78?.83:0;
+ const stormTarget=story?.id==='shelter'?1:(playing&&shower<.78 ? .83 : 0);
  world.wetRoad.value=storm;
  storm=T.MathUtils.damp(storm,stormTarget,.7,dt);
  if(active)tickSurvival(dt,mode==='walk'&&!riding&&go()&&held.has('Space')&&survival.stamina>4);
@@ -686,6 +686,11 @@ try{
  sun=new T.DirectionalLight(0xffd1a0,2.25);sun.position.set(-80,74,112);scene.add(sun);
  const reserved=[];
  bazaar=makeBazaar(scene,{account,stock:survival,translate:label,ui,visit,save,rest,obstacles:reserved});
+ // A pre-expansion save can be inside a new counter, wall or room.
+ if(saved&&bazaar.blocked(vehicle.x,vehicle.z,mode==='walk'?.27:1,mode==='walk')){
+  const p=point(closest(vehicle.x,vehicle.z).t,-6.3);
+  vehicle=carState(p.x,p.z,vehicle.yaw);
+ }
  world=buildWorld(scene,reserved);traffic=makeTraffic(scene);car=makeCar(scene);bus=makeBus(scene);people=pedestrians(scene);
  encounters=createStoryEncounters(scene,stories);
  traveler=makeTraveler(scene);weather=makeAtmosphere(scene,matchMedia('(pointer:coarse)').matches?300:700);

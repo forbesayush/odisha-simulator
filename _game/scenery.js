@@ -68,6 +68,19 @@ export function createScenery(scene, {load, point, yawAt, stalls, floats, temple
   if(Math.abs(t-1.085)<.006||Math.abs(t-1.1)<.006)continue;
   place('city','light_curved_double',p.x,-.08,p.z,7.2,yawAt(t)+Math.PI/2);
  }
+ // Plant each storefront separately, preserving the center of the doorway.
+ for(const t of [.996,.001,.006]){
+  const center=point(t,-17.7),yaw=yawAt(t)-Math.PI/2;
+  for(const side of [-1,1]){
+   const x=center.x+side*3.82*Math.cos(yaw)+4.95*Math.sin(yaw);
+   const z=center.z-side*3.82*Math.sin(yaw)+4.95*Math.cos(yaw);
+   place('marketLane','pot_large',x,-.05,z,1.05,yaw);
+   place('marketLane','plant_bush_detailed',x,.2,z,1.04,side);
+   for(let n=0;n<4;n++)place('marketLane','flower_yellow_b',x+.27*Math.cos(n*1.57),.54,z+.27*Math.sin(n*1.57),.32,n);
+   const palm=point(t+side*.00192,-16.8);
+   place('marketLane',side>0?'tree_palm_bend':'tree_palm_detailed_tall',palm.x,-.14,palm.z,7.5+side,yaw);
+  }
+ }
  for(let i=0;i<42;i++){
   const x=536+Math.sin(i*3.4)*5,z=83+i*5.1;
   if(i%3===0)place('dunes',i%2?'tree_palm_bend':'tree_palm_detailed_tall',x,-.13,z,7+i%6,i*2.13);
