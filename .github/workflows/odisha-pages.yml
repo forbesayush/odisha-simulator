@@ -1,0 +1,67 @@
+name: Publish Odisha Survival to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/odisha-pages.yml']
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful build run containing the browser game archive
+        required: true
+        default: '49548750834'
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: odisha-survival-browser
+          path: extracted
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.build_run || '49548750834' }}
+          github-token: ${{ github.token }}
+      - name: Check the static game files
+        run: |
+          test -s extracted/_game/index.html
+          test -s extracted/_game/survival_core.wasm
+          test -s extracted/_game/assets/blender/mousa.glb
+          test -s extracted/_game/assets/blender/mousi.glb
+          test -s extracted/_game/assets/surfaces/asphalt_02_diff_1k.jpg
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: extracted/_game
+  publish:
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the game
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify the hosted game and its assets
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          base="${PAGE_URL%/}"
+          curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 3 "$base/" -o home.html
+          grep -q 'odisha-build.*rust-blender' home.html
+          for path in survival_core.wasm assets/blender/mousi.glb assets/surfaces/asphalt_02_diff_1k.jpg; do
+            curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 3 "$base/$path" -o /dev/null
+          done
+          echo "Verified the hosted game at $base/"
