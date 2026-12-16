@@ -188,6 +188,8 @@ try{
   }
   await arrive({lang:'en',mode:'walk',character:'mousi',car:finale,complete:completed});
   assert.match(await evaluate(`document.getElementById('cutName').textContent`),/The lantern comes home/);
+  await evaluate(`document.getElementById('next').click()`);
+  assert.equal(await evaluate(`document.getElementById('next').textContent`),'Light the lantern');
   await evaluate(`document.getElementById('next').click();document.getElementById('next').click()`);
   assert.equal((await saveState()).finaleComplete,true);
   assert.match(await evaluate(`document.getElementById('goal').textContent`),/Story complete/);

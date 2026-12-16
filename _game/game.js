@@ -9,7 +9,7 @@ import {makeWildlife} from './wildlife.js';
 import {createSupplies,loadRustMeter,survivalCopy} from './survival.js';
 import {restoreSurvival,survivalMeter} from './survival-rules.js';
 import {craftStart,craftStops,craftCopy} from './craft-run.js';
-import {createStoryEncounters,finaleAt,finaleLines,storyCopy} from './story-encounters.js';
+import {createStoryEncounters,finaleAt,finaleLines,lanternLit,storyCopy} from './story-encounters.js';
 Object.assign(ui,copy,survivalCopy,craftCopy,storyCopy,{error:tr(
  'The 3D world could not load. Reload in a browser with WebGL enabled.',
  '3D दुनिया लोड नहीं हुई। WebGL चालू करके फिर खोलें।',
@@ -240,6 +240,7 @@ function refreshCut(){
  if(!cut)return;
  $('cutName').textContent=label(cut.s.person)+' · '+label(cut.s.title);
  $('dialogue').textContent=label(cut.lines[cut.line]);
+ $('next').textContent=label(cut.s.title===ui.finaleTitle&&cut.line===1?ui.lightLantern:ui.next);
 }
 function endCut(){
  if(!cut)return;
@@ -283,7 +284,7 @@ function interact(){
  const delivery=craftStop();
  if(finaleReady()&&vehicleDistanceToGoal()<9&&threshold(vehicle.speed,5)){
   const ending={...stories[0],title:ui.finaleTitle};
-  showCut(ending,finaleAt,finaleLines,()=>{
+  showCut(ending,finaleAt,[...finaleLines,lanternLit],()=>{
    finaleComplete=true;save();refreshObjective();renderJournal();
   });
   return;
@@ -524,7 +525,7 @@ function render(now){
  const pose=riding?bus.root.rotation.y:visualVehicle.yaw;
  forward.set(Math.sin(pose),0,Math.cos(pose));right.set(-forward.z,0,forward.x);
  const target=goalPoint();
- encounters.update(story,step,finaleReady(),playing,cut,craftStop());
+ encounters.update(story,step,finaleReady()&&(!cut||cut.s.title===ui.finaleTitle),playing,cut,craftStop());
  const finalSlow=!tracked&&story?.stops[step]?.[2];
  if(finalSlow&&target&&where.distanceTo(target)<48&&!threshold(vehicle.speed,finalSlow))slowWarning=2.3;
  else slowWarning=Math.max(0,slowWarning-dt);

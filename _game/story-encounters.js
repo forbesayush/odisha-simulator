@@ -9,6 +9,7 @@ export const storyCopy={
  finaleReady:tr('Return to Babu’s stall for the lantern lighting.','दीप जलाने के लिए बाबू की दुकान पर लौटें।','ଦୀପ ଜଳାଇବାକୁ ବାବୁଙ୍କ ଦୋକାନକୁ ଫେରନ୍ତୁ।'),
  finaleTitle:tr('The lantern comes home','दीप की घर वापसी','ଦୀପ ଘରକୁ ଫେରିଲା'),
  finaleDone:tr('Story complete. The roads are open for Free Roam.','कहानी पूरी हुई। अब खुलकर घूम सकते हैं।','କାହାଣୀ ସମାପ୍ତ। ଏବେ ମୁକ୍ତ ଭ୍ରମଣ କରନ୍ତୁ।'),
+ lightLantern:tr('Light the lantern','दीप जलाएँ','ଦୀପ ଜଳାନ୍ତୁ'),
 };
 export const finaleAt=.025;
 export const finaleLines=[
@@ -19,6 +20,9 @@ export const finaleLines=[
     'मिली ने सरोज की तस्वीरों के पास दीप टाँगा है। आओ, हमारे साथ इसे जलाओ।',
     'ମିଲି ସରୋଜଙ୍କ ଫଟୋ ପାଖରେ ଦୀପ ଟାଙ୍ଗିଛନ୍ତି। ଆସ, ଆମ ସହିତ ଏହାକୁ ଜଳାଅ।'),
 ];
+export const lanternLit=tr('There it is. A light for everyone who helped us get home.',
+ 'दीप जल उठा। यह उन सबके लिए है जिन्होंने हमें घर पहुँचाया।',
+ 'ଦୀପ ଜଳିଲା। ଆମକୁ ଘରକୁ ଫେରାଇଥିବା ସମସ୍ତଙ୍କ ପାଇଁ ଏହି ଆଲୋକ।');
 
 const casts=['babu','mili','saroj','rina','lata','prakash'];
 const shirts=[0xd59a4d,0xae5379,0x366977,0x836bb3,0x52765a,0x315a73];
@@ -90,7 +94,11 @@ export function createStoryEncounters(scene,stories){
   exhibits.set(story.id,{root,person,objects});
  }
  const finale=new T.Group();scene.add(finale);
- prop('lantern',finale).position.x=-.9;
+ const lantern=prop('lantern',finale);lantern.position.x=-.9;
+ const lanternShade=lantern.children.find(item=>item.material===light);
+ lanternShade.material=light.clone();
+ const glow=new T.PointLight(0xff963d,0,4.4,2);
+ glow.position.set(-.9,1.15,.15);finale.add(glow);
  prop('camera',finale).position.x=1.15;
  finale.visible=false;
  const courier=new T.Group();scene.add(courier);
@@ -110,14 +118,19 @@ export function createStoryEncounters(scene,stories){
     const at=epilogue?finaleAt:cut?.at??activeStory.stops[index][0];
     const spacing=epilogue?(id==='cloth'?-2.3:id==='shelter'?2.3:0):0;
     root.position.copy(point(at+spacing*.00032,-8.7));
-    root.rotation.y=yawAt(at)+Math.PI/2;
+    root.rotation.y=yawAt(at)-Math.PI/2;
     for(const [itemIndex,item] of objects.entries()){
      item.visible=!epilogue&&itemIndex===index;
      item.position.x=1.15;
     }
    }
    finale.visible=playing&&epilogue;
-   if(finale.visible){finale.position.copy(point(finaleAt,-10.35));finale.rotation.y=yawAt(finaleAt)+Math.PI/2;}
+   if(finale.visible){
+    finale.position.copy(point(finaleAt,-10.35));finale.rotation.y=yawAt(finaleAt)-Math.PI/2;
+    const lit=(cut?.line??0)>=2;
+    lanternShade.material.emissiveIntensity=lit?2.9:.14;
+    glow.intensity=lit?16:0;
+   }else glow.intensity=0;
    courier.visible=playing&&!!delivery;
    if(courier.visible){
     const third=delivery===craftStops[2];
