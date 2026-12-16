@@ -210,6 +210,13 @@ function traveler(root,seated,character){
  return {model,legs,arms};
 }
 
+export function makeStoryPerson(parent,color,isWoman){
+ const figure=traveler(parent,false,isWoman?'mousi':'mousa');
+ const shirt=figure.model.children[0].material;
+ shirt.color.setHex(color);
+ return figure;
+}
+
 export function makeTraveler(scene){
  const root=new T.Group();scene.add(root);
  const scooter=new T.Group();root.add(scooter);

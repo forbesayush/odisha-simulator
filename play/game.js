@@ -9,7 +9,8 @@ import {makeWildlife} from './wildlife.js';
 import {createSupplies,loadRustMeter,survivalCopy} from './survival.js';
 import {restoreSurvival,survivalMeter} from './survival-rules.js';
 import {craftStart,craftStops,craftCopy} from './craft-run.js';
-Object.assign(ui,copy,survivalCopy,craftCopy,{error:tr(
+import {createStoryEncounters,finaleAt,finaleLines,lanternLit,storyCopy} from './story-encounters.js';
+Object.assign(ui,copy,survivalCopy,craftCopy,storyCopy,{error:tr(
  'The 3D world could not load. Reload in a browser with WebGL enabled.',
  '3D दुनिया लोड नहीं हुई। WebGL चालू करके फिर खोलें।',
  '୩ଡି ଦୁନିଆ ଲୋଡ୍ ହେଲା ନାହିଁ। WebGL ଚାଲୁ କରି ପୁଣି ଖୋଲନ୍ତୁ।'
@@ -49,6 +50,7 @@ let complete=new Set(Array.isArray(loaded.complete)?loaded.complete.filter(id=>s
 let story=stories.find(s=>s.id===loaded.story)||null;
 let step=story&&Number.isInteger(loaded.step)?clamp(loaded.step,0,story.stops.length-1):0;
 let craft=null;
+let finaleComplete=loaded.finaleComplete===true;
 const startPoint=point(startAt,-3.4);
 const saved=Array.isArray(loaded.car)&&loaded.car.length===3&&loaded.car.every(Number.isFinite)&&!bounds(...loaded.car);
 let vehicle=carState(...(saved?loaded.car:[startPoint.x,startPoint.z,yawAt(startAt)]));
@@ -59,16 +61,17 @@ const langEl=$('language'),intro=$('intro'),journal=$('journal');
 const map=$('map'),ctx=map.getContext('2d');
 const speedEl=$('speed'),gearEl=$('gear'),distanceEl=$('distance'),nearby=$('nearby'),regionEl=$('region');
 const allComplete=()=>complete.size===stories.length;
+const finaleReady=()=>allComplete()&&!finaleComplete&&!story&&!craft&&!tracked;
 const craftStop=()=>craft&&craftStops[craft.step];
 const goalPoint=()=>{
  const stop=craftStop();
  if(stop)return new T.Vector3(stop.x,0,stop.z);
- return tracked?.position||(story&&point(story.stops[step][0],-5.1));
+ return tracked?.position||(story&&point(story.stops[step][0],-5.1))||(finaleReady()?point(finaleAt,-5.1):null);
 };
 const save=()=>{
  try{localStorage.setItem(storageKey,JSON.stringify({
   lang,complete:[...complete],story:story?.id,step,car:[vehicle.x,vehicle.z,vehicle.yaw],mode,hour,
-  discovered:[...discovered],tracked:tracked?.id,character,survival,
+  discovered:[...discovered],tracked:tracked?.id,character,survival,finaleComplete,
   supplies:Object.fromEntries(resources.map(item=>[item.id,item.readyAt]))
  }));}
  catch{ /* The game can run with browser storage disabled. */ }
@@ -100,6 +103,12 @@ function refreshObjective(){
  $('mission').textContent=label(tracked?.name||story?.title);
  $('mission').hidden=!tracked&&!story;
  $('goal').textContent=label(tracked?ui.visit:story?story.stops[step][1]:ui.freeGoal);
+ if(finaleReady()){
+  $('chapter').textContent=label(ui.finaleTitle);
+  $('goal').textContent=label(ui.finaleReady);
+ }else if(finaleComplete&&!story&&!tracked){
+  $('goal').textContent=label(ui.finaleDone);
+ }
  if(craft){
   $('chapter').textContent=label(ui.craftTitle);
   $('goal').textContent=label(craftStop()?.instruction||ui.craftFinish);
@@ -231,10 +240,12 @@ function refreshCut(){
  if(!cut)return;
  $('cutName').textContent=label(cut.s.person)+' · '+label(cut.s.title);
  $('dialogue').textContent=label(cut.lines[cut.line]);
+ $('next').textContent=label(cut.s.title===ui.finaleTitle&&cut.line===1?ui.lightLantern:ui.next);
 }
 function endCut(){
  if(!cut)return;
  const after=cut.after;cut=null;$('cut').hidden=true;$('hud').hidden=false;held.clear();after?.();
+ if(cut)return;
  $('journalToggle').focus({preventScroll:true});
  $('journalToggle').blur();
 }
@@ -271,6 +282,13 @@ function interact(){
   return;
  }
  const delivery=craftStop();
+ if(finaleReady()&&vehicleDistanceToGoal()<9&&threshold(vehicle.speed,5)){
+  const ending={...stories[0],title:ui.finaleTitle};
+  showCut(ending,finaleAt,[...finaleLines,lanternLit],()=>{
+   finaleComplete=true;save();refreshObjective();renderJournal();
+  });
+  return;
+ }
  if(delivery&&Math.hypot(vehicle.x-delivery.x,vehicle.z-delivery.z)<6&&threshold(vehicle.speed,6)){
   craft.step++;
   refreshObjective();
@@ -281,14 +299,18 @@ function interact(){
   visitLandmark(item);return;
  }
  const target=goalPoint();
- if(story&&!tracked&&target&&Math.hypot(vehicle.x-target.x,vehicle.z-target.z)<15&&threshold(vehicle.speed,5)&&slowWarning<=0){
+ if(story&&!tracked&&target&&Math.hypot(vehicle.x-target.x,vehicle.z-target.z)<9&&threshold(vehicle.speed,5)&&slowWarning<=0){
   if(story.id==='sun')takePhoto();
   if(step+1<story.stops.length){
    step++;save();refreshObjective();return;
   }
   const finished=story,last=story.stops[step][0];
   complete.add(story.id);story=null;step=0;save();refreshObjective();
-  showCut(finished,last,[finished.end],renderJournal);
+  showCut(finished,last,[finished.end],()=>{
+   const next=stories.findIndex(chapter=>!complete.has(chapter.id));
+   if(next>=0)startStory(next,false);
+   else {refreshObjective();renderJournal();}
+  });
   return;
  }
  if(bus.stopped&&Math.hypot(vehicle.x-b.x,vehicle.z-b.z)<13&&threshold(vehicle.speed,8)){
@@ -376,7 +398,7 @@ const go=()=>held.has('KeyW')||held.has('ArrowUp');
 const backwards=()=>held.has('KeyS')||held.has('ArrowDown');
 const steer=()=>Number(held.has('KeyA')||held.has('ArrowLeft'))-Number(held.has('KeyD')||held.has('ArrowRight'));
 
-let renderer,scene,camera,bus,world,car,people,hemi,sun,traveler,weather,wildlife;
+let renderer,scene,camera,bus,world,car,people,hemi,sun,traveler,weather,wildlife,encounters;
 const targetLook=new T.Vector3(),smoothLook=new T.Vector3(),camGoal=new T.Vector3();
 const where=new T.Vector3();
 const busDelta=new T.Vector3();
@@ -451,7 +473,7 @@ function hud(p,yaw,target,zone){
  else if(!riding&&d<15&&slowWarning>0)hint=label(tr('Slow down and stop here.','धीरे चलें और यहीं रुकें।','ଧୀରେ ଚଲାଇ ଏଠି ରହନ୍ତୁ।'));
  else if(!riding&&modeWarning>0)hint=label(ui.moving);
  else if(!riding&&nearbyLandmark()&&(tracked||!story||d>=15))hint=label(ui.examine);
- else if(!riding&&!tracked&&d<15)hint=label(ui.stop);
+ else if(!riding&&!tracked&&d<9&&(story||finaleReady()))hint=label(threshold(vehicle.speed,5)?ui.meet:ui.stop);
  else if(!riding&&bus.stopped&&Math.hypot(vehicle.x-b.x,vehicle.z-b.z)<13)hint=label(ui.board);
  else if(item)hint=label(item.kind==='camp'?ui.camp:ui.cache);
  nearby.hidden=!hint;nearby.textContent=hint;drawMap(p,yaw,target);
@@ -503,13 +525,14 @@ function render(now){
  const pose=riding?bus.root.rotation.y:visualVehicle.yaw;
  forward.set(Math.sin(pose),0,Math.cos(pose));right.set(-forward.z,0,forward.x);
  const target=goalPoint();
+ encounters.update(story,step,finaleReady()&&(!cut||cut.s.title===ui.finaleTitle),playing,cut,craftStop());
  const finalSlow=!tracked&&story?.stops[step]?.[2];
  if(finalSlow&&target&&where.distanceTo(target)<48&&!threshold(vehicle.speed,finalSlow))slowWarning=2.3;
  else slowWarning=Math.max(0,slowWarning-dt);
  if(!playing||cut){
   const angle=cut?(cut.time+=dt,cut.line*.52+(reduceMotion?0:cut.time*.135)):.52+(reduceMotion?0:Math.sin(time*.18)*.24);
-  const focus=cut?point(cut.at,-14):point(.338,-38),y=cut?6.8:15.8,offset=cut?18:-43;
-  targetLook.copy(focus).add(new T.Vector3(0,2.1,0));
+  const focus=cut?point(cut.at,-8.7):point(.338,-38),y=cut?2.8:15.8,offset=cut?5.7:-43;
+  targetLook.copy(focus).add(new T.Vector3(0,cut?1.1:2.1,0));
   camGoal.set(focus.x+Math.cos(angle)*offset,y,focus.z+Math.sin(angle)*offset);
  }else{
   const high=view===2;
@@ -529,7 +552,7 @@ function render(now){
  camera.lookAt(smoothLook);
  world.sky.position.copy(camera.position);
 
- world.objective.visible=!!target&&playing&&!cut;
+ world.objective.visible=!!tracked&&!!target&&playing&&!cut;
  if(target){
   world.objective.position.copy(target);world.objective.position.y=.13;
   world.beacon.position.y=2.45+Math.sin(time*2.8)*.45;world.beacon.rotation.y=time;
@@ -574,6 +597,7 @@ try{
  hemi=new T.HemisphereLight(0xffe1b9,0x59705d,1.6);scene.add(hemi);
  sun=new T.DirectionalLight(0xffd1a0,2.25);sun.position.set(-80,74,112);scene.add(sun);
  world=buildWorld(scene);car=makeCar(scene);bus=makeBus(scene);people=pedestrians(scene);
+ encounters=createStoryEncounters(scene,stories);
  traveler=makeTraveler(scene);weather=makeAtmosphere(scene,matchMedia('(pointer:coarse)').matches?300:700);
  wildlife=makeWildlife(scene);
  resources=createSupplies(scene,point);
