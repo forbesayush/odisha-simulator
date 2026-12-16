@@ -28,7 +28,7 @@ try{
  assert.ok(started,'The extracted game server did not start');
 
  const modelNames=['cow','deer','dog','mousa','mousi','scooty','wayfinding-sign'];
- if(verifyArt)modelNames.push('touring-car');
+ if(verifyArt)modelNames.push('touring-car','babu','mili','saroj','rina','lata','prakash');
  for(const name of modelNames){
   const response=await fetch(new URL('assets/blender/'+name+'.glb',game));
   assert.equal(response.status,200,name);
@@ -36,7 +36,7 @@ try{
   assert.equal(model.subarray(0,4).toString(),'glTF',name);
   assert.equal(model.readUInt32LE(4),2,name);
   assert.equal(model.readUInt32LE(8),model.length,name);
-  if(verifyArt&&['mousa','mousi'].includes(name)){
+  if(verifyArt&&['mousa','mousi','babu','mili','saroj','rina','lata','prakash'].includes(name)){
    const json=JSON.parse(model.subarray(20,20+model.readUInt32LE(12)).toString());
    assert.ok(json.skins?.some(skin=>skin.joints.length>=13),name+' has an articulated skin');
    assert.ok(json.meshes.some(mesh=>mesh.primitives.some(p=>p.attributes.JOINTS_0!==undefined&&p.attributes.WEIGHTS_0!==undefined)));
@@ -152,6 +152,46 @@ try{
   assert.match(await evaluate(`document.getElementById('goal').textContent`),/Collect the painted scroll/);
   assert.equal((await saveState()).mode,'scooter');
   console.log('Verified Craft Courier, character skinning, on-foot movement, both vehicles, and twelve PBR maps.');
+  const setup=await call('Runtime.evaluate',{
+   expression:`Promise.all([import('./stories.js'),import('./world.js'),import('./story-encounters.js')]).then(([{stories},{point,yawAt},{finaleAt}])=>{
+    const location=at=>{const p=point(at,-5.1);return [p.x,p.z,yawAt(at)];};
+    return {chapters:stories.map(story=>({id:story.id,stops:story.stops.map(([at])=>location(at))})),
+     finale:location(finaleAt)};
+   })`,awaitPromise:true,returnByValue:true,
+  });
+  assert.ok(!setup.exceptionDetails,setup.exceptionDetails?.exception?.description);
+  const {chapters,finale}=setup.result.value;
+  const completed=[];
+  let sceneNumber=0;
+  async function arrive(fixture){
+   const {identifier}=await call('Page.addScriptToEvaluateOnNewDocument',{
+    source:`localStorage.setItem('odisha-roads-of-home-v1',${JSON.stringify(JSON.stringify(fixture))})`,
+   });
+   const nextUrl=new URL(game);
+   nextUrl.searchParams.set('chapterTest',String(++sceneNumber));
+   await call('Page.navigate',{url:nextUrl.href});
+   await retry(()=>evaluate(`location.href===${JSON.stringify(nextUrl.href)} &&
+     document.documentElement?.dataset.game==='ready'`)).then(value=>assert.ok(value,'Story scene did not load'));
+   await call('Page.removeScriptToEvaluateOnNewDocument',{identifier});
+   await evaluate(`document.getElementById('start').click()`);
+   await key('rawKeyDown','KeyE','e');
+   await key('keyUp','KeyE','e');
+  }
+  for(const chapter of chapters){
+   for(const [step,car] of chapter.stops.entries()){
+    await arrive({lang:'en',mode:'walk',character:'mousi',story:chapter.id,step,car,complete:completed});
+    const state=await saveState();
+    if(step+1<chapter.stops.length)assert.equal(state.step,step+1,chapter.id+' handoff');
+    else assert.ok(state.complete.includes(chapter.id),chapter.id+' ending');
+   }
+   completed.push(chapter.id);
+  }
+  await arrive({lang:'en',mode:'walk',character:'mousi',car:finale,complete:completed});
+  assert.match(await evaluate(`document.getElementById('cutName').textContent`),/The lantern comes home/);
+  await evaluate(`document.getElementById('next').click();document.getElementById('next').click()`);
+  assert.equal((await saveState()).finaleComplete,true);
+  assert.match(await evaluate(`document.getElementById('goal').textContent`),/Story complete/);
+  console.log('Completed every character handoff and the finale with its browser save.');
  }
  assert.deepEqual(thrown,[]);
  console.log('Chromium entered Free Roam, switched to Mousi, loaded Blender models, and ran with the Rust engine.');

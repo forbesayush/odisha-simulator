@@ -186,6 +186,17 @@ objects = {
     "dog": quadruped("Village Dog", hide, .58),
     "wayfinding-sign": sign(),
 }
+cast = [
+    ("babu", "Babu", (.52,.32,.095), False),
+    ("mili", "Mili", (.52,.11,.29), True),
+    ("saroj", "Saroj", (.06,.22,.29), False),
+    ("rina", "Rina", (.26,.14,.43), True),
+    ("lata", "Lata", (.13,.30,.13), True),
+    ("prakash", "Prakash", (.07,.16,.29), False),
+]
+for key, name, color, female in cast:
+    shirt = material(name + " cotton", color)
+    objects[key] = create_human(name, shirt, indigo, skin, dark, brass, female)
 for index, (key, obj) in enumerate(objects.items()):
     export_object(obj, output / f"{key}.glb")
     obj.location.x = index * 3.2
