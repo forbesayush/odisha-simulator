@@ -156,6 +156,7 @@ const connectors=[
  {width:5,curve:new T.CatmullRomCurve3([point(.10),V(-207,0,-131),V(-143,0,8),V(-14,0,85),V(166,0,103),V(273,0,172),point(.52)])},
  {width:4,curve:new T.CatmullRomCurve3([point(.975),V(-439,0,-210),V(-373,0,-110),V(-326,0,-69),V(-252,0,-67),V(-156,0,-30)])},
  {width:3.5,curve:new T.CatmullRomCurve3([V(12,0,87),V(5,0,59),V(14,0,54),V(78,0,54),V(91,0,74),V(95,0,99)])},
+ {width:3.25,curve:new T.CatmullRomCurve3([V(12,0,87),V(26,0,90),V(66,0,90),V(73,0,101),V(73,0,115),V(63,0,123),V(31,0,123),V(20,0,106),V(19,0,93)])},
  {width:4,curve:new T.CatmullRomCurve3([point(.62),V(18,0,281),V(-72,0,244),V(-180,0,225),V(-279,0,280),point(.755)])},
  {width:3.7,curve:new T.CatmullRomCurve3([V(-279,0,280),V(-291,0,334),V(-293,0,363),V(-254,0,363),V(-222,0,349),point(.725)])},
 ];
@@ -344,6 +345,26 @@ function zones(scene,obstacles){
   sphere(pipili.x+i*6,2.55,pipili.z-1.1,.42,.68,.42,i%2?0xec9b43:0xb7413a);
  }
  sign(scene,'PIPILI • APPLIQUÉ',pipili.x,pipili.z-4,4.75);
+ const awnings=[0xad484f,0x3e7775,0xc28a43,0x7b576f];
+ for(const [index,x] of [29,38,47,56,65].entries()){
+  stall(x,83,awnings[index%4]);register(x,83,2.5);
+  stall(x,115,awnings[(index+2)%4]);register(x,115,2.5);
+ }
+ for(const x of [32,46,60]){
+  building(x,103,7.4,6,5.8,0xc4a18a);register(x,103,4.2);
+  for(const side of [-1,1]){
+   box(x+2*side,2.2,99.95,1.4,1.9,.12,awnings[(x+side+4)%4]);
+  }
+ }
+ sign(scene,'RAGHURAJPUR CRAFT MARKET',23,84,4.6);
+ sign(scene,'PATTA CHITRA STUDIO',42,84,4.6);
+ sign(scene,'PACKING COURTYARD',79,109,4.1);
+ sign(scene,'VISITOR GATE',34,129,4.1);
+ for(const x of [27,39,51,63]){
+  pole(x,1.8,127,.08,3.6,.08,0x6d6453);
+  box(x,3.47,130,.15,.15,6,0x766350);
+  for(const [i,z] of [128,129,130,131,132].entries())sphere(x,3.26,z,.23,.29,.23,awnings[i%4]);
+ }
  const k=point(.338,-38);temple(k.x,k.z);register(k.x,k.z,11);wheel(scene,k.x-14,k.z-8);
  sign(scene,'KONARK',k.x,k.z-17);
  const s=point(.858,-28);building(s.x,s.z,19,14,7,0xdabf94);register(s.x,s.z,8);

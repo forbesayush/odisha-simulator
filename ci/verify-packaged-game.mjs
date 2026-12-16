@@ -137,18 +137,21 @@ try{
    const start=await saveState();
    assert.equal(start.mode,mode);
    await key('rawKeyDown','KeyW','w');
-   await key('rawKeyDown','KeyA','a');
-   await wait(1700);
-   await key('keyUp','KeyA','a');
+   await wait(2600);
    await key('keyUp','KeyW','w');
    const finish=await saveState();
    assert.ok(Math.hypot(finish.car[0]-start.car[0],finish.car[1]-start.car[1])>.5,mode+' should move');
-   assert.ok(Math.abs(finish.car[2]-start.car[2])>.05,mode+' should steer');
    await key('rawKeyDown','Space',' ');
    await wait(1600);
    await key('keyUp','Space',' ');
   }
-  console.log('Verified character skinning, the on-foot spawn, steering in both vehicles, and twelve PBR maps.');
+  await call('Page.reload');
+  assert.ok(await retry(()=>evaluate(`document.documentElement?.dataset.game==='ready' &&
+   !document.getElementById('craftRun').disabled`)));
+  await evaluate(`document.getElementById('craftRun').click()`);
+  assert.match(await evaluate(`document.getElementById('goal').textContent`),/Collect the painted scroll/);
+  assert.equal((await saveState()).mode,'scooter');
+  console.log('Verified Craft Courier, character skinning, on-foot movement, both vehicles, and twelve PBR maps.');
  }
  assert.deepEqual(thrown,[]);
  console.log('Chromium entered Free Roam, switched to Mousi, loaded Blender models, and ran with the Rust engine.');

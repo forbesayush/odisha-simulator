@@ -151,8 +151,9 @@ function limb(parent,x,y,z,material,w,h,d){
  box(p,material,0,-h/2,0,w,h,d);return p;
 }
 export function pedestrians(scene){
- const villageRoutes=[[-299,-67,-274,-67],[18,54,74,54],[-290,362,-267,362],[506,163,535,163]];
- return Array.from({length:30},(_,i)=>{
+ const villageRoutes=[[-299,-67,-274,-67],[18,54,74,54],[-290,362,-267,362],[506,163,535,163],
+  [30,86,68,86],[29,126,67,126]];
+ return Array.from({length:36},(_,i)=>{
   const root=new T.Group(),shade=i%2===0?.94:1.06;root.scale.setScalar(shade);scene.add(root);
   const top=cloth[i%cloth.length],face=skin[i%skin.length];
   box(root,top,0,1.02,0,.46,.6,.25);
