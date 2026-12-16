@@ -26,12 +26,15 @@ jobs:
           cargo test --manifest-path engine/Cargo.toml
           cargo build --manifest-path engine/Cargo.toml --release --target wasm32-unknown-unknown
           cp engine/target/wasm32-unknown-unknown/release/odisha_survival.wasm _game/survival_core.wasm
+      - name: Verify pinned CC0 scenery sources
+        run: bash art/fetch-scenery.sh
       - name: Export Blender models
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends blender python3-numpy
           PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python art/build_odisha.py -- --output _game/assets/blender
           test -s _game/assets/blender/odisha-asset-library.blend
+          test -s _game/assets/blender/coastal-scenery.glb
           for model in mousa mousi scooty motorbike touring-car cow deer dog wayfinding-sign babu mili saroj rina lata prakash; do
             test -s "_game/assets/blender/$model.glb"
           done

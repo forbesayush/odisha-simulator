@@ -7,6 +7,7 @@ from pathlib import Path
 import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from human_rig import create_human
+from scenery import build_collection
 
 
 def material(name, color, roughness=0.78, metallic=0.0):
@@ -224,4 +225,5 @@ for key, name, color, female in cast:
 for index, (key, obj) in enumerate(objects.items()):
     export_object(obj, output / f"{key}.glb")
     obj.location.x = index * 3.2
+build_collection(output, root, export_object)
 bpy.ops.wm.save_as_mainfile(filepath=str(output / "odisha-asset-library.blend"))
