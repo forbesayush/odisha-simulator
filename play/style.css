@@ -37,3 +37,27 @@ dialog{background:#19261e;color:var(--paper);border:1px solid #eed7ab60;border-r
 .survival div{display:flex;gap:.25rem;flex-wrap:wrap}
 .survival button{font-size:.72rem;padding:.24rem .35rem;min-height:28px}
 @media(max-width:700px),(pointer:coarse){.survival{bottom:7.75rem;left:.65rem;width:min(230px,calc(100vw - 1.3rem))}#nearby{bottom:15rem}}
+
+#trade{width:min(28rem,93vw);padding:1.35rem;border-top:4px solid var(--gold)}
+#trade h2{margin:.55rem 0;font-size:1.65rem}
+#trade:lang(en) h2{font:2.65rem/1.1 'Instrument Serif',Georgia,serif}
+#tradeLine{line-height:1.45;color:var(--dim);margin:.8rem 0 1rem}
+.leave{float:right}
+#addresses,#tradeChoices{display:grid;gap:.4rem;clear:both}
+#tradeChoices button{text-align:left;padding:.85rem;color:#f8d69a;background:#304236}
+#tradeChoices button:hover{background:#475e48}
+#tradeChoices button:disabled{cursor:default;background:transparent}
+#wallet{position:absolute;right:1.2rem;top:5.3rem;max-width:40vw;text-align:right;color:var(--gold);font-size:.87rem;font-weight:700}
+#wallet small{display:block;color:var(--paper);font-weight:400;line-height:1.35}
+@media(max-width:700px){
+ #wallet{right:.6rem;top:calc(7.7rem + 20vw);max-width:38vw;font-size:.72rem;padding:.44rem}
+ .map{bottom:auto}.intro{justify-content:safe center}
+ #nearby{bottom:16rem;max-width:90vw;white-space:normal}
+}
+@media(max-height:500px){
+ .intro{justify-content:safe center}.map{display:none}
+ #wallet{top:3.55rem;right:.65rem;padding:.4rem;font-size:.72rem}
+ .survival{bottom:4rem;left:auto;right:.6rem;width:206px;gap:.12rem}
+ .speed{bottom:4rem}#nearby{bottom:auto;top:43%;max-width:44vw}
+ .objective{max-width:42vw;padding:.45rem;font-size:.8rem}
+}

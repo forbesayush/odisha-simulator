@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {makeTraffic} from './traffic.js';
+import {wallet,words,makeBazaar} from './bazaar.js';
 import {buildWorld,point,yawAt,closest,roadGrip,isWater,worldLimit,zoneAt,surveyPaths,discoveryPoints} from './world.js';
 import {makeCar,makeBus,pedestrians,makeTraveler} from './actors.js';
 import {carState,drive,vehicleSpecs} from './driving.js';
@@ -10,7 +12,7 @@ import {createSupplies,loadRustMeter,survivalCopy} from './survival.js';
 import {restoreSurvival,survivalMeter} from './survival-rules.js';
 import {craftStart,craftStops,craftCopy} from './craft-run.js';
 import {createStoryEncounters,finaleAt,finaleLines,lanternLit,storyCopy} from './story-encounters.js';
-Object.assign(ui,copy,survivalCopy,craftCopy,storyCopy,{error:tr(
+Object.assign(ui,words,copy,survivalCopy,craftCopy,storyCopy,{error:tr(
  'The 3D world could not load. Reload in a browser with WebGL enabled.',
  '3D दुनिया लोड नहीं हुई। WebGL चालू करके फिर खोलें।',
  '୩ଡି ଦୁନିଆ ଲୋଡ୍ ହେଲା ନାହିଁ। WebGL ଚାଲୁ କରି ପୁଣି ଖୋଲନ୍ତୁ।'
@@ -30,6 +32,30 @@ const read=()=>{
  catch{return {};}
 };
 const loaded=read();
+const account=wallet(loaded.account);
+const trade=$('trade');
+let bazaar,traffic,damageCooldown=0,trafficTime=0;
+const playerPosition=new T.Vector3();
+// Dialog close events are queued. Clear movement on entry only, so a late
+// event cannot erase a new key press after travelling to the next stop.
+trade.addEventListener('close',()=>{
+ if(!trade.open&&trade.contains(document.activeElement))document.activeElement.blur();
+});
+function visit(site){
+ journal.close();begin();riding=false;view=0;mode='walk';held.clear();
+ const p=site.facade;
+ vehicle=carState(p.x,p.z,site.angle+Math.PI);
+ refreshObjective();save();
+}
+function rest(){
+ hour=6.5;
+ Object.assign(survival,{stamina:100,food:Math.max(survival.food,65),water:100});
+}
+function openDirectory(){
+ if(!playing||cut||trade.open)return;
+ held.clear();renderJournal();journal.showModal();
+}
+$('wallet').onclick=openDirectory;
 const survival=restoreSurvival(loaded.survival);
 let resources=[],supplyMessage=null,supplyMessageUntil=0;
 let meter=survivalMeter;
@@ -71,7 +97,7 @@ const goalPoint=()=>{
 };
 const save=()=>{
  try{localStorage.setItem(storageKey,JSON.stringify({
-  lang,complete:[...complete],story:story?.id,step,car:[vehicle.x,vehicle.z,vehicle.yaw],mode,hour,
+  account,lang,complete:[...complete],story:story?.id,step,car:[vehicle.x,vehicle.z,vehicle.yaw],mode,hour,
   discovered:[...discovered],tracked:tracked?.id,character,survival,finaleComplete,courierBest,
   supplies:Object.fromEntries(resources.map(item=>[item.id,item.readyAt]))
  }));}
@@ -116,13 +142,14 @@ function refreshObjective(){
  }
  $('vehicle').textContent=label(riding?ui.riding:ui[mode]);
  $('switchCharacter').textContent=label(ui[character]);
- $('travel').disabled=!playing||riding;
+ $('travel').disabled=!playing||riding||!!bazaar?.nearby(vehicle);
  $('speed').parentElement.classList.toggle('walking',mode==='walk'&&!riding);
  for(const [code,key] of Object.entries({Space:mode==='walk'?'sprint':'brake',ArrowDown:mode==='walk'?'back':'reverse',ArrowUp:mode==='walk'?'forward':'accelerate'})){
   document.querySelector('[data-key="'+code+'"]').setAttribute('aria-label',label(ui[key]));
  }
 }
 function renderJournal(){
+ bazaar?.directory();
  const list=$('stories');
  list.replaceChildren(...stories.map((s,i)=>{
   const row=document.createElement('article'),copy=document.createElement('div'),title=document.createElement('strong'),info=document.createElement('small'),button=document.createElement('button');
@@ -167,7 +194,8 @@ function visitLandmark(item){
 }
 function changeMode(next=travelModes[(travelModes.indexOf(mode)+1)%travelModes.length]){
  if(!playing||cut||journal.open||$('discovery').open||riding)return;
- if(next===mode)return;
+ if(next===mode||trade.open)return;
+ if(bazaar.nearby(vehicle)){alertSupplies(ui.walkIn);return;}
  if(Math.abs(vehicle.speed)>1.3){modeWarning=2;return;}
  mode=next;
  vehicle=carState(vehicle.x,vehicle.z,vehicle.yaw);
@@ -184,7 +212,7 @@ function switchCharacter(){
  setCharacter(character==='mousa'?'mousi':'mousa');
 }
 function survivalActive(){
- return playing&&!cut&&!journal.open&&!$('discovery').open&&!document.hidden;
+ return playing&&!cut&&!trade.open&&!journal.open&&!$('discovery').open&&!document.hidden;
 }
 function alertSupplies(text){
  supplyMessage=text;supplyMessageUntil=Date.now()+2800;
@@ -277,12 +305,14 @@ function nearbyLandmark(){
  return discoveryPoints.find(item=>(tracked===item||!discovered.has(item.id))&&Math.hypot(vehicle.x-item.position.x,vehicle.z-item.position.z)<11);
 }
 function interact(){
- if(!playing||cut||journal.open||$('discovery').open)return;
+ if(!playing||cut||journal.open||trade.open||$('discovery').open)return;
  const b=bus.root.position;
  if(riding){
   if(bus.stopped)recover(closest(b.x,b.z).t,-7.1);
   return;
  }
+ const site=bazaar.nearby(vehicle);
+ if(site&&mode==='walk'){held.clear();vehicle.speed=0;bazaar.open(site);return;}
  const delivery=craftStop();
  if(finaleReady()&&vehicleDistanceToGoal()<9&&threshold(vehicle.speed,5)){
   const ending={...stories[0],title:ui.finaleTitle};
@@ -294,6 +324,8 @@ function interact(){
  if(delivery&&Math.hypot(vehicle.x-delivery.x,vehicle.z-delivery.z)<6&&threshold(vehicle.speed,6)){
   craft.step++;
   if(!craftStop()){
+   account.cash+=150;
+   alertSupplies(tr('Delivery complete · +₹150','डिलीवरी पूरी · +₹150','ବିତରଣ ସରିଲା · +₹150'));
    courierBest=Math.min(courierBest??Infinity,Math.max(.01,craft.elapsed));
    save();
   }
@@ -311,6 +343,7 @@ function interact(){
    step++;save();refreshObjective();return;
   }
   const finished=story,last=story.stops[step][0];
+  if(!complete.has(story.id))account.cash+=120;
   complete.add(story.id);story=null;step=0;save();refreshObjective();
   showCut(finished,last,[finished.end],()=>{
    const next=stories.findIndex(chapter=>!complete.has(chapter.id));
@@ -345,7 +378,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Escape')held.clear();
   return;
  }
- if(!playing||journal.open||$('discovery').open||cut||!controls.has(e.code))return;
+ if(!playing||journal.open||trade.open||$('discovery').open||cut||!controls.has(e.code))return;
  e.preventDefault();
  if(!e.repeat){
   if(e.code==='KeyE')interact();
@@ -356,7 +389,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyF')gather();
   if(e.code==='KeyR'&&!riding)recover();
  }
- held.set(e.code,true);
+ if(!cut&&!trade.open&&!$('discovery').open)held.set(e.code,true);
 });
 window.addEventListener('keyup',e=>held.delete(e.code));
 window.addEventListener('blur',()=>held.clear());
@@ -434,6 +467,11 @@ function drawMap(p,yaw,target){
   ctx.fillStyle=item.kind==='camp'?'#abd279':item.kind==='water'?'#5ac7db':'#dfa24c';
   ctx.fillRect(mapX(item.p.x)-1,mapY(item.p.z)-1,2.5,2.5);
  }
+ ctx.fillStyle='#ef8c89';
+ for(const site of bazaar.buildings){
+  const v=site.facade;
+  ctx.beginPath();ctx.arc(mapX(v.x),mapY(v.z),2.1,0,Math.PI*2);ctx.fill();
+ }
  ctx.fillStyle='#b4e4b4';
  for(const v of [bus.root.position]){
   ctx.fillRect(mapX(v.x)-2,mapY(v.z)-2,4,4);
@@ -448,12 +486,23 @@ function drawMap(p,yaw,target){
 }
 function collision(x,z){
  const padding=mode==='car'?1:mode==='walk'?.27:.55;
- if(bounds(x,z)||world.obstacles.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+padding)**2))return true;
+ if(bazaar.blocked(x,z,padding,mode==='walk')||traffic.blocked(x,z,padding))return true;
+ if(bounds(x,z)||world.obstacles.some(o=>!o.interior&&(x-o.x)**2+(z-o.z)**2<(o.r+padding)**2))return true;
  const p=bus.root.position,yaw=bus.root.rotation.y;
  busDelta.set(x-p.x,0,z-p.z);
  return Math.abs(busDelta.x*Math.sin(yaw)+busDelta.z*Math.cos(yaw))<5.9&&Math.abs(busDelta.x*Math.cos(yaw)-busDelta.z*Math.sin(yaw))<2.59;
 }
 function hud(p,yaw,target,zone){
+ const inside=!riding&&bazaar.nearby(vehicle);
+ $('travel').disabled=!!inside||riding;
+ const summary='₹'+account.cash+(mode!=='walk'&&!riding?' · '+label(words.condition)+' '+(100-account.damage[mode])+'%':'');
+ const sub=account.parcel?label(words.drop):storm>.54?label(words.rain):label(words.district);
+ const walletButton=$('wallet');
+ if(walletButton.dataset.status!==summary+sub){
+  const line=document.createElement('small');line.textContent=sub;
+  walletButton.replaceChildren(summary,line);
+  walletButton.dataset.status=summary+sub;
+ }
  const kmh=Math.round(Math.abs(riding?bus.speed:vehicle.speed)*3.6);
  speedEl.textContent=String(kmh).padStart(3,'0');
  const clockHour=Math.floor(hour),clockMinutes=Math.floor((hour-clockHour)*60);
@@ -480,7 +529,8 @@ function hud(p,yaw,target,zone){
  $('bottleCount').textContent=survival.bottles;
  const item=nearestSupply();
  let hint='';
- if(craftStop()&&d<6)hint=label(!threshold(vehicle.speed,6)?ui.craftSlow:craft.step?ui.craftInteract:ui.craftPickup);
+ if(inside)hint=label(words.talk)+' '+inside.name;
+ else if(craftStop()&&d<6)hint=label(!threshold(vehicle.speed,6)?ui.craftSlow:craft.step?ui.craftInteract:ui.craftPickup);
  else if(Date.now()<supplyMessageUntil)hint=label(supplyMessage);
  else if(riding&&bus.stopped)hint=label(ui.exit);
  else if(!riding&&d<15&&slowWarning>0)hint=label(tr('Slow down and stop here.','धीरे चलें और यहीं रुकें।','ଧୀରେ ଚଲାଇ ଏଠି ରହନ୍ତୁ।'));
@@ -489,6 +539,10 @@ function hud(p,yaw,target,zone){
  else if(!riding&&!tracked&&d<9&&(story||finaleReady()))hint=label(threshold(vehicle.speed,5)?ui.meet:ui.stop);
  else if(!riding&&bus.stopped&&Math.hypot(vehicle.x-b.x,vehicle.z-b.z)<13)hint=label(ui.board);
  else if(item)hint=label(item.kind==='camp'?ui.camp:ui.cache);
+ else if(!riding){
+  const site=bazaar.buildings.find(b=>Math.hypot(vehicle.x-b.facade.x,vehicle.z-b.facade.z)<7);
+  if(site)hint=mode==='walk'?label(site.title)+' · '+label(words.walkIn):label(words.walkIn);
+ }
  nearby.hidden=!hint;nearby.textContent=hint;drawMap(p,yaw,target);
 }
 let last=0,time=0,uiTimer=0,saveTimer=0,accumulator=0,storm=0,modeWarning=0;
@@ -513,9 +567,24 @@ function render(now){
     previousVehicle={x:vehicle.x,z:vehicle.z,yaw:vehicle.yaw,wheel:vehicle.wheel};
     const input={up:go(),down:backwards(),brake:held.has('Space'),steer:steer()};
     if(mode==='walk')walk(vehicle,{...input,brake:input.brake&&survival.stamina>4},FIXED,collision);
-    else drive(vehicle,input,FIXED,roadGrip(vehicle.x,vehicle.z),collision,vehicleSpecs[mode]);
+    else {
+     vehicle.damage=account.damage[mode];input.rain=storm;
+     drive(vehicle,input,FIXED,roadGrip(vehicle.x,vehicle.z),collision,vehicleSpecs[mode]);
+     if(vehicle.impact>5&&damageCooldown<=0){
+      account.damage[mode]=Math.min(100,account.damage[mode]+Math.round((vehicle.impact-4)*1.45));
+      damageCooldown=.75;alertSupplies(words.crash);save();
+     }
+    }
+    damageCooldown=Math.max(0,damageCooldown-FIXED);
    }
-   bus.update(FIXED,playing&&!riding?vehicle:{x:Infinity,z:Infinity});accumulator-=FIXED;
+   playerPosition.set(vehicle.x,0,vehicle.z);
+   trafficTime+=FIXED;
+   if(trafficTime>=FIXED*3){
+    bus.queued=traffic.update(trafficTime,playerPosition,bus,riding);
+    trafficTime=0;
+   }
+   bus.update(FIXED,playing&&!riding?vehicle:{x:Infinity,z:Infinity},bus.queued);
+   accumulator-=FIXED;
   }
  }
  Object.assign(visualVehicle,vehicle);
@@ -526,9 +595,10 @@ function render(now){
   visualVehicle.yaw=angleLerp(previousVehicle.yaw,vehicle.yaw,blend);
   visualVehicle.wheel=angleLerp(previousVehicle.wheel,vehicle.wheel,blend);
  }
- if(!journal.open)people.forEach(person=>person.update(time));
+ if(!journal.open)people.forEach(person=>person.update(time,camera.position));
  car.root.visible=mode==='car'&&!riding;
  car.update(visualVehicle,dt,car.root.visible);
+ const room=playing&&!cut&&!riding&&mode==='walk'?bazaar.nearby(vehicle):null;
  const freeWalking=playing&&!story&&!cut&&mode==='walk'&&!riding;
  traveler.update(visualVehicle,mode,mode!=='car'&&!riding&&!(freeWalking&&view===1),dt,character,freeWalking);
  world.landscape.update(time);
@@ -559,10 +629,16 @@ function render(now){
   targetLook.copy(where).addScaledVector(forward,attached?34:high?12:onFoot?3.5:11);
   targetLook.y=attached?2.02:1.3;
  }
+ if(room){
+  const local=room.local(vehicle.x,vehicle.z);
+  camGoal.copy(room.world(local.x*.72,3.72));camGoal.y=5.65;
+  targetLook.copy(room.world(local.x*.73,1+local.z*.41));targetLook.y=.76;
+ }
  const alpha=1-Math.exp(-dt*(view===1?12:5));
- if(camera.position.distanceTo(camGoal)>56){camera.position.copy(camGoal);smoothLook.copy(targetLook);}
+ if(room||camera.position.distanceTo(camGoal)>56){camera.position.copy(camGoal);smoothLook.copy(targetLook);}
  else{camera.position.lerp(camGoal,alpha);smoothLook.lerp(targetLook,alpha);}
  camera.lookAt(smoothLook);
+ bazaar.update(camera.position,room,time);
  world.scenery(time,camera.position,world.water.uniforms.day.value);
  world.sky.position.copy(camera.position);
 
@@ -571,7 +647,9 @@ function render(now){
   world.objective.position.copy(target);world.objective.position.y=.13;
   world.beacon.position.y=2.45+Math.sin(time*2.8)*.45;world.beacon.rotation.y=time;
  }
- const stormTarget=story?.id==='shelter'?1:0;
+ const shower=(hour+1.6)%4;
+ const stormTarget=story?.id==='shelter'?1:(playing&&shower<.78 ? .83 : 0);
+ world.wetRoad.value=storm;
  storm=T.MathUtils.damp(storm,stormTarget,.7,dt);
  if(active)tickSurvival(dt,mode==='walk'&&!riding&&go()&&held.has('Space')&&survival.stamina>4);
  for(const item of resources)item.mesh.visible=item.readyAt<Date.now();
@@ -610,7 +688,14 @@ try{
  camera=new T.PerspectiveCamera(56,innerWidth/innerHeight,.12,1900);
  hemi=new T.HemisphereLight(0xffe1b9,0x59705d,1.6);scene.add(hemi);
  sun=new T.DirectionalLight(0xffd1a0,2.25);sun.position.set(-80,74,112);scene.add(sun);
- world=buildWorld(scene);car=makeCar(scene);bus=makeBus(scene);people=pedestrians(scene);
+ const reserved=[];
+ bazaar=makeBazaar(scene,{account,stock:survival,translate:label,ui,visit,save,rest,obstacles:reserved});
+ // A pre-expansion save can be inside a new counter, wall or room.
+ if(saved&&bazaar.blocked(vehicle.x,vehicle.z,mode==='walk'?.27:1,mode==='walk')){
+  const p=point(closest(vehicle.x,vehicle.z).t,-6.3);
+  vehicle=carState(p.x,p.z,vehicle.yaw);
+ }
+ world=buildWorld(scene,reserved);traffic=makeTraffic(scene);car=makeCar(scene);bus=makeBus(scene);people=pedestrians(scene);
  encounters=createStoryEncounters(scene,stories);
  traveler=makeTraveler(scene);weather=makeAtmosphere(scene,matchMedia('(pointer:coarse)').matches?300:700);
  wildlife=makeWildlife(scene);

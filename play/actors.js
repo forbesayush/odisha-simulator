@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {human} from './stride.js';
 import {asset,blenderAsset,label,point,yawAt,busStops,length} from './world.js';
 import {busMotion} from './driving.js';
 import {walkSpeed,runSpeed} from './exploration.js';
@@ -65,10 +66,43 @@ export function makeCar(scene){
   box(fallback,taillight,x,.73,-2.16,.44,.18,.045);
  }
  const oldBody=fallback.children.slice();
+ const plate=label('OD 02  •  1086',.73,.185);
+ plate.position.set(0,.643,-2.248);plate.rotation.y=Math.PI; shell.add(plate);
+ const brakes=[];
+ for(const sign of [-1,1]){
+  const brake=taillight.clone();
+  box(shell,brake,sign*.60,.66,-2.201,.38,.067,.06);
+  brakes.push(brake);
+  box(shell,steel,sign*.794,1.155,-.09,.042,.55,.083);
+  box(shell,tire,sign*.934,.575,0,.036,.041,1.74);
+ }
+ const dents=new T.Group();shell.add(dents);
+ for(let i=0;i<9;i++){
+  const line=box(dents,i%2?tire:steel,(i-4)*.093,.55+.033*Math.sin(i),2.199,.018,.105+.028*(i%4),.026);
+  line.rotation.z=.54;
+ }
+ 
  let wheelset=[wheel(fallback,-.91,1.31,.37),wheel(fallback,.91,1.31,.37),wheel(fallback,-.91,-1.31,.37),wheel(fallback,.91,-1.31,.37)];
  blenderAsset('touring-car').then(async touring=>{
   if(touring){
    oldBody.forEach(part=>{part.visible=false;});
+   touring.traverse(part=>{
+    if(!part.isMesh||!part.material.name.includes('Touring'))return;
+    part.material=part.material.clone();
+    part.material.color.setHex(0xb6301c);
+    part.material.metalness=.27;
+    part.material.roughness=.24;
+    part.material.onBeforeCompile=shader=>{
+     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 paintPoint;').replace('#include <begin_vertex>','#include <begin_vertex>\npaintPoint=position;');
+     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 paintPoint;').replace('#include <color_fragment>',`
+      #include <color_fragment>
+      float dust=fract(sin(dot(floor(paintPoint.xz*95.),vec2(17.17,31.41)))*1207.7);
+      float band=1.-smoothstep(.009,.015,abs(abs(paintPoint.x)-.29));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.94,.68,.29),band*.86);
+      diffuseColor.rgb*=.94+.10*dust;
+     `);
+    };
+   });
    shell.add(touring);
    return;
   }
@@ -90,6 +124,9 @@ export function makeCar(scene){
   update(car,dt,visible=true){
    shade.visible=visible;
    if(!visible)return;
+   dents.visible=car.damage>12;
+   for(const light of brakes)light.emissiveIntensity=car.braking>.2?5:.54;
+   shell.scale.z=1-(car.damage||0)*.00085;
    root.position.set(car.x,.055,car.z);root.rotation.y=car.yaw;
    shade.position.x=car.x;shade.position.z=car.z;shade.rotation.z=car.yaw;
    shell.rotation.x=T.MathUtils.damp(shell.rotation.x,-T.MathUtils.clamp(car.ax*.011,-.09,.09),5,dt);
@@ -133,12 +170,12 @@ export function makeBus(scene){
  };
  apply(0);
  return {
-  root,get speed(){return bus.speed;},get stopped(){return bus.dwell>0;},
-  update(dt,car){
+  root,get progress(){return bus.distance/length;},get speed(){return bus.speed;},get stopped(){return bus.dwell>0;},
+  update(dt,car,queued=false){
    const ahead=new T.Vector3(Math.sin(root.rotation.y),0,Math.cos(root.rotation.y));
    const delta=new T.Vector3(car.x-root.position.x,0,car.z-root.position.z);
    const axial=delta.dot(ahead),cross=Math.abs(delta.x*ahead.z-delta.z*ahead.x);
-   const traffic=axial>0&&axial<13&&cross<2.65;
+   const traffic=queued||(axial>0&&axial<29&&cross<2.65);
    bus=busMotion(bus.distance,bus.stopIndex,bus.dwell,dt,stops,length,bus.speed,traffic);
    apply(dt);
   }
@@ -164,7 +201,14 @@ export function pedestrians(scene){
   legs.forEach(p=>box(p,shoes,0,-.69,.054,.17,.13,.26));
   const arms=[limb(root,-.275,1.27,0,top,.14,.43,.16),limb(root,.275,1.27,0,top,.14,.43,.16)];
   arms.forEach(p=>box(p,face,0,-.45,0,.11,.16,.12));
-  return {root,update(time){
+  const simple=root.children.slice();
+  let rig;
+  human(['babu','mili','saroj','rina','lata','prakash'][i%6]).then(figure=>{
+   if(!figure)return;
+   simple.forEach(part=>part.visible=false);
+   rig=figure;applyFabric(rig.model);root.add(rig.model);
+  });
+  return {root,update(time,eye){
    const local=i>=18?villageRoutes[(i-18)%villageRoutes.length]:null;
    const center=[.035,.112,.206,.345,.478,.634][i%6];
    const wave=Math.sin(time*.055+i);
@@ -174,6 +218,12 @@ export function pedestrians(scene){
     :point(t,i%2?10.2:-10.3);
    p.y=.06+Math.abs(Math.sin(time*4.5+i))*.04;
    root.position.copy(p);root.rotation.y=(local?Math.PI*.5:yawAt(t))+(Math.cos(time*.055+i)<0?Math.PI:0);
+   root.visible=!eye||eye.distanceToSquared(p)<110*110;
+   if(!root.visible)return;
+   if(rig){
+    rig.pose(time*5.18+i,Math.min(1,Math.abs(Math.cos(time*.055+i))*1.7));
+    return;
+   }
    const stride=Math.sin(time*4.5+i)*.37;
    legs[0].rotation.x=stride;legs[1].rotation.x=-stride;arms[0].rotation.x=-stride*.67;arms[1].rotation.x=stride*.67;
   }};
@@ -273,40 +323,13 @@ export function makeTraveler(scene){
   tag.scale.set(.85,.213,1);walker.add(tag);names[id]=tag;
  }
  const blenderWalkers={};
- const strikeAxis=new T.Vector3(1,0,0),twistAxis=new T.Vector3(0,1,0),rotation=new T.Quaternion();
- for(const id of Object.keys(walkers))blenderAsset(id).then(model=>{
-  if(!model)return;
-  const names=['hips','spine','head',...['L','R'].flatMap(side=>['thigh','shin','foot','arm','forearm'].map(part=>part+'_'+side))];
-  const joints=new Map();
-  for(const name of names){
-   const joint=model.getObjectByName(name);
-   if(!joint?.isBone)return;
-   joints.set(name,{joint,rest:joint.quaternion.clone()});
-  }
+ for(const id of Object.keys(walkers))human(id).then(figure=>{
+  if(!figure)return;
+  const {model}=figure;
   applyFabric(model);
-  model.visible=false;model.userData.character=id;walker.add(model);blenderWalkers[id]={model,joints,gait:0};
+  model.visible=false;model.userData.character=id;
+  walker.add(model);blenderWalkers[id]=figure;
  });
- function animateHuman(avatar,state,dt){
-  const strength=Math.min(1,(state.gaitSpeed??0)/walkSpeed);
-  avatar.gait=T.MathUtils.damp(avatar.gait,strength,12,dt);
-  const running=T.MathUtils.smoothstep(state.gaitSpeed??0,walkSpeed,runSpeed);
-  const phase=state.wheel;
-  const pose=(name,angle,axis=strikeAxis)=>{
-   const {joint,rest}=avatar.joints.get(name);
-   joint.quaternion.copy(rest).multiply(rotation.setFromAxisAngle(axis,angle));
-  };
-  pose('spine',Math.sin(phase)*.09*avatar.gait,twistAxis);
-  pose('head',-Math.sin(phase)*.045*avatar.gait,twistAxis);
-  for(const [side,offset] of [['L',0],['R',Math.PI]]){
-   const swing=Math.sin(phase+offset),lift=Math.max(0,Math.cos(phase+offset));
-   pose('thigh_'+side,swing*(.41+running*.34)*avatar.gait);
-   pose('shin_'+side,-lift*(.55+running*.6)*avatar.gait);
-   pose('foot_'+side,(lift*.17-swing*.12)*avatar.gait);
-   pose('arm_'+side,-swing*(.27+running*.25)*avatar.gait);
-   pose('forearm_'+side,(.13+running*.68+lift*.16)*avatar.gait);
-  }
-  avatar.model.position.y=(1-Math.cos(phase*2))*(.012+running*.026)*avatar.gait;
- }
  const shade=shadow(scene,0,0,2.2,3.4);
  return {
   root,
@@ -323,10 +346,14 @@ export function makeTraveler(scene){
     const shown=id===character;
     walkers[id].model.visible=shown&&!visual;
     if(visual){
+     const group=walking?walker:riderRig;
+     if(visual.model.parent!==group)group.add(visual.model);
      visual.model.visible=shown;
+     if(shown)visual.pose(state.wheel,Math.min(1,(state.gaitSpeed||0)/walkSpeed),
+      T.MathUtils.smoothstep(state.gaitSpeed||0,walkSpeed,runSpeed),!walking);
     }
     names[id].position.set(0,2.05,0);names[id].visible=walking&&shown&&showName;
-    riders[id].model.visible=id===character;
+    riders[id].model.visible=shown&&!visual;
     if(walking&&shown){
      const person=walkers[id];
      const strength=Math.min(1,(state.gaitSpeed??0)/walkSpeed);
@@ -334,7 +361,7 @@ export function makeTraveler(scene){
      person.legs[0].rotation.x=sway;person.legs[1].rotation.x=-sway;
      person.arms[0].rotation.x=-sway*.62;person.arms[1].rotation.x=sway*.62;
      person.model.position.y=.92+Math.abs(sway)*.068;
-     if(visual)animateHuman(visual,state,dt);
+
     }
    }
    if(!walking){
