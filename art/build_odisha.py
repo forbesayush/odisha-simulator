@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from human_rig import create_human
 from scenery import build_collection
 from sun_hall import sun_hall, applique
+from gait import export_gaits
 
 
 def material(name, color, roughness=0.78, metallic=0.0):
@@ -186,6 +187,9 @@ args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv
 output = args.output.resolve()
 output.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
+export_gaits(output)
+material("Ivory eye", (.82,.74,.64))
+material("Vermilion dot", (.52,.016,.007))
 dark = material("Charcoal", (.045, .036, .031))
 skin = material("Warm skin", (.49, .24, .13))
 teal = material("Coastal teal", (.045, .32, .30), .36, .2)

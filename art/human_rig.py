@@ -2,11 +2,12 @@
 import math
 
 import bpy
+from portrait import add_portrait
 from mathutils import Vector
 
 
 def create_human(name, cloth, trousers, skin, hair, trim, female):
-    materials = [cloth, trousers, skin, hair, trim]
+    materials = [cloth, trousers, skin, hair, trim, bpy.data.materials['Ivory eye'], bpy.data.materials['Vermilion dot']]
     vertices, faces, weights, face_materials, face_uvs = [], [], [], [], []
     armature = bpy.data.armatures.new(name + " Skeleton")
     rig = bpy.data.objects.new(name, armature)
@@ -71,20 +72,12 @@ def create_human(name, cloth, trousers, skin, hair, trim, female):
         ring(0,-.006,1.12,.161,.111,"spine"), ring(0,-.008,1.255,chest,.132,"spine"),
         ring(0,.004,1.353,chest,.104,"spine"), ring(0,.01,1.408,.083,.069,"spine"),
     ],0,24)
-    loft([
-        ring(0,0,1.361,.056,.056,{"spine":.4,"head":.6}), ring(0,-.005,1.49,.058,.058,"head"),
-        ring(0,-.028,1.507,.076,.069,"head"), ring(0,-.021,1.564,.101,.083,"head"),
-        ring(0,-.012,1.647,.105,.091,"head"), ring(0,.006,1.735,.083,.075,"head"),
-        ring(0,.01,1.771,.032,.035,"head"),
-    ],2,24)
-    loft([
-        ring(0,.022,1.641,.110,.081,"head"), ring(0,.017,1.724,.105,.094,"head"),
-        ring(0,.012,1.766,.075,.075,"head"), ring(0,.012,1.796,.024,.032,"head"),
-    ],3,24)
-    loft([
-        ring(0,-.095,1.573,.015,.018,"head"),ring(0,-.103,1.595,.023,.027,"head"),
-        ring(0,-.089,1.635,.017,.014,"head"),
-    ],2,12)
+    loft([ring(0,0,1.36,.058,.055,"spine"),ring(0,0,1.49,.055,.056,"head")],2)
+    add_portrait(female,vertices,faces,weights,face_materials,face_uvs,loft,ring)
+    # Contrast collar, two woven hem bands and a placket
+    for z,w,d,bone_name in [(1.39,.116,.088,"spine"),(.808,.175,.108,"hips"),(.832,.179,.113,"hips")]:
+        loft([ring(0,.002,h,w,d,bone_name) for h in (z,z+.011)],4,24)
+    loft([ring(0,y,z,.013,.008,"spine") for y,z in [(-.134,1.21),(-.141,1.26),(-.101,1.35),(-.073,1.39)]],4)
     if female:
         loft([ring(.047,.084,1.31,.015,.019,"head"), ring(.068,.10,1.43,.029,.031,"head"),
               ring(.061,.096,1.58,.039,.037,"head"),ring(.046,.076,1.704,.037,.032,"head")],3)
@@ -112,8 +105,11 @@ def create_human(name, cloth, trousers, skin, hair, trim, female):
             ring(sign*.286,-.043,.842,.024,.019,forearm),ring(sign*.287,-.049,.899,.034,.025,forearm),
             ring(sign*.285,-.041,.954,.032,.029,forearm),ring(sign*.283,-.027,1.024,.043,.044,forearm),
         ],2,14)
-        loft([ring(sign*.038,-.087,1.628,.017,.007,"head"),ring(sign*.038,-.092,1.638,.015,.007,"head"),
-              ring(sign*.038,-.086,1.642,.010,.005,"head")],3,12)
+        loft([ring(sign*.282,-.024,z,.048,.048,forearm) for z in (1.012,1.028)],4)
+        for i in range(4):
+            dx=sign*(.265+i*.014)
+            loft([ring(dx,-.05,.806+.007*abs(i-1),.006,.008,forearm),
+                  ring(dx,-.045,.858,.008,.01,forearm)],2,8)
 
     geometry = bpy.data.meshes.new(name+" Skinned Surface")
     geometry.from_pydata(vertices, [], faces)
