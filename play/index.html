@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="odisha-surfaces" content="pbr">
+<meta name="odisha-build" content="rust-blender">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171e18">
+<meta name="description" content="Explore an Odisha-inspired 3D world by road, from Bhubaneswar to Chilika.">
+<title>Odisha • Roads of Home</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}
+</script>
+</head>
+<body>
+<div id="viewport" aria-hidden="true"></div>
+<header class="bar">
+  <div class="wordmark"><span aria-hidden="true">◉</span> ODISHA <small data-t="edition">ROADS OF HOME</small></div>
+  <nav>
+    <button id="travel" data-t="transport" aria-keyshortcuts="V" aria-label="Travel mode" disabled>Travel</button>
+    <button id="journalToggle" data-t="journal">Journal</button>
+    <button id="sound" data-t="soundOff" aria-pressed="false">Sound off</button>
+    <label class="sr" for="language" data-t="language">Language</label>
+    <select id="language"><option value="or">ଓଡ଼ିଆ</option><option value="hi">हिन्दी</option><option value="en">English</option></select>
+  </nav>
+</header>
+<main>
+  <section class="intro" id="intro">
+    <p class="eyebrow" data-t="introLabel">An open-world driving adventure</p>
+    <h1 id="title">Roads<br>of <em>Home.</em></h1>
+    <p class="lead" data-t="introBody">Follow the road from Bhubaneswar’s market lanes to the tides of Chilika. Six stories are waiting along the way.</p>
+    <label class="character-picker"><span data-t="character">Character</span>
+      <select id="character"><option value="mousa" data-t="mousa">Mousa</option><option value="mousi" data-t="mousi">Mousi</option></select>
+    </label>
+    <button class="primary" id="start" data-t="loading" disabled>Preparing the world…</button>
+    <button class="subtle" id="explore" data-t="free" disabled>Free drive</button>
+    <p class="error" id="error" role="alert" hidden></p>
+  </section>
+  <section id="hud" hidden>
+    <div class="objective card"><p id="chapter" class="eyebrow"></p><h2 id="mission"></h2><p id="goal"></p><p id="distance"></p></div>
+    <div id="nearby" class="card" role="status" hidden></div>
+    <div class="map card"><div class="maphead"><strong id="region"></strong><span id="clock">Dawn</span></div><canvas id="map" width="238" height="156" role="img" aria-label="Route map"></canvas></div>
+    <div class="speed card"><span id="speed">000</span><div id="driveStats"><small>KM/H</small><strong id="gear">N</strong></div><small id="vehicle"></small><button id="switchCharacter" aria-keyshortcuts="H">Mousa</button></div>
+    <section class="survival card" aria-label="Survival">
+      <label><span data-t="food">Food</span><progress id="stat-food" max="100" value="100"></progress><span id="value-food">100%</span></label>
+      <label><span data-t="water">Water</span><progress id="stat-water" max="100" value="100"></progress><span id="value-water">100%</span></label>
+      <label><span data-t="stamina">Stamina</span><progress id="stat-stamina" max="100" value="100"></progress><span id="value-stamina">100%</span></label>
+      <div><button id="eat"><span data-t="eat">Eat</span> <span id="mealCount">2</span></button><button id="drink"><span data-t="drink">Drink</span> <span id="bottleCount">2</span></button><button id="gather" aria-keyshortcuts="F" data-t="collect">Gather / Rest</button></div>
+    </section>
+    <p class="keys card" data-t="keys">WASD or arrows · Space brake · E interact · C camera · R recover</p>
+    <div class="touch" aria-label="Driving controls">
+      <div><button data-key="ArrowLeft" aria-label="Steer left">◀</button><button data-key="ArrowRight" aria-label="Steer right">▶</button></div>
+      <div><button id="touchInteract" aria-label="Interact">E</button><button id="touchCam" aria-label="Camera">C</button><button id="touchRecover" aria-label="Recover">R</button></div>
+      <div><button data-key="Space" aria-label="Brake">■</button><button data-key="ArrowDown" aria-label="Reverse">▼</button><button data-key="ArrowUp" aria-label="Accelerate">▲</button></div>
+    </div>
+  </section>
+  <aside class="cut" id="cut" hidden aria-live="polite"><div><p class="eyebrow" id="cutName"></p><p id="dialogue"></p></div><button id="next" data-t="next">Continue</button><button id="skip" data-t="skip">Skip</button></aside>
+  <dialog id="journal"><div class="journalhead"><h2 data-t="journal">Journal</h2><button id="close" data-t="close">Close</button></div><h3 data-t="stories">Stories</h3><div id="stories"></div><div class="landmarkhead"><h3 data-t="landmarks">Landmarks</h3><span id="landmarkCount"></span></div><div id="landmarks"></div></dialog>
+  <dialog id="discovery" aria-labelledby="discoveryName"><p class="eyebrow" data-t="discovered">Landmark discovered</p><h2 id="discoveryName"></h2><p id="discoveryBody"></p><button class="primary" id="discoveryClose" data-t="keepExploring">Keep exploring</button></dialog>
+</main>
+<script type="module">
+import('./game.js').catch(error=>{
+  console.error(error);
+  const notice=document.getElementById('error');
+  notice.textContent='The 3D engine could not load. Reload in a browser with WebGL enabled.';
+  notice.hidden=false;
+});
+</script>
+</body>
+</html>

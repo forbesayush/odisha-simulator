@@ -1,0 +1,270 @@
+import * as T from 'three';
+import {asset,blenderAsset,label,point,yawAt,busStops,length} from './world.js';
+import {busMotion} from './driving.js';
+const S=(c,extra={})=>new T.MeshStandardMaterial({color:c,roughness:.7,...extra});
+const G={box:new T.BoxGeometry(1,1,1),wheel:new T.CylinderGeometry(1,1,1,20),ball:new T.IcosahedronGeometry(1,1)};
+const tire=S(0x222927),steel=S(0xa7a89a,{metalness:.35}),glass=S(0x325254,{metalness:.12,roughness:.2});
+const headlight=S(0xffebbd,{emissive:0x80552e}),taillight=S(0xa72c27,{emissive:0x420905});
+function mesh(group,geom,material,x,y,z,a,b,c){
+ const node=new T.Mesh(geom,material);node.position.set(x,y,z);node.scale.set(a,b,c);group.add(node);return node;
+}
+const box=(o,m,...p)=>mesh(o,G.box,m,...p);
+function shadow(scene,x,z,w,l){
+ const c=document.createElement('canvas');c.width=64;c.height=64;const ctx=c.getContext('2d');
+ const gradient=ctx.createRadialGradient(32,32,3,32,32,31);
+ gradient.addColorStop(0,'rgba(14,22,16,.65)');gradient.addColorStop(1,'rgba(14,22,16,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
+ const mesh=new T.Mesh(new T.PlaneGeometry(w,l),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
+ mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.07,z);scene.add(mesh);return mesh;
+}
+function wheel(group,x,z,radius){
+ const pivot=new T.Group();pivot.position.set(x,radius,z);group.add(pivot);
+ const spin=new T.Group();pivot.add(spin);
+ const rubber=mesh(spin,G.wheel,tire,0,0,0,radius,.3,radius);rubber.rotation.z=Math.PI/2;
+ const rim=mesh(spin,G.wheel,steel,x<0?-.159:.159,0,0,radius*.62,.025,radius*.62);rim.rotation.z=Math.PI/2;
+ for(const i of [-1,1])box(spin,tire,x<0?-.18:.18,0,0,.025,.08,radius*1.1).rotation.x=i*Math.PI/4;
+ return {pivot,spin,z};
+}
+export function makeCar(scene){
+ const root=new T.Group(),shell=new T.Group();root.add(shell);scene.add(root);
+ const shade=shadow(scene,0,0,3.6,6.4);
+ const fallback=new T.Group();shell.add(fallback);
+ const body=S(0xba603c,{metalness:.25,roughness:.38});
+ box(fallback,body,0,.65,0,1.85,.63,4.3);
+ box(fallback,glass,0,1.15,-.31,1.64,.55,2.19);
+ box(fallback,body,0,1.46,-.32,1.62,.12,1.89);
+ box(fallback,tire,0,.42,2.16,1.75,.23,.21);
+ box(fallback,tire,0,.42,-2.16,1.75,.23,.21);
+ for(const x of [-.65,.65]){
+  box(fallback,headlight,x,.73,2.16,.44,.2,.04);
+  box(fallback,taillight,x,.73,-2.16,.44,.18,.045);
+ }
+ let wheelset=[wheel(fallback,-.91,1.31,.37),wheel(fallback,.91,1.31,.37),wheel(fallback,-.91,-1.31,.37),wheel(fallback,.91,-1.31,.37)];
+ asset('car').then(model=>{
+  if(!model)return;
+  const former=[];
+  model.traverse(n=>{if(/^wheel-(front|back)/.test(n.name))former.push(n);});
+  if(former.length!==4)return;
+  model.scale.set(1.32,1.04,1.68);
+  const rig=former.map(node=>{
+   const pivot=new T.Group(),parent=node.parent,z=node.position.z;
+   pivot.position.copy(node.position);parent.add(pivot);pivot.add(node);node.position.set(0,0,0);
+   return {pivot,spin:node,z};
+  });
+  fallback.visible=false;shell.add(model);wheelset=rig;
+ });
+ return {
+  root,
+  update(car,dt,visible=true){
+   shade.visible=visible;
+   if(!visible)return;
+   root.position.set(car.x,.055,car.z);root.rotation.y=car.yaw;
+   shade.position.x=car.x;shade.position.z=car.z;shade.rotation.z=car.yaw;
+   shell.rotation.x=T.MathUtils.damp(shell.rotation.x,-T.MathUtils.clamp(car.ax*.011,-.09,.09),5,dt);
+   shell.rotation.z=T.MathUtils.damp(shell.rotation.z,T.MathUtils.clamp(car.steer*car.speed*.017,-.12,.12),5,dt);
+   for(const {pivot,spin,z} of wheelset){pivot.rotation.y=z>0?car.steer:0;spin.rotation.x=car.wheel;}
+  }
+ };
+}
+export function makeBus(scene){
+ const root=new T.Group();scene.add(root);
+ const gray=S(0xcac9aa),green=S(0x55875d),dark=S(0x294337);
+ box(root,green,0,1.32,0,2.95,1.75,9.6);
+ box(root,gray,0,3.02,0,3.02,.28,9.63);
+ box(root,green,0,2.5,0,2.98,.95,9.58);
+ box(root,glass,0,2.4,4.82,2.6,.88,.055);
+ box(root,glass,0,2.45,-4.82,2.47,.81,.055);
+ for(let i=0;i<6;i++)for(const side of [-1,1]){
+  box(root,glass,side*1.51,2.42,-3.62+i*1.4,.07,.78,1.13);
+ }
+ for(const side of [-1,1]){
+  box(root,gray,side*1.49,1.52,0,.065,.2,9.35);
+  box(root,headlight,side*1.03,1,4.84,.42,.28,.07);
+  box(root,taillight,side*1.03,1,-4.84,.38,.25,.07);
+  const mirror=box(root,dark,side*1.66,2.49,4.32,.23,.34,.2);mirror.rotation.y=side*.22;
+ }
+ const door=new T.Group();door.position.set(1.52,1.89,3.15);root.add(door);
+ box(door,dark,0,0,0,.10,2.20,1.27);box(door,glass,.065,.3,0,.045,1.1,1.02);
+ const front=label('AMA BUS  •  01',2.54,.47);front.position.set(0,2.98,4.85);root.add(front);
+ const back=label('ଆମ ବସ୍',1.5,.44);back.rotation.y=Math.PI;back.position.set(0,1.44,-4.85);root.add(back);
+ const wheels=[wheel(root,-1.29,2.94,.57),wheel(root,1.29,2.94,.57),wheel(root,-1.29,-2.96,.57),wheel(root,1.29,-2.96,.57)];
+ const shade=shadow(scene,0,0,5.1,12);
+ const stops=busStops.map(x=>x*length);
+ let bus={distance:length*.073,stopIndex:0,dwell:0,speed:0},spin=0;
+ const apply=dt=>{
+  const t=bus.distance/length,p=point(t,bus.dwell>0?-5.5:-3.05);
+  root.position.copy(p);root.position.y=.058;root.rotation.y=yawAt(t);
+  shade.position.x=p.x;shade.position.z=p.z;shade.rotation.z=root.rotation.y;
+  door.position.z=T.MathUtils.damp(door.position.z,bus.dwell>0?2.1:3.15,5,dt);
+  spin=(spin+bus.speed*dt/.57)%(2*Math.PI);
+  wheels.forEach(w=>{w.spin.rotation.x=spin;});
+ };
+ apply(0);
+ return {
+  root,get speed(){return bus.speed;},get stopped(){return bus.dwell>0;},
+  update(dt,car){
+   const ahead=new T.Vector3(Math.sin(root.rotation.y),0,Math.cos(root.rotation.y));
+   const delta=new T.Vector3(car.x-root.position.x,0,car.z-root.position.z);
+   const axial=delta.dot(ahead),cross=Math.abs(delta.x*ahead.z-delta.z*ahead.x);
+   const traffic=axial>0&&axial<13&&cross<2.65;
+   bus=busMotion(bus.distance,bus.stopIndex,bus.dwell,dt,stops,length,bus.speed,traffic);
+   apply(dt);
+  }
+ };
+}
+const skin=[S(0xb6815c),S(0x926145),S(0xc99470)];
+const cloth=[S(0x4e8285),S(0xbd7b47),S(0x9c626c),S(0xb5a654),S(0x607b53)];
+const pants=S(0x454c52),shoes=S(0x332a22),hair=S(0x31291f);
+function limb(parent,x,y,z,material,w,h,d){
+ const p=new T.Group();p.position.set(x,y,z);parent.add(p);
+ box(p,material,0,-h/2,0,w,h,d);return p;
+}
+export function pedestrians(scene){
+ const villageRoutes=[[-299,-67,-274,-67],[18,54,74,54],[-290,362,-267,362],[506,163,535,163]];
+ return Array.from({length:30},(_,i)=>{
+  const root=new T.Group(),shade=i%2===0?.94:1.06;root.scale.setScalar(shade);scene.add(root);
+  const top=cloth[i%cloth.length],face=skin[i%skin.length];
+  box(root,top,0,1.02,0,.46,.6,.25);
+  mesh(root,G.ball,face,0,1.49,.02,.20,.23,.20);
+  mesh(root,G.ball,hair,0,1.59,0,.20,.15,.20);
+  const legs=[limb(root,-.115,.79,0,pants,.16,.68,.17),limb(root,.115,.79,0,pants,.16,.68,.17)];
+  legs.forEach(p=>box(p,shoes,0,-.69,.054,.17,.13,.26));
+  const arms=[limb(root,-.275,1.27,0,top,.14,.43,.16),limb(root,.275,1.27,0,top,.14,.43,.16)];
+  arms.forEach(p=>box(p,face,0,-.45,0,.11,.16,.12));
+  return {root,update(time){
+   const local=i>=18?villageRoutes[(i-18)%villageRoutes.length]:null;
+   const center=[.035,.112,.206,.345,.478,.634][i%6];
+   const wave=Math.sin(time*.055+i);
+   const t=center+wave*.012;
+   const p=local
+    ?new T.Vector3(T.MathUtils.lerp(local[0],local[2],(wave+1)*.5),0,local[1]+(i%3-1)*1.6)
+    :point(t,i%2?10.2:-10.3);
+   p.y=.06+Math.abs(Math.sin(time*4.5+i))*.04;
+   root.position.copy(p);root.rotation.y=(local?Math.PI*.5:yawAt(t))+(Math.cos(time*.055+i)<0?Math.PI:0);
+   const stride=Math.sin(time*4.5+i)*.37;
+   legs[0].rotation.x=stride;legs[1].rotation.x=-stride;arms[0].rotation.x=-stride*.67;arms[1].rotation.x=stride*.67;
+  }};
+ });
+}
+
+function traveler(root,seated,character){
+ const mousi=character==='mousi';
+ const model=new T.Group(),shirt=S(mousi?0x955a91:0xd68d51),pants=S(mousi?0x233b50:0x34484c);
+ const skin=S(mousi?0xb47b56:0x9f694b),helmet=S(mousi?0xeedabb:0x202a2d),hair=S(0x28201b);
+ root.add(model);
+ model.position.set(0,seated?1.01:.92,seated?-.25:0);
+ box(model,shirt,0,.25,0,.44,.53,.27);
+ mesh(model,G.ball,seated?helmet:skin,0,.66,.035,.17,.22,.17);
+ if(seated)box(model,glass,0,.65,.167,.26,.10,.058);
+ else{
+  mesh(model,G.ball,hair,0,.775,-.016,.17,.115,.17);
+  if(mousi)mesh(model,G.ball,hair,0,.58,-.12,.08,.22,.072);
+  for(const x of [-.05,.05])mesh(model,G.ball,hair,x,.685,.179,.014,.017,.012);
+ }
+ if(mousi)box(model,pants,.13,.25,.149,.095,.48,.027).rotation.z=-.42;
+ const legs=[],arms=[];
+ for(const side of [-1,1]){
+  const leg=new T.Group(),arm=new T.Group();
+  leg.position.set(side*.125,0,0);arm.position.set(side*.275,.43,0);
+  model.add(leg,arm);legs.push(leg);arms.push(arm);
+  box(leg,pants,0,-.218,0,.17,.43,.18);
+  const shin=new T.Group();shin.position.set(0,-.4,0);leg.add(shin);
+  box(shin,pants,0,-.195,0,.15,.4,.16);box(shin,tire,0,-.42,.06,.18,.13,.28);
+  box(arm,shirt,0,-.11,0,.125,.25,.14);
+  const elbow=new T.Group();elbow.position.set(0,-.21,0);arm.add(elbow);
+  box(elbow,skin,0,-.11,0,.095,.25,.095);
+  if(seated){leg.rotation.x=-1.24;shin.rotation.x=1.56;arm.rotation.x=-.82;elbow.rotation.x=-.78;}
+ }
+ return {model,legs,arms};
+}
+
+export function makeTraveler(scene){
+ const root=new T.Group();scene.add(root);
+ const scooter=new T.Group();root.add(scooter);
+ const paint=S(0x538b88,{metalness:.25,roughness:.38});
+ box(scooter,paint,0,.42,0,.60,.22,1.58);
+ mesh(scooter,G.ball,paint,0,.62,-.44,.38,.31,.66);
+ box(scooter,tire,0,.91,-.27,.44,.135,.72);
+ box(scooter,paint,0,.80,.60,.51,.69,.22).rotation.x=-.23;
+ box(scooter,steel,0,1.22,.66,.76,.062,.071);
+ box(scooter,headlight,0,1.09,.765,.25,.14,.10);
+ box(scooter,taillight,0,.69,-.97,.26,.104,.096);
+ const scooterBody=scooter.children.slice();
+ const blenderScooty=blenderAsset('scooty');
+ const front=wheel(scooter,0,.69,.27),back=wheel(scooter,0,-.68,.27);
+ for(const item of [front,back])item.spin.scale.x=.53;
+ blenderScooty.then(model=>{
+  if(!model)return;
+  scooterBody.forEach(part=>{part.visible=false;});
+  model.traverse(part=>{if(/^(Tire|Hub)/.test(part.name))part.visible=false;});
+  scooter.add(model);
+ });
+ const riders={mousa:traveler(scooter,true,'mousa'),mousi:traveler(scooter,true,'mousi')};
+ const walker=new T.Group();root.add(walker);
+ const walkers={mousa:traveler(walker,false,'mousa'),mousi:traveler(walker,false,'mousi')};
+ const blenderWalkers={};
+ const strikeAxis=new T.Vector3(1,0,0),twistAxis=new T.Vector3(0,1,0),rotation=new T.Quaternion();
+ for(const id of Object.keys(walkers))blenderAsset(id).then(model=>{
+  if(!model)return;
+  const names=['hips','spine','head',...['L','R'].flatMap(side=>['thigh','shin','foot','arm','forearm'].map(part=>part+'_'+side))];
+  const joints=new Map();
+  for(const name of names){
+   const joint=model.getObjectByName(name);
+   if(!joint?.isBone)return;
+   joints.set(name,{joint,rest:joint.quaternion.clone()});
+  }
+  model.visible=false;walker.add(model);blenderWalkers[id]={model,joints,gait:0};
+ });
+ function animateHuman(avatar,state,dt){
+  const strength=Math.min(1,(state.gaitSpeed??0)/2.4);
+  avatar.gait=T.MathUtils.damp(avatar.gait,strength,12,dt);
+  const running=T.MathUtils.smoothstep(state.gaitSpeed??0,3.2,5.8);
+  const phase=state.wheel;
+  const pose=(name,angle,axis=strikeAxis)=>{
+   const {joint,rest}=avatar.joints.get(name);
+   joint.quaternion.copy(rest).multiply(rotation.setFromAxisAngle(axis,angle));
+  };
+  pose('spine',Math.sin(phase)*.09*avatar.gait,twistAxis);
+  pose('head',-Math.sin(phase)*.045*avatar.gait,twistAxis);
+  for(const [side,offset] of [['L',0],['R',Math.PI]]){
+   const swing=Math.sin(phase+offset),lift=Math.max(0,Math.cos(phase+offset));
+   pose('thigh_'+side,swing*(.41+running*.34)*avatar.gait);
+   pose('shin_'+side,-lift*(.55+running*.6)*avatar.gait);
+   pose('foot_'+side,(lift*.17-swing*.12)*avatar.gait);
+   pose('arm_'+side,-swing*(.27+running*.25)*avatar.gait);
+   pose('forearm_'+side,(.13+running*.68+lift*.16)*avatar.gait);
+  }
+  avatar.model.position.y=(1-Math.cos(phase*2))*(.012+running*.026)*avatar.gait;
+ }
+ const shade=shadow(scene,0,0,2.2,3.4);
+ return {
+  update(state,mode,visible,dt,character){
+   root.visible=shade.visible=visible;
+   if(!visible)return;
+   const walking=mode==='walk';
+   root.position.set(state.x,.055,state.z);root.rotation.y=state.yaw;
+   shade.position.x=state.x;shade.position.z=state.z;shade.rotation.z=state.yaw;
+   walker.visible=walking;scooter.visible=!walking;
+   for(const id of Object.keys(walkers)){
+    const visual=blenderWalkers[id];
+    walkers[id].model.visible=id===character&&!visual;
+    if(visual)visual.model.visible=id===character;
+    riders[id].model.visible=id===character;
+   }
+   const person=walkers[character];
+   if(walking){
+    const strength=Math.min(1,Math.abs(state.speed)/3.4);
+    const sway=Math.sin(state.wheel)*.66*strength;
+    person.legs[0].rotation.x=sway;person.legs[1].rotation.x=-sway;
+    person.arms[0].rotation.x=-sway*.62;person.arms[1].rotation.x=sway*.62;
+    person.model.position.y=.92+Math.abs(sway)*.068;
+    const avatar=blenderWalkers[character];
+    if(avatar)animateHuman(avatar,state,dt);
+   }else{
+    scooter.rotation.z=T.MathUtils.damp(scooter.rotation.z,T.MathUtils.clamp(state.steer*state.speed*.08,-.29,.29),6,dt);
+    front.pivot.rotation.y=state.steer;
+    front.spin.rotation.x=back.spin.rotation.x=state.wheel;
+   }
+  },
+ };
+}
+
