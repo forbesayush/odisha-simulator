@@ -3,7 +3,7 @@ name: Prepare Odisha Survival for branch-based Pages
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/odisha-branch-pages.yml']
+    paths: ['.github/workflows/odisha-branch-pages.yml', 'index.html']
   workflow_dispatch:
     inputs:
       build_run:
@@ -53,3 +53,22 @@ jobs:
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m "Stage the verified Odisha Survival release for GitHub Pages"
           git push origin HEAD:main
+      - name: Verify the live game
+        if: ${{ hashFiles('index.html') != '' }}
+        run: |
+          set -euo pipefail
+          site='https://forbesayush.github.io/odisha-simulator'
+          for attempt in {1..24}; do
+            if curl -fsSL --max-time 10 "$site/?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/odisha-home.html" \
+              && grep -q 'url=play/' "$RUNNER_TEMP/odisha-home.html" \
+              && curl -fsSL --max-time 10 "$site/play/" -o "$RUNNER_TEMP/odisha-live.html" \
+              && grep -q 'odisha-build.*rust-blender' "$RUNNER_TEMP/odisha-live.html"; then
+              curl -fsSL --max-time 12 "$site/play/survival_core.wasm" -o /dev/null
+              curl -fsSL --max-time 12 "$site/play/assets/blender/mousi.glb" -o /dev/null
+              echo "Verified $site/ and $site/play/"
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "The Pages site did not serve the game during verification."
+          exit 1
