@@ -8,6 +8,7 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from human_rig import create_human
 from scenery import build_collection
+from sun_hall import sun_hall, applique
 
 
 def material(name, color, roughness=0.78, metallic=0.0):
@@ -210,6 +211,9 @@ objects = {
     "deer": quadruped("Spotted Deer", hide, 1.04, True),
     "dog": quadruped("Village Dog", hide, .58),
     "wayfinding-sign": sign(),
+    "sun-hall": sun_hall(material),
+    "pipili-red": applique(material, False),
+    "pipili-teal": applique(material, True),
 }
 cast = [
     ("babu", "Babu", (.52,.32,.095), False),
@@ -224,6 +228,9 @@ for key, name, color, female in cast:
     objects[key] = create_human(name, shirt, indigo, skin, dark, brass, female)
 for index, (key, obj) in enumerate(objects.items()):
     export_object(obj, output / f"{key}.glb")
-    obj.location.x = index * 3.2
+    if key == "sun-hall":
+        obj.location = (0, -22, 0)
+    else:
+        obj.location.x = index * 6
 build_collection(output, root, export_object)
 bpy.ops.wm.save_as_mainfile(filepath=str(output / "odisha-asset-library.blend"))

@@ -563,6 +563,7 @@ function render(now){
  if(camera.position.distanceTo(camGoal)>56){camera.position.copy(camGoal);smoothLook.copy(targetLook);}
  else{camera.position.lerp(camGoal,alpha);smoothLook.lerp(targetLook,alpha);}
  camera.lookAt(smoothLook);
+ world.scenery(time,camera.position,world.water.uniforms.day.value);
  world.sky.position.copy(camera.position);
 
  world.objective.visible=!!tracked&&!!target&&playing&&!cut;

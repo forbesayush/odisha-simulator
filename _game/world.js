@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {places,stories} from './stories.js';
 import {landmarks} from './exploration.js';
 import {makeLandscape} from './landscape.js';
+import {createScenery} from './scenery.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const wrap=t=>((t%1)+1)%1;
 const wide=8.5;
@@ -278,12 +279,12 @@ function building(x,z,w,d,h,color){
   }
  }
 }
-function stall(x,z,color){
- box(x,3,z,5.2,.25,3.3,color,0,.075);
+function stallFrame(x,z,color){
  box(x,1.1,z,4.3,.2,1.85,0xab7147);
  box(x,.55,z,4,.9,1.5,0x754631);
+ box(x,.87,z,4.05,.25,1.54,color);
+ for(const dx of [-1.7,-.86,0,.86,1.7])box(x+dx,.53,z,.08,.84,1.55,0xb88558);
  for(const sx of [-2.3,2.3])for(const sz of [-1.25,1.25])pole(x+sx,1.5,z+sz,.07,3,.07,0x6c4d38);
- for(let i=0;i<6;i++)sphere(x-1.8+i*.7,1.35,z,.22,.22,.22,i%2?0xeab05d:0xb95039);
 }
 function temple(x,z){
  for(let i=0;i<4;i++)box(x,.37+i*.47,z,23-i*1.4,.47,21-i*1.4,0xbd8a5f);
@@ -326,7 +327,7 @@ function shelters(scene){
   scene.add(heading,detail);
  }
 }
-function beach(scene){
+function beach(scene,floats){
  for(let i=0;i<8;i++){
   const x=530+rand(-8,8),z=110+i*22;
   pole(x,1.7,z,.06,3.4,.06,0x644733);
@@ -339,11 +340,11 @@ function beach(scene){
  }
  for(let i=0;i<12;i++){
   const x=-144+i*24,z=441+rand(-8,21);
-  sphere(x,.02,z,1.4,.38,3.8,i%2?0xb7754c:0x577a70,rand(-1,1));
+  floats.push({x,z,yaw:rand(-1,1)});
  }
  sign(scene,'PURI • SEA BEACH',511,181);sign(scene,'CHILIKA',24,397);
 }
-function zones(scene,obstacles){
+function zones(scene,obstacles,stall){
  const register=(x,z,r)=>obstacles.push({x,z,r});
  for(let i=0;i<32;i++){
   const t=.975+i*.0034;
@@ -380,11 +381,12 @@ function zones(scene,obstacles){
   box(x,3.47,130,.15,.15,6,0x766350);
   for(const [i,z] of [128,129,130,131,132].entries())sphere(x,3.26,z,.23,.29,.23,awnings[i%4]);
  }
- const k=point(.338,-38);temple(k.x,k.z);register(k.x,k.z,11);wheel(scene,k.x-14,k.z-8);
+ const k=point(.338,-38);register(k.x,k.z,11);
  sign(scene,'KONARK',k.x,k.z-17);
  const s=point(.858,-28);building(s.x,s.z,19,14,7,0xdabf94);register(s.x,s.z,8);
  sign(scene,'CYCLONE SHELTER',s.x,s.z-9,3.1);
  for(let i=0;i<6;i++)box(s.x-9+i*3.4,.55,s.z+10,1.8,1.1,1.6,0x718e8d);
+ return k;
 }
 const loader=new GLTFLoader();
 const assets={palm:'./assets/palm.glb',oak:'./assets/oak.glb',car:'./assets/sedan.glb'};
@@ -448,13 +450,27 @@ export function buildWorld(scene){
  prepareSurfacePacks();
  const back=sky(scene),water=ground(scene),obstacles=[];
  seed=82101;
- road(scene);zones(scene,obstacles);shelters(scene);beach(scene);
+ const stalls=[],floats=[];
+ const stall=(x,z,color)=>{stalls.push({x,z,color});stallFrame(x,z,color);};
+ road(scene);
+ const court=zones(scene,obstacles,stall);
+ shelters(scene);beach(scene,floats);
  const landscape=makeLandscape(scene,{box,pole,sphere,sign,stall,obstacles});
+ const fallback={
+  hall(){temple(court.x,court.z);wheel(scene,court.x-14,court.z-8);flush(scene);},
+  roofs(){for(const {x,z,color} of stalls)box(x,3,z,5.2,.25,3.3,color,0,.075);flush(scene);},
+  props(){
+   for(const {x,z} of stalls)for(let i=0;i<6;i++)sphere(x-1.8+i*.7,1.35,z,.22,.22,.22,i%2?0xeab05d:0xb95039);
+   for(const {x,z,yaw} of floats)sphere(x,.02,z,1.4,.38,3.8,0x577a70,yaw);
+   flush(scene);
+  }
+ };
+ const scenery=createScenery(scene,{load:blenderAsset,point,yawAt,stalls,floats,temple:court,fallback,obstacles});
  nature(scene,obstacles);flush(scene);
  const objective=new T.Group();const ring=new T.Mesh(new T.RingGeometry(2.5,2.72,48),markerMat);
  ring.rotation.x=-Math.PI/2;objective.add(ring);
  const beacon=new T.Mesh(new T.OctahedronGeometry(.6),markerMat);beacon.position.y=2.8;objective.add(beacon);
  objective.visible=false;scene.add(objective);
- return {water,sky:back,obstacles,objective,beacon,landscape};
+ return {water,sky:back,obstacles,objective,beacon,landscape,scenery};
 }
 

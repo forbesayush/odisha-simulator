@@ -28,6 +28,7 @@ rustup target add wasm32-unknown-unknown
 cargo test --manifest-path engine/Cargo.toml
 cargo build --manifest-path engine/Cargo.toml --release --target wasm32-unknown-unknown
 Copy-Item engine/target/wasm32-unknown-unknown/release/odisha_survival.wasm _game/survival_core.wasm
+bash art/fetch-scenery.sh
 blender --background --python art/build_odisha.py -- --output _game/assets/blender
 ```
 
@@ -51,6 +52,8 @@ The six numbered stands use route references from the [CRUT Capital Region timet
 | `_game/stories.js`, `_game/exploration.js` | Localized objectives, landmark data and walking motion |
 
 ## Credits
+
+The 27 CC0 models from Kenney's [Food](https://kenney.nl/assets/food-kit), [Watercraft](https://kenney.nl/assets/watercraft-kit), [Nature](https://kenney.nl/assets/nature-kit), [Fantasy Town](https://kenney.nl/assets/fantasy-town-kit) and [City Roads](https://kenney.nl/assets/city-kit-roads) packs are fetched at build time from a [pinned mirror](https://github.com/Papyszoo/CC0-Public-Domain-Models/tree/77343cac874f06b73d16ad0063339df7c9ca254c/packs). The build checks Git blob hashes against `art/kenney.lock` and groups the meshes into an editable Blender collection. Use Bash, Git and curl for the download step. Browsers load the exported collection from the game host. The stepped hall and two appliqué canopy designs in `art/sun_hall.py` are original artistic interpretations.
 
 - Procedural scenery, surfaces, scooter, avatar, bus and effects are original game assets. Landmarks are artistic interpretations inspired by [Odisha Tourism](https://odishatourism.gov.in/en/east-odisha).
 - Kenney, CC0 1.0. [Car Kit](https://kenney.nl/assets/car-kit) sedan model from [shorepine/kenney](https://github.com/shorepine/kenney). [Nature Kit](https://kenney.nl/assets/nature-kit) palm and oak models from [syuhei176/ai-game-assets](https://github.com/syuhei176/ai-game-assets).

@@ -28,7 +28,8 @@ try{
  assert.ok(started,'The extracted game server did not start');
 
  const modelNames=['cow','deer','dog','mousa','mousi','scooty','wayfinding-sign'];
- if(verifyArt)modelNames.push('touring-car','motorbike','babu','mili','saroj','rina','lata','prakash');
+ if(verifyArt)modelNames.push('touring-car','motorbike','babu','mili','saroj','rina','lata','prakash',
+  'sun-hall','coastal-scenery','pipili-red','pipili-teal');
  for(const name of modelNames){
   const response=await fetch(new URL('assets/blender/'+name+'.glb',game));
   assert.equal(response.status,200,name);
@@ -36,6 +37,13 @@ try{
   assert.equal(model.subarray(0,4).toString(),'glTF',name);
   assert.equal(model.readUInt32LE(4),2,name);
   assert.equal(model.readUInt32LE(8),model.length,name);
+  if(name==='coastal-scenery'){
+   const json=JSON.parse(model.subarray(20,20+model.readUInt32LE(12)).toString());
+   const groups=json.nodes.filter(node=>node.name?.startsWith('cc0_')&&node.children?.length);
+   assert.equal(groups.length,27);
+   assert.ok(model.length<5*1024*1024,'Scenery exceeds the browser download budget');
+   console.log('Verified 27 imported scenery groups in '+model.length+' bytes.');
+  }
   if(verifyArt&&['mousa','mousi','babu','mili','saroj','rina','lata','prakash'].includes(name)){
    const json=JSON.parse(model.subarray(20,20+model.readUInt32LE(12)).toString());
    assert.ok(json.skins?.some(skin=>skin.joints.length>=13),name+' has an articulated skin');
@@ -45,7 +53,7 @@ try{
  const response=await fetch(new URL('survival_core.wasm',game));
  assert.equal(response.status,200);
  assert.equal(response.headers.get('content-type'),'application/wasm');
- console.log('The extracted game serves all seven Blender models and the Rust WebAssembly module.');
+ console.log('The extracted game serves '+modelNames.length+' GLB files and the Rust WebAssembly module.');
 
  browser=spawn(process.env.CHROME_BIN||'google-chrome',[
   '--headless=new','--no-sandbox','--disable-background-networking',
@@ -77,6 +85,10 @@ try{
    responses.set(url,status);
   }
   if(message.method==='Runtime.exceptionThrown')thrown.push(message.params.exceptionDetails.text);
+  if(message.method==='Runtime.consoleAPICalled'&&message.params.type==='error'){
+   const error=message.params.args.map(arg=>arg.value).join(' ');
+   if(/shader|WebGLProgram/i.test(error))thrown.push(error);
+  }
  });
  const call=(method,params={})=>new Promise((ok,fail)=>{
   const next=++id;
@@ -99,11 +111,25 @@ try{
  await call('Runtime.enable');
  await call('Network.enable');
  await call('Page.enable');
+ if(verifyArt)await call('Page.addScriptToEvaluateOnNewDocument',{source:`
+  const gl=WebGL2RenderingContext.prototype;
+  for(const method of ['drawElementsInstanced','drawArraysInstanced']){
+   const draw=gl[method];
+   gl[method]=function(...args){
+    if(document.documentElement.dataset.scenery==='27')window.sceneryDraws=(window.sceneryDraws||0)+1;
+    return draw.apply(this,args);
+   };
+  }
+ `});
  const navigation=await call('Page.navigate',{url:game});
  assert.ok(!navigation.errorText,navigation.errorText);
  assert.ok(await retry(()=>evaluate(`document.documentElement?.dataset.game==='ready' &&
    document.documentElement.dataset.engine==='rust' && !!document.querySelector('#viewport canvas')`)),
  'The game did not initialize WebGL and activate its Rust engine');
+ if(verifyArt){
+  assert.ok(await retry(()=>evaluate("window.sceneryDraws>0")),'Scenery did not load and render');
+  console.log('Rendered the populated world in WebGL 2.');
+ }
  assert.ok(await evaluate(`document.getElementById('explore').click();
    !document.getElementById('hud').hidden`));
  assert.equal(await evaluate(`document.getElementById('switchCharacter').click();
@@ -149,6 +175,7 @@ try{
   assert.ok(await retry(()=>evaluate(`document.documentElement?.dataset.game==='ready' &&
    !document.getElementById('craftRun').disabled`)));
   await evaluate(`document.getElementById('craftRun').click()`);
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.scenery==='27' && window.sceneryDraws>0")));
   assert.match(await evaluate(`document.getElementById('goal').textContent`),/Collect the painted scroll/);
   assert.equal((await saveState()).mode,'scooter');
   const avatarCheck=await call('Runtime.evaluate',{

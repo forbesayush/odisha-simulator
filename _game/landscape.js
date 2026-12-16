@@ -48,7 +48,7 @@ export function makeLandscape(scene, {box, pole, sphere, sign, stall, obstacles}
   }
  }
  box(village.x, -.023, village.z, 82, .06, 12, 0xae7750);
- for (let i = -3; i <= 3; i++) stall(village.x + i * 6, village.z + 7, paints[(i + 3) % paints.length]);
+ for (let i = -3; i <= 3; i++) stall(village.x + i * 6, village.z + 5.8, paints[(i + 3) % paints.length]);
  sign(scene, 'RAGHURAJPUR', village.x, village.z + 17, 3.4);
 
  const hx = hide.x, hz = hide.z;
@@ -102,3 +102,4 @@ export function makeLandscape(scene, {box, pole, sphere, sign, stall, obstacles}
   },
  };
 }
+
