@@ -7,6 +7,7 @@ export const craftStops=[
  {x:34,z:123,instruction:tr('Deliver the wrapped scroll to the visitor gate.','पैक किया हुआ पट्टचित्र प्रवेश द्वार तक पहुँचाएँ।','ମୋଡ଼ା ପଟ୍ଟଚିତ୍ର ପ୍ରବେଶ ଦ୍ୱାରରେ ପହଞ୍ଚାନ୍ତୁ।')},
 ];
 export const craftCopy={
+ craftBest:tr('Best','सबसे तेज़','ସର୍ବୋତ୍ତମ'),
  craftRun:tr('Craft Courier','शिल्प कुरियर','କଳା ଡେଲିଭରି'),
  craftTitle:tr('Raghurajpur Craft Run','रघुराजपुर शिल्प यात्रा','ରଘୁରାଜପୁର କଳା ଯାତ୍ରା'),
  craftFinish:tr('Scroll delivered','पट्टचित्र पहुँचा दिया','ପଟ୍ଟଚିତ୍ର ପହଞ୍ଚିଲା'),

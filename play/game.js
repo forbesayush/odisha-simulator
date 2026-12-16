@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {buildWorld,point,yawAt,closest,roadGrip,isWater,worldLimit,zoneAt,surveyPaths,discoveryPoints} from './world.js';
 import {makeCar,makeBus,pedestrians,makeTraveler} from './actors.js';
-import {carState,drive,scooterSpec} from './driving.js';
+import {carState,drive,vehicleSpecs} from './driving.js';
 import {stories,ui,tr} from './stories.js';
 import {copy,travelModes,walk} from './exploration.js';
 import {makeAtmosphere} from './atmosphere.js';
@@ -50,6 +50,7 @@ let complete=new Set(Array.isArray(loaded.complete)?loaded.complete.filter(id=>s
 let story=stories.find(s=>s.id===loaded.story)||null;
 let step=story&&Number.isInteger(loaded.step)?clamp(loaded.step,0,story.stops.length-1):0;
 let craft=null;
+let courierBest=Number.isFinite(loaded.courierBest)&&loaded.courierBest>0?loaded.courierBest:null;
 let finaleComplete=loaded.finaleComplete===true;
 const startPoint=point(startAt,-3.4);
 const saved=Array.isArray(loaded.car)&&loaded.car.length===3&&loaded.car.every(Number.isFinite)&&!bounds(...loaded.car);
@@ -71,7 +72,7 @@ const goalPoint=()=>{
 const save=()=>{
  try{localStorage.setItem(storageKey,JSON.stringify({
   lang,complete:[...complete],story:story?.id,step,car:[vehicle.x,vehicle.z,vehicle.yaw],mode,hour,
-  discovered:[...discovered],tracked:tracked?.id,character,survival,finaleComplete,
+  discovered:[...discovered],tracked:tracked?.id,character,survival,finaleComplete,courierBest,
   supplies:Object.fromEntries(resources.map(item=>[item.id,item.readyAt]))
  }));}
  catch{ /* The game can run with browser storage disabled. */ }
@@ -164,10 +165,11 @@ function visitLandmark(item){
  notice=item;held.clear();refreshDiscovery();refreshObjective();save();
  $('discovery').showModal();
 }
-function changeMode(){
+function changeMode(next=travelModes[(travelModes.indexOf(mode)+1)%travelModes.length]){
  if(!playing||cut||journal.open||$('discovery').open||riding)return;
+ if(next===mode)return;
  if(Math.abs(vehicle.speed)>1.3){modeWarning=2;return;}
- mode=travelModes[(travelModes.indexOf(mode)+1)%travelModes.length];
+ mode=next;
  vehicle=carState(vehicle.x,vehicle.z,vehicle.yaw);
  held.clear();view=0;refreshObjective();save();
 }
@@ -291,6 +293,10 @@ function interact(){
  }
  if(delivery&&Math.hypot(vehicle.x-delivery.x,vehicle.z-delivery.z)<6&&threshold(vehicle.speed,6)){
   craft.step++;
+  if(!craftStop()){
+   courierBest=Math.min(courierBest??Infinity,Math.max(.01,craft.elapsed));
+   save();
+  }
   refreshObjective();
   return;
  }
@@ -332,7 +338,8 @@ async function toggleSound(){
   updateSoundButton();
  }catch{sound=false;updateSoundButton();}
 }
-const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyC','KeyR','KeyV','KeyH','KeyF']);
+const travelKeys={Digit1:'walk',Digit2:'scooter',Digit3:'bike',Digit4:'car'};
+const controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyC','KeyR','KeyV','KeyH','KeyF',...Object.keys(travelKeys)]);
 window.addEventListener('keydown',e=>{
  if(e.target.closest?.('button,select,input,dialog')){
   if(e.code==='Escape')held.clear();
@@ -344,6 +351,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyE')interact();
   if(e.code==='KeyC')view=(view+1)%3;
   if(e.code==='KeyV')changeMode();
+  if(travelKeys[e.code])changeMode(travelKeys[e.code]);
   if(e.code==='KeyH')switchCharacter();
   if(e.code==='KeyF')gather();
   if(e.code==='KeyR'&&!riding)recover();
@@ -439,7 +447,8 @@ function drawMap(p,yaw,target){
  ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,4);ctx.lineTo(0,2);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();ctx.restore();
 }
 function collision(x,z){
- if(bounds(x,z)||world.obstacles.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+(mode==='walk' ? .27 : mode==='scooter' ? .55 : 1))**2))return true;
+ const padding=mode==='car'?1:mode==='walk'?.27:.55;
+ if(bounds(x,z)||world.obstacles.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+padding)**2))return true;
  const p=bus.root.position,yaw=bus.root.rotation.y;
  busDelta.set(x-p.x,0,z-p.z);
  return Math.abs(busDelta.x*Math.sin(yaw)+busDelta.z*Math.cos(yaw))<5.9&&Math.abs(busDelta.x*Math.cos(yaw)-busDelta.z*Math.sin(yaw))<2.59;
@@ -453,7 +462,11 @@ function hud(p,yaw,target,zone){
  gearEl.textContent=riding?'A':vehicle.gear<0?'R':vehicle.gear||'N';
  regionEl.textContent=label(zoneAt(zone));
  const d=target?Math.hypot(p.x-target.x,p.z-target.z):Infinity;
- if(craft)$('chapter').textContent=label(ui.craftTitle)+' · '+Math.floor(craft.elapsed)+' s';
+ if(craft){
+  const seconds=(Math.floor(craft.elapsed*10)/10).toFixed(1);
+  const best=courierBest?' · '+label(ui.craftBest)+' '+courierBest.toFixed(1)+' s':'';
+  $('chapter').textContent=label(ui.craftTitle)+' · '+seconds+' s'+best;
+ }
  const t=Math.atan2((target?.x??p.x)-p.x,(target?.z??p.z)-p.z)-yaw;
  const arrow=['↑','↗','→','↘','↓','↙','←','↖'][((Math.round(t/(Math.PI/4))%8)+8)%8];
  distanceEl.textContent=target?arrow+' '+telemetryFormatter.format(Math.round(d))+' m':'';
@@ -500,7 +513,7 @@ function render(now){
     previousVehicle={x:vehicle.x,z:vehicle.z,yaw:vehicle.yaw,wheel:vehicle.wheel};
     const input={up:go(),down:backwards(),brake:held.has('Space'),steer:steer()};
     if(mode==='walk')walk(vehicle,{...input,brake:input.brake&&survival.stamina>4},FIXED,collision);
-    else drive(vehicle,input,FIXED,roadGrip(vehicle.x,vehicle.z),collision,mode==='scooter'?scooterSpec:undefined);
+    else drive(vehicle,input,FIXED,roadGrip(vehicle.x,vehicle.z),collision,vehicleSpecs[mode]);
    }
    bus.update(FIXED,playing&&!riding?vehicle:{x:Infinity,z:Infinity});accumulator-=FIXED;
   }
