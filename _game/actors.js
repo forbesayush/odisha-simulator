@@ -5,6 +5,31 @@ const S=(c,extra={})=>new T.MeshStandardMaterial({color:c,roughness:.7,...extra}
 const G={box:new T.BoxGeometry(1,1,1),wheel:new T.CylinderGeometry(1,1,1,20),ball:new T.IcosahedronGeometry(1,1)};
 const tire=S(0x222927),steel=S(0xa7a89a,{metalness:.35}),glass=S(0x325254,{metalness:.12,roughness:.2});
 const headlight=S(0xffebbd,{emissive:0x80552e}),taillight=S(0xa72c27,{emissive:0x420905});
+let fabricMaps=null;
+function applyFabric(model){
+ if(document.querySelector('meta[name="odisha-surfaces"]')?.content!=='pbr')return;
+ if(!fabricMaps){
+  const loader=new T.TextureLoader();
+  fabricMaps=['diff','nor_gl','rough'].map(type=>{
+   const texture=loader.load('./assets/surfaces/terlenka_'+type+'_1k.jpg');
+   texture.wrapS=texture.wrapT=T.RepeatWrapping;
+   texture.repeat.set(3,3);
+   texture.anisotropy=4;
+   if(type==='diff')texture.colorSpace=T.SRGBColorSpace;
+   return texture;
+  });
+ }
+ model.traverse(node=>{
+  if(!node.isMesh||!node.geometry.attributes.uv)return;
+  const materials=Array.isArray(node.material)?node.material:[node.material];
+  for(const material of materials){
+   if(!/cotton|trousers/i.test(material.name))continue;
+   [material.map,material.normalMap,material.roughnessMap]=fabricMaps;
+   material.normalScale.set(.55,.55);
+   material.needsUpdate=true;
+  }
+ });
+}
 function mesh(group,geom,material,x,y,z,a,b,c){
  const node=new T.Mesh(geom,material);node.position.set(x,y,z);node.scale.set(a,b,c);group.add(node);return node;
 }
@@ -38,8 +63,15 @@ export function makeCar(scene){
   box(fallback,headlight,x,.73,2.16,.44,.2,.04);
   box(fallback,taillight,x,.73,-2.16,.44,.18,.045);
  }
+ const oldBody=fallback.children.slice();
  let wheelset=[wheel(fallback,-.91,1.31,.37),wheel(fallback,.91,1.31,.37),wheel(fallback,-.91,-1.31,.37),wheel(fallback,.91,-1.31,.37)];
- asset('car').then(model=>{
+ blenderAsset('touring-car').then(async touring=>{
+  if(touring){
+   oldBody.forEach(part=>{part.visible=false;});
+   shell.add(touring);
+   return;
+  }
+  const model=await asset('car');
   if(!model)return;
   const former=[];
   model.traverse(n=>{if(/^wheel-(front|back)/.test(n.name))former.push(n);});
@@ -201,6 +233,17 @@ export function makeTraveler(scene){
  const riders={mousa:traveler(scooter,true,'mousa'),mousi:traveler(scooter,true,'mousi')};
  const walker=new T.Group();root.add(walker);
  const walkers={mousa:traveler(walker,false,'mousa'),mousi:traveler(walker,false,'mousi')};
+ const names={};
+ for(const id of Object.keys(walkers)){
+  const c=document.createElement('canvas');c.width=256;c.height=64;
+  const dc=c.getContext('2d');
+  dc.fillStyle='#131e1c';dc.fillRect(12,5,232,50);
+  dc.font='bold 30px system-ui';dc.fillStyle='#fff4d9';dc.textAlign='center';
+  dc.fillText(id==='mousa'?'Mousa':'Mousi',128,39);
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+  const tag=new T.Sprite(new T.SpriteMaterial({map,transparent:true}));
+  tag.scale.set(.85,.213,1);walker.add(tag);names[id]=tag;
+ }
  const blenderWalkers={};
  const strikeAxis=new T.Vector3(1,0,0),twistAxis=new T.Vector3(0,1,0),rotation=new T.Quaternion();
  for(const id of Object.keys(walkers))blenderAsset(id).then(model=>{
@@ -212,6 +255,7 @@ export function makeTraveler(scene){
    if(!joint?.isBone)return;
    joints.set(name,{joint,rest:joint.quaternion.clone()});
   }
+  applyFabric(model);
   model.visible=false;walker.add(model);blenderWalkers[id]={model,joints,gait:0};
  });
  function animateHuman(avatar,state,dt){
@@ -237,7 +281,7 @@ export function makeTraveler(scene){
  }
  const shade=shadow(scene,0,0,2.2,3.4);
  return {
-  update(state,mode,visible,dt,character){
+  update(state,mode,visible,dt,character,showPair){
    root.visible=shade.visible=visible;
    if(!visible)return;
    const walking=mode==='walk';
@@ -246,20 +290,27 @@ export function makeTraveler(scene){
    walker.visible=walking;scooter.visible=!walking;
    for(const id of Object.keys(walkers)){
     const visual=blenderWalkers[id];
-    walkers[id].model.visible=id===character&&!visual;
-    if(visual)visual.model.visible=id===character;
+    const isPlayer=id===character,shown=isPlayer||showPair;
+    const x=isPlayer?0:1.45,z=isPlayer?0:.48;
+    walkers[id].model.visible=shown&&!visual;
+    walkers[id].model.position.x=x;walkers[id].model.position.z=z;
+    if(visual){
+     visual.model.visible=shown;
+     visual.model.position.x=x;visual.model.position.z=z;
+    }
+    names[id].position.set(x,2.05,z);names[id].visible=showPair;
     riders[id].model.visible=id===character;
+    if(walking&&shown){
+     const person=walkers[id];
+     const strength=Math.min(1,(state.gaitSpeed??0)/3.4);
+     const sway=Math.sin(state.wheel)*.66*strength;
+     person.legs[0].rotation.x=sway;person.legs[1].rotation.x=-sway;
+     person.arms[0].rotation.x=-sway*.62;person.arms[1].rotation.x=sway*.62;
+     person.model.position.y=.92+Math.abs(sway)*.068;
+     if(visual)animateHuman(visual,state,dt);
+    }
    }
-   const person=walkers[character];
-   if(walking){
-    const strength=Math.min(1,Math.abs(state.speed)/3.4);
-    const sway=Math.sin(state.wheel)*.66*strength;
-    person.legs[0].rotation.x=sway;person.legs[1].rotation.x=-sway;
-    person.arms[0].rotation.x=-sway*.62;person.arms[1].rotation.x=sway*.62;
-    person.model.position.y=.92+Math.abs(sway)*.068;
-    const avatar=blenderWalkers[character];
-    if(avatar)animateHuman(avatar,state,dt);
-   }else{
+   if(!walking){
     scooter.rotation.z=T.MathUtils.damp(scooter.rotation.z,T.MathUtils.clamp(state.steer*state.speed*.08,-.29,.29),6,dt);
     front.pivot.rotation.y=state.steer;
     front.spin.rotation.x=back.spin.rotation.x=state.wheel;

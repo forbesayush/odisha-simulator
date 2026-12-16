@@ -27,7 +27,9 @@ try{
  });
  assert.ok(started,'The extracted game server did not start');
 
- for(const name of ['cow','deer','dog','mousa','mousi','scooty','wayfinding-sign']){
+ const modelNames=['cow','deer','dog','mousa','mousi','scooty','wayfinding-sign'];
+ if(verifyArt)modelNames.push('touring-car');
+ for(const name of modelNames){
   const response=await fetch(new URL('assets/blender/'+name+'.glb',game));
   assert.equal(response.status,200,name);
   const model=Buffer.from(await response.arrayBuffer());
@@ -112,22 +114,41 @@ try{
  }
  assert.equal(responses.get(new URL('survival_core.wasm',game).href),200);
  if(verifyArt){
-  for(const material of ['asphalt_02','aerial_grass_rock','coast_sand_05']){
+  for(const material of ['asphalt_02','aerial_grass_rock','coast_sand_05','terlenka']){
    for(const type of ['diff','nor_gl','rough']){
     const url=new URL('assets/surfaces/'+material+'_'+type+'_1k.jpg',game).href;
     assert.ok(await retry(()=>responses.get(url)===200),'The game did not load '+url);
    }
   }
-  const before=await evaluate(`document.getElementById('travel').click();
-   document.getElementById('travel').click();
-   JSON.parse(localStorage.getItem('odisha-roads-of-home-v1')).car`);
-  await call('Input.dispatchKeyEvent',{type:'rawKeyDown',code:'KeyW',key:'w'});
+  assert.equal(responses.get(new URL('assets/blender/touring-car.glb',game).href),200);
+  const saveState=()=>evaluate(`document.dispatchEvent(new Event('visibilitychange'));
+   JSON.parse(localStorage.getItem('odisha-roads-of-home-v1'))`);
+  const key=(type,code,value)=>call('Input.dispatchKeyEvent',{type,code,key:value});
+  const before=await saveState();
+  assert.equal(before.mode,'walk','Free Roam starts on foot');
+  await key('rawKeyDown','KeyW','w');
   await wait(1700);
-  await call('Input.dispatchKeyEvent',{type:'keyUp',code:'KeyW',key:'w'});
-  const after=await evaluate(`document.dispatchEvent(new Event('visibilitychange'));
-   JSON.parse(localStorage.getItem('odisha-roads-of-home-v1')).car`);
-  assert.ok(Math.hypot(after[0]-before[0],after[1]-before[1])>.5,'Mousi should move on foot');
-  console.log('Verified character skinning, on-foot movement and nine PBR maps.');
+  await key('keyUp','KeyW','w');
+  const after=await saveState();
+  assert.ok(Math.hypot(after.car[0]-before.car[0],after.car[1]-before.car[1])>.5,'Mousi should move on foot');
+  await wait(900);
+  for(const mode of ['car','scooter']){
+   await evaluate(`document.getElementById('travel').click()`);
+   const start=await saveState();
+   assert.equal(start.mode,mode);
+   await key('rawKeyDown','KeyW','w');
+   await key('rawKeyDown','KeyA','a');
+   await wait(1700);
+   await key('keyUp','KeyA','a');
+   await key('keyUp','KeyW','w');
+   const finish=await saveState();
+   assert.ok(Math.hypot(finish.car[0]-start.car[0],finish.car[1]-start.car[1])>.5,mode+' should move');
+   assert.ok(Math.abs(finish.car[2]-start.car[2])>.05,mode+' should steer');
+   await key('rawKeyDown','Space',' ');
+   await wait(1600);
+   await key('keyUp','Space',' ');
+  }
+  console.log('Verified character skinning, the on-foot spawn, steering in both vehicles, and twelve PBR maps.');
  }
  assert.deepEqual(thrown,[]);
  console.log('Chromium entered Free Roam, switched to Mousi, loaded Blender models, and ran with the Rust engine.');

@@ -7,7 +7,7 @@ from mathutils import Vector
 
 def create_human(name, cloth, trousers, skin, hair, trim, female):
     materials = [cloth, trousers, skin, hair, trim]
-    vertices, faces, weights, face_materials = [], [], [], []
+    vertices, faces, weights, face_materials, face_uvs = [], [], [], [], []
     armature = bpy.data.armatures.new(name + " Skeleton")
     rig = bpy.data.objects.new(name, armature)
     bpy.context.collection.objects.link(rig)
@@ -52,9 +52,14 @@ def create_human(name, cloth, trousers, skin, hair, trim, female):
                 j = (i+1)%sides
                 faces.append((a+i, a+j, b+j, b+i))
                 face_materials.append(material_id)
+                lower, upper = row/(len(rings)-1), (row+1)/(len(rings)-1)
+                left, right = i/sides, (i+1)/sides
+                face_uvs.append(((left,lower),(right,lower),(right,upper),(left,upper)))
         last = start+(len(rings)-1)*sides
         faces.extend([tuple(start+i for i in reversed(range(sides))), tuple(last+i for i in range(sides))])
         face_materials.extend((material_id, material_id))
+        cap = tuple((.5+.5*math.cos(2*math.pi*i/sides),.5+.5*math.sin(2*math.pi*i/sides)) for i in range(sides))
+        face_uvs.extend((cap[::-1],cap))
 
     def ring(x,y,z,width,depth,joint):
         return ((x,y,z),width,depth,{joint:1} if isinstance(joint,str) else joint)
@@ -121,6 +126,10 @@ def create_human(name, cloth, trousers, skin, hair, trim, female):
     for polygon, slot in zip(geometry.polygons,face_materials):
         polygon.material_index = slot
         polygon.use_smooth = True
+    uv = geometry.uv_layers.new(name="Surface UV")
+    for polygon, coordinates in zip(geometry.polygons,face_uvs):
+        for loop, coordinate in zip(polygon.loop_indices, coordinates):
+            uv.data[loop].uv = coordinate
     groups = {joint.name:model.vertex_groups.new(name=joint.name) for joint in armature.bones}
     for index,influences in enumerate(weights):
         for joint,weight in influences.items():

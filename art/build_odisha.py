@@ -66,6 +66,60 @@ def scooty():
     return vehicle
 
 
+def touring_car():
+    vehicle = root("Odisha Touring Car")
+
+    def panels(name, sections, surface):
+        coords, faces = [], []
+        for y, lower, upper, width in sections:
+            height = upper-lower
+            for across, rise in [(-.74,0),(-.99,.24),(-1,.54),(-.85,.84),(-.52,1),
+                                 (.52,1),(.85,.84),(1,.54),(.99,.24),(.74,0)]:
+                coords.append((across*width,y,lower+rise*height))
+        perimeter=10
+        faces.append(tuple(range(perimeter-1,-1,-1)))
+        for level in range(len(sections)-1):
+            first=level*perimeter
+            for n in range(perimeter):
+                j=(n+1)%perimeter
+                faces.append((first+n,first+j,first+perimeter+j,first+perimeter+n))
+        start=(len(sections)-1)*perimeter
+        faces.append(tuple(range(start,start+perimeter)))
+        mesh=bpy.data.meshes.new(name)
+        mesh.from_pydata(coords,[],faces)
+        mesh.update()
+        shell=bpy.data.objects.new(name,mesh)
+        bpy.context.collection.objects.link(shell)
+        shell.parent=vehicle
+        mesh.materials.append(surface)
+        for face in mesh.polygons:
+            face.use_smooth=True
+        bevel=shell.modifiers.new("Rounded body edges",'BEVEL')
+        bevel.width=.032
+        bevel.segments=3
+
+    panels("Metallic body",[
+        (-2.18,.39,.68,.75),(-2.01,.31,.78,.91),(-1.63,.30,.90,.95),
+        (-.93,.27,.93,.93),(.57,.29,.91,.92),(1.66,.32,.87,.95),(2.12,.36,.80,.86),(2.23,.42,.71,.73),
+    ], car_paint)
+    panels("Acoustic glazing",[
+        (-1.04,.79,.91,.79),(-.58,.83,1.40,.79),(-.25,.83,1.52,.78),
+        (.56,.81,1.49,.77),(1.04,.78,.92,.77),
+    ], window_glass)
+    panels("Roof", [(-.61,1.35,1.42,.60),(-.27,1.43,1.55,.70),
+        (.45,1.42,1.53,.69),(.64,1.33,1.41,.59)],car_paint)
+    for side in (-1,1):
+        for y in (-1.31,1.31):
+            piece(vehicle,"Wheel arch", (side*.84,y,.61),(.17,.49,.085),car_paint,"round")
+        piece(vehicle,"Headlight lens", (side*.61,-2.158,.64),(.225,.061,.084),lamp,"round")
+        piece(vehicle,"Tail light lens", (side*.63,2.157,.66),(.22,.055,.071),tail_light,"round")
+        piece(vehicle,"Door mirror", (side*.95,-.51,1.04),(.135,.12,.063),car_paint,"round")
+        piece(vehicle,"Door handle", (side*.908,.18,.835),(.022,.088,.02),mirror,"round")
+    piece(vehicle,"Lower grille",(0,-2.206,.537),(.43,.041,.103),dark,"round")
+    piece(vehicle,"Rear bumper trim",(0,2.19,.48),(.67,.055,.068),dark,"round")
+    return vehicle
+
+
 def quadruped(name, coat, stature, horns=False):
     animal = root(name)
     piece(animal, "Body", (0, 0, .84*stature), (.31, .63, .31*stature), coat, "round")
@@ -116,12 +170,17 @@ berry = material("Berry cotton", (.49, .13, .34))
 indigo = material("Indigo trousers", (.047, .077, .113))
 tail_light = material("Red light cover", (.58, .029, .015), .24)
 mirror = material("Mirror steel", (.52, .58, .62), .22, .78)
+car_paint = material("Touring clearcoat", (.42,.055,.028), .27, .48)
+car_paint.node_tree.nodes.get("Principled BSDF").inputs["Coat Weight"].default_value=.57
+window_glass = material("Smoked glass", (.047,.088,.089), .16, .32)
+lamp = material("Headlight glass", (.83,.92,1), .20, .12)
 hide = material("Fawn", (.56, .31, .14))
 cream = material("Cream", (.69, .56, .41))
 objects = {
     "mousa": create_human("Mousa", turmeric, indigo, skin, dark, brass, False),
     "mousi": create_human("Mousi", berry, indigo, skin, dark, brass, True),
     "scooty": scooty(),
+    "touring-car": touring_car(),
     "cow": quadruped("Cow", cream, 1.18, True),
     "deer": quadruped("Spotted Deer", hide, 1.04, True),
     "dog": quadruped("Village Dog", hide, .58),

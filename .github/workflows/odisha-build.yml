@@ -32,7 +32,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends blender python3-numpy
           PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python art/build_odisha.py -- --output _game/assets/blender
           test -s _game/assets/blender/odisha-asset-library.blend
-          for model in mousa mousi scooty cow deer dog wayfinding-sign; do
+          for model in mousa mousi scooty touring-car cow deer dog wayfinding-sign; do
             test -s "_game/assets/blender/$model.glb"
           done
           mv _game/assets/blender/odisha-asset-library.blend odisha-asset-library.blend

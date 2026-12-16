@@ -9,6 +9,15 @@ const wide=8.5;
 const terrainSize=2450;
 export const worldLimit=810;
 export const busStops=[.085,.24,.38,.51,.66,.87];
+// CRUT route numbers from the published Capital Region timetable.
+export const busStopBoards=[
+ ['01','BHUBANESWAR','ROUTES 33 / 70'],
+ ['02','PIPILI','ROUTE 33'],
+ ['03','KONARK','ROUTES 70 / 71 / 75'],
+ ['04','PURI','ROUTES 53 / 74 / 75'],
+ ['05','CHILIKA','PURI TRANSFER • 74 / 75'],
+ ['06','CYCLONE SHELTER','DHAULI TRANSFER • 13E'],
+];
 export const route=new T.CatmullRomCurve3([
  V(-400,0,-268),V(-178,0,-286),V(23,0,-338),V(299,0,-281),V(467,0,-86),
  V(472,0,147),V(351,0,319),V(94,0,353),V(-176,0,324),V(-420,0,199),V(-510,0,-40)
@@ -285,14 +294,20 @@ function wheel(scene,x,z){
  scene.add(group);
 }
 function shelters(scene){
- for(const t of busStops){
+ for(const [index,t] of busStops.entries()){
   const {x,z}=point(t,-12);
   box(x,.16,z,8,.3,5,0xb5b7a0);
   box(x,3.1,z,7,.22,3.1,0x698b61);
   box(x,1.83,z+1.22,6.4,2.28,.12,0x8faba0);
   box(x,.72,z+.54,4.6,.18,.58,0x547258);
   for(const dx of [-3.1,3.1])pole(x+dx,1.55,z+1,.1,3.1,.1,0x546052);
-  sign(scene,'AMA BUS',x,z-.02,3.9);
+  const [number,name,routes]=busStopBoards[index];
+  const heading=label('AMA BUS '+number+' • '+name);
+  const detail=label(routes,6.3,.83);
+  heading.position.set(x,3.95,z-.02);
+  detail.position.set(x,2.4,z-.06);
+  heading.rotation.y=detail.rotation.y=yawAt(t);
+  scene.add(heading,detail);
  }
 }
 function beach(scene){

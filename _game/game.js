@@ -342,7 +342,12 @@ $('start').onclick=()=>{
  if(!story&&!complete.size)startStory(0,false);
  else if(!story&&!allComplete())startStory(stories.findIndex(s=>!complete.has(s.id)),true);
 };
-$('explore').onclick=()=>{begin();story=null;tracked=null;step=0;refreshObjective();save();};
+$('explore').onclick=()=>{
+ if(!ready)return;
+ mode='walk';view=0;riding=false;
+ vehicle=carState(vehicle.x,vehicle.z,vehicle.yaw);
+ begin();story=null;tracked=null;step=0;refreshObjective();save();
+};
 const go=()=>held.has('KeyW')||held.has('ArrowUp');
 const backwards=()=>held.has('KeyS')||held.has('ArrowDown');
 const steer=()=>Number(held.has('KeyA')||held.has('ArrowLeft'))-Number(held.has('KeyD')||held.has('ArrowRight'));
@@ -462,7 +467,8 @@ function render(now){
  if(!journal.open)people.forEach(person=>person.update(time));
  car.root.visible=mode==='car'&&!riding;
  car.update(visualVehicle,dt,car.root.visible);
- traveler.update(visualVehicle,mode,mode!=='car'&&!riding,dt,character);
+ const freeWalking=playing&&!story&&!cut&&mode==='walk'&&!riding;
+ traveler.update(visualVehicle,mode,mode!=='car'&&!riding&&!(freeWalking&&view===1),dt,character,freeWalking);
  world.landscape.update(time);
  const busPos=bus.root.position;
  where.set(riding?busPos.x:visualVehicle.x,0,riding?busPos.z:visualVehicle.z);
@@ -483,11 +489,11 @@ function render(now){
   const attached=view===1;
   const onFoot=mode==='walk'&&!riding;
   const speedOffset=reduceMotion?0:Math.min(2.8,Math.abs(vehicle.speed)*.08);
-  const gap=attached?(onFoot?-.24:-.42):riding?16:high?15:onFoot?4.6:8.6+speedOffset;
+  const gap=attached?(onFoot?-.24:-.42):riding?16:high?15:onFoot?5.3:8.6+speedOffset;
   const height=attached?(riding?3.1:1.73):high?13.5:riding?6:onFoot?2.7:3.6;
   camGoal.copy(where).addScaledVector(forward,-gap).addScaledVector(right,attached?-.34:0);
   camGoal.y=height;
-  targetLook.copy(where).addScaledVector(forward,attached?34:high?12:11);
+  targetLook.copy(where).addScaledVector(forward,attached?34:high?12:onFoot?3.5:11);
   targetLook.y=attached?2.02:1.3;
  }
  const alpha=1-Math.exp(-dt*(view===1?12:5));
