@@ -36,7 +36,11 @@ const account=wallet(loaded.account);
 const trade=$('trade');
 let bazaar,traffic,damageCooldown=0,trafficTime=0;
 const playerPosition=new T.Vector3();
-trade.addEventListener('close',()=>{held.clear();document.activeElement?.blur();});
+// Dialog close events are queued. Clear movement on entry only, so a late
+// event cannot erase a new key press after travelling to the next stop.
+trade.addEventListener('close',()=>{
+ if(!trade.open&&trade.contains(document.activeElement))document.activeElement.blur();
+});
 function visit(site){
  journal.close();begin();riding=false;view=0;mode='walk';held.clear();
  const p=site.facade;
@@ -301,7 +305,7 @@ function nearbyLandmark(){
  return discoveryPoints.find(item=>(tracked===item||!discovered.has(item.id))&&Math.hypot(vehicle.x-item.position.x,vehicle.z-item.position.z)<11);
 }
 function interact(){
- if(!playing||cut||journal.open||$('discovery').open)return;
+ if(!playing||cut||journal.open||trade.open||$('discovery').open)return;
  const b=bus.root.position;
  if(riding){
   if(bus.stopped)recover(closest(b.x,b.z).t,-7.1);
@@ -385,7 +389,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyF')gather();
   if(e.code==='KeyR'&&!riding)recover();
  }
- held.set(e.code,true);
+ if(!cut&&!trade.open&&!$('discovery').open)held.set(e.code,true);
 });
 window.addEventListener('keyup',e=>held.delete(e.code));
 window.addEventListener('blur',()=>held.clear());

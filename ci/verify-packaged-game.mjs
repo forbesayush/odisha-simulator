@@ -261,8 +261,11 @@ try{
   async function enter(index){
    await evaluate(`document.getElementById('wallet').click();document.querySelectorAll('#addresses button')[${index}].click()`);
    await key('rawKeyDown','KeyW','w');
-   assert.ok(await retry(()=>evaluate("document.getElementById('travel').disabled")),'Failed to enter building '+index);
+   await simulate(850);
    await key('keyUp','KeyW','w');
+   const atDoor=await saveState();
+   console.log('Visit',index,atDoor.car,atDoor.mode,await evaluate("document.activeElement.tagName"));
+   assert.ok(await evaluate("document.getElementById('travel').disabled"),'Failed to enter building '+index);
    await key('rawKeyDown','KeyE','e');await key('keyUp','KeyE','e');
    assert.ok(await evaluate("document.getElementById('trade').open"),'Missing host');
   }
