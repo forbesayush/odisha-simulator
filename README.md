@@ -35,7 +35,7 @@ Run the local server and use `http://127.0.0.1:4173/?engine=rust&models=blender`
 
 The packaged Actions build includes rigged Mousa and Mousi characters and tiled 1K PBR maps. Character joints deform a weighted mesh as walking blends into running. The road, shore, and terrain use diffuse, normal, and roughness maps from [Asphalt 02](https://polyhaven.com/a/asphalt_02), [Coast Sand 05](https://polyhaven.com/a/coast_sand_05), and [Aerial Grass Rock](https://polyhaven.com/a/aerial_grass_rock). The maps are provided under [Poly Haven's CC0 asset license](https://polyhaven.com/license).
 
-Free Roam starts on foot with both characters visible. Press **H** to swap the active traveler or **V** to take the car or Scooty. The Blender touring car has a custom body, clearcoat, glazing and rotating wheels. Mousa and Mousi's clothing uses the [Terlenka woven fabric maps](https://polyhaven.com/a/terlenka).
+Free Roam starts on foot with the selected character. Press **H** to switch between Mousa and Mousi. While stopped, press **V** to cycle travel modes, or press **1** for walking, **2** for the Scooty, **3** for the motorbike, and **4** for the car. Craft Courier keeps your best delivery time in the browser. The Blender touring car has a custom body, clearcoat, glazing and rotating wheels. Mousa and Mousi's clothing uses the [Terlenka woven fabric maps](https://polyhaven.com/a/terlenka).
 
 The six numbered stands use route references from the [CRUT Capital Region timetable](https://cms.bhubaneswarone.in/uploadDocuments/content/Ama_Bus_Schedule_w.e.f.19.08.2025.pdf). The signs distinguish the fictional Chilika and cyclone shelter stops from the real services available at their listed transfer locations.
 

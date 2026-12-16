@@ -161,11 +161,26 @@ const connectors=[
  {width:3.7,curve:new T.CatmullRomCurve3([V(-279,0,280),V(-291,0,334),V(-293,0,363),V(-254,0,363),V(-222,0,349),point(.725)])},
 ];
 export const surveyPaths=connectors.map(({width,curve})=>({width,samples:curve.getSpacedPoints(Math.ceil(curve.getLength()/3))}));
+const gripCellSize=16;
+const gripCells=new Map();
+for(const {width,samples:points} of [{width:wide,samples},...surveyPaths]){
+ for(const {x,z} of points){
+  const entry={x,z,radiusSquared:width*width};
+  for(let col=Math.floor((x-width)/gripCellSize);col<=Math.floor((x+width)/gripCellSize);col++){
+   for(let row=Math.floor((z-width)/gripCellSize);row<=Math.floor((z+width)/gripCellSize);row++){
+    const key=col+','+row,bucket=gripCells.get(key);
+    if(bucket)bucket.push(entry);
+    else gripCells.set(key,[entry]);
+   }
+  }
+ }
+}
 export const discoveryPoints=landmarks.map(item=>({
  ...item,position:item.at===undefined?V(item.markerX,0,item.markerZ):point(item.at,item.offset)
 }));
 export function roadGrip(x,z){
- return closest(x,z).distance<=wide || surveyPaths.some(({width,samples})=>samples.some(p=>(x-p.x)**2+(z-p.z)**2<width**2));
+ const key=Math.floor(x/gripCellSize)+','+Math.floor(z/gripCellSize);
+ return gripCells.get(key)?.some(p=>(x-p.x)**2+(z-p.z)**2<=p.radiusSquared)??false;
 }
 function road(scene){
  ribbon(scene,route,wide+1.5,.015,0x8a8060);

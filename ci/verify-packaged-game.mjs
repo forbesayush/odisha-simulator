@@ -28,7 +28,7 @@ try{
  assert.ok(started,'The extracted game server did not start');
 
  const modelNames=['cow','deer','dog','mousa','mousi','scooty','wayfinding-sign'];
- if(verifyArt)modelNames.push('touring-car','babu','mili','saroj','rina','lata','prakash');
+ if(verifyArt)modelNames.push('touring-car','motorbike','babu','mili','saroj','rina','lata','prakash');
  for(const name of modelNames){
   const response=await fetch(new URL('assets/blender/'+name+'.glb',game));
   assert.equal(response.status,200,name);
@@ -132,7 +132,7 @@ try{
   const after=await saveState();
   assert.ok(Math.hypot(after.car[0]-before.car[0],after.car[1]-before.car[1])>.5,'Mousi should move on foot');
   await wait(900);
-  for(const mode of ['car','scooter']){
+  for(const mode of ['car','scooter','bike']){
    await evaluate(`document.getElementById('travel').click()`);
    const start=await saveState();
    assert.equal(start.mode,mode);
@@ -142,7 +142,7 @@ try{
    const finish=await saveState();
    assert.ok(Math.hypot(finish.car[0]-start.car[0],finish.car[1]-start.car[1])>.5,mode+' should move');
    await key('rawKeyDown','Space',' ');
-   await wait(1600);
+   assert.ok(await retry(()=>evaluate(`Number(document.getElementById('speed').textContent)<3`)),mode+' should brake');
    await key('keyUp','Space',' ');
   }
   await call('Page.reload');
@@ -151,7 +151,21 @@ try{
   await evaluate(`document.getElementById('craftRun').click()`);
   assert.match(await evaluate(`document.getElementById('goal').textContent`),/Collect the painted scroll/);
   assert.equal((await saveState()).mode,'scooter');
-  console.log('Verified Craft Courier, character skinning, on-foot movement, both vehicles, and twelve PBR maps.');
+  const avatarCheck=await call('Runtime.evaluate',{
+   expression:`Promise.all([import('three'),import('./actors.js'),import('./driving.js')]).then(async ([{Scene},{makeTraveler},{carState}])=>{
+    const actor=makeTraveler(new Scene());
+    const walker=actor.root.getObjectByName('Walking avatars');
+    const ids=['mousa','mousi'];
+    await Promise.all(ids.map(id=>fetch('./assets/blender/'+id+'.glb')));
+    return ids.map(id=>{
+     actor.update(carState(0,0,0),'walk',true,1/60,id,true);
+     return walker.children.filter(child=>child.visible&&child.userData.character).map(child=>child.userData.character);
+    });
+   })`,awaitPromise:true,returnByValue:true,
+  });
+  assert.ok(!avatarCheck.exceptionDetails,avatarCheck.exceptionDetails?.exception?.description);
+  assert.deepEqual(avatarCheck.result.value,[['mousa'],['mousi']]);
+  console.log('Verified Craft Courier, one walker at a time, the car, Scooty, and motorbike.');
   const setup=await call('Runtime.evaluate',{
    expression:`Promise.all([import('./stories.js'),import('./world.js'),import('./story-encounters.js')]).then(([{stories},{point,yawAt},{finaleAt}])=>{
     const location=at=>{const p=point(at,-5.1);return [p.x,p.z,yawAt(at)];};

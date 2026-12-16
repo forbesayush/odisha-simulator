@@ -66,6 +66,29 @@ def scooty():
     return vehicle
 
 
+def motorbike():
+    model = root("Coastal Motorbike")
+    piece(model, "Fuel tank", (0,-.12,.95), (.255,.43,.19), car_paint, "round", (.13,0,0))
+    piece(model, "Tail cowl", (0,.60,.87), (.168,.34,.106), car_paint, "round")
+    piece(model, "Split seat", (0,.37,1.01), (.192,.41,.074), dark, "round")
+    piece(model, "Engine case", (0,.045,.55), (.207,.27,.205), mirror, "round")
+    piece(model, "Engine cylinder", (0,-.11,.71), (.15,.16,.173), dark, "round")
+    for height in (.63,.69,.75,.81):
+        piece(model, "Cooling fin", (0,-.08,height), (.179,.158,.013), mirror, "round")
+    for side in (-1,1):
+        piece(model, "Fork", (.11*side,-.655,.61), (.030,.030,.324), mirror, "tube", (-.34,0,0))
+        piece(model, "Frame", (.125*side,.145,.73), (.024,.029,.41), dark, "tube", (1.01,0,0))
+        piece(model, "Passenger peg", (.21*side,.34,.48), (.088,.020,.026), mirror, "round")
+        piece(model, "Grip", (.29*side,-.58,1.16), (.105,.031,.031), dark, "round")
+    piece(model, "Handlebar", (0,-.55,1.16), (.36,.026,.028), mirror, "round")
+    piece(model, "Headlamp housing", (0,-.75,1.00), (.151,.093,.129), dark, "round")
+    piece(model, "Headlamp lens", (0,-.812,1.00), (.126,.033,.105), lamp, "round")
+    piece(model, "Front fender", (0,-.73,.67), (.108,.286,.043), car_paint, "round")
+    piece(model, "Tail light", (0,.92,.874), (.115,.041,.057), tail_light, "round")
+    piece(model, "Exhaust", (.203,.46,.42), (.060,.064,.42), mirror, "tube", (math.pi/2,0,0))
+    return model
+
+
 def touring_car():
     vehicle = root("Odisha Touring Car")
 
@@ -180,6 +203,7 @@ objects = {
     "mousa": create_human("Mousa", turmeric, indigo, skin, dark, brass, False),
     "mousi": create_human("Mousi", berry, indigo, skin, dark, brass, True),
     "scooty": scooty(),
+    "motorbike": motorbike(),
     "touring-car": touring_car(),
     "cow": quadruped("Cow", cream, 1.18, True),
     "deer": quadruped("Spotted Deer", hide, 1.04, True),

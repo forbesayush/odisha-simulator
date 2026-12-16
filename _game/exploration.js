@@ -3,6 +3,7 @@ import {tr} from './stories.js';
 export const copy = {
  walk: tr('On foot', 'पैदल', 'ପାଦରେ'),
  scooter: tr('Scooty', 'स्कूटी', 'ସ୍କୁଟି'),
+ bike: tr('Motorbike', 'मोटरसाइकिल', 'ମୋଟରସାଇକେଲ୍'),
  character: tr('Character', 'पात्र', 'ଚରିତ୍ର'),
  switchCharacter: tr('Switch character', 'पात्र बदलें', 'ଚରିତ୍ର ବଦଳାନ୍ତୁ'),
  mousa: tr('Mousa', 'मौसा', 'ମଉସା'),
@@ -59,14 +60,16 @@ export const landmarks = [
  },
 ];
 
-export const travelModes = ['car', 'scooter', 'walk'];
+export const travelModes = ['car', 'scooter', 'bike', 'walk'];
+export const walkSpeed=4.6;
+export const runSpeed=7.8;
 const clamp = (x, limit) => Math.max(-limit, Math.min(limit, x));
 
 export function walk(state, input, dt, blocked) {
  const turn=1-Math.exp(-11*dt);
  state.turnRate+=(input.steer*2.7-state.turnRate)*turn;
  state.yaw+=state.turnRate*dt;
- const requested = (input.up ? 1 : input.down ? -.6 : 0) * (input.brake ? 6.1 : 3.4);
+ const requested = (Number(input.up)-Number(input.down))*(input.down&&!input.up?walkSpeed*.6:input.brake?runSpeed:walkSpeed);
  state.speed+=clamp(requested-state.speed,14*dt);
  const oldX=state.x,oldZ=state.z;
  const x = state.x + Math.sin(state.yaw) * state.speed * dt;
