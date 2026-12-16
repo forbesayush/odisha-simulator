@@ -1,0 +1,55 @@
+name: Prepare Odisha Survival for branch-based Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/odisha-branch-pages.yml']
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful build run containing the browser game archive
+        required: true
+        default: '49548750834'
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: odisha-branch-pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: odisha-survival-browser
+          path: ${{ runner.temp }}/odisha-release
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.build_run || '49548750834' }}
+          github-token: ${{ github.token }}
+      - name: Stage the verified game for Pages
+        env:
+          GAME_RELEASE: ${{ runner.temp }}/odisha-release/_game
+        run: |
+          set -euo pipefail
+          test -s "$GAME_RELEASE/index.html"
+          test -s "$GAME_RELEASE/survival_core.wasm"
+          test -s "$GAME_RELEASE/assets/blender/mousi.glb"
+          test -s "$GAME_RELEASE/assets/surfaces/asphalt_02_diff_1k.jpg"
+          mkdir -p play
+          rsync -a --delete "$GAME_RELEASE/" play/
+          git add -- play
+          if git diff --cached --quiet; then
+            echo "The verified build is already in the publishing branch."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Stage the verified Odisha Survival release for GitHub Pages"
+          git push origin HEAD:main
