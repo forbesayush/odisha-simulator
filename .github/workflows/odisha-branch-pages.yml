@@ -9,7 +9,7 @@ on:
       build_run:
         description: Successful build run containing the browser game archive
         required: true
-        default: '49807436977'
+        default: '50052086003'
         type: string
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
           name: odisha-survival-browser
           path: ${{ runner.temp }}/odisha-release
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.build_run || '49807436977' }}
+          run-id: ${{ inputs.build_run || '50052086003' }}
           github-token: ${{ github.token }}
       - name: Stage the verified game for Pages
         env:
@@ -48,6 +48,8 @@ jobs:
           test -s "$GAME_RELEASE/assets/blender/workshop.glb"
           test -s "$GAME_RELEASE/assets/blender/stride.json"
           test -s "$GAME_RELEASE/assets/traffic/taxi.glb"
+          test -s "$GAME_RELEASE/garlands.js"
+          test -s "$GAME_RELEASE/cinema.js"
           mkdir -p play
           rsync -a --delete "$GAME_RELEASE/" play/
           git add -- play
@@ -62,15 +64,15 @@ jobs:
         if: ${{ hashFiles('index.html') != '' }}
         run: |
           set -euo pipefail
-          grep -q 'odisha-release" content="49807436977"' index.html || exit 0
+          grep -q 'odisha-release" content="50052086003"' index.html || exit 0
           site='https://forbesayush.github.io/odisha-simulator'
           for attempt in {1..24}; do
             if curl -fsSL --max-time 10 "$site/?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/odisha-home.html" \
               && grep -q 'url=play/' "$RUNNER_TEMP/odisha-home.html" \
-              && grep -q 'odisha-release" content="49807436977"' "$RUNNER_TEMP/odisha-home.html" \
+              && grep -q 'odisha-release" content="50052086003"' "$RUNNER_TEMP/odisha-home.html" \
               && curl -fsSL --max-time 10 "$site/play/?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/odisha-live.html" \
               && grep -q 'odisha-build.*rust-blender' "$RUNNER_TEMP/odisha-live.html" \
-              && curl -fsSL --max-time 10 "$site/play/bazaar.js?check=$GITHUB_RUN_ID" -o /dev/null \
+              && curl -fsSL --max-time 10 "$site/play/cinema.js?check=$GITHUB_RUN_ID" -o /dev/null \
               && curl -fsSL --max-time 10 "$site/play/assets/blender/workshop.glb?check=$GITHUB_RUN_ID" -o /dev/null; then
               curl -fsSL --max-time 12 "$site/play/survival_core.wasm" -o /dev/null
               curl -fsSL --max-time 12 "$site/play/assets/blender/mousi.glb" -o /dev/null
