@@ -65,6 +65,39 @@ def create_human(name, cloth, trousers, skin, hair, trim, female):
     def ring(x,y,z,width,depth,joint):
         return ((x,y,z),width,depth,{joint:1} if isinstance(joint,str) else joint)
 
+    # A woven shoulder cloth. Both sides wrap around the shoulder, following
+    # the spine down to the waist so the border follows the animated rig.
+    def stole(side, half_width, drop, field):
+        path = [
+            (drop, -.146, .094), (drop+.018, -.147, .094),
+            (drop+.034, -.148, .094), (drop+.047, -.149, .094),
+            (1.19, -.16, .096), (1.29, -.146, .105),
+            (1.385, -.082, .116), (1.418, -.01, .119),
+            (1.394, .068, .119), (1.32, .124, .112),
+            (1.19, .142, .106), (drop+.047, .143, .10),
+            (drop+.034, .144, .10), (drop+.018, .143, .10), (drop, .142, .10)
+        ]
+        cols = [-1, -.88, -.72, -.36, 0, .36, .72, .88, 1]
+        start = len(vertices)
+        for row,(z,y,x) in enumerate(path):
+            for col,u in enumerate(cols):
+                vertices.append(Vector((side*x+u*half_width,y+.004*math.cos(8*u),z-.012*u*side)))
+                weights.append({'spine':1})
+                if not row or not col:
+                    continue
+                a=len(vertices)-1-len(cols)-1
+                quad=(a,a+1,a+1+len(cols),a+len(cols))
+                band=col in (1,8) or row in (1,3,12,14)
+                slot=4 if band else (5 if row in (2,13) else field)
+                uv=((0,0),(1,0),(1,1),(0,1))
+                faces.append(quad)
+                face_uvs.append(uv)
+                face_materials.append(slot)
+        for j in range(1,8):
+            x,y,z=vertices[start+j]
+            loft([ring(x,y,z-.034-(j%2)*.012,.002,.002,'spine'),
+                  ring(x,y,z+.004,.003,.003,'spine')],5,6)
+
     chest = .188 if female else .207
     loft([
         ring(0,0,.796,.17,.10,"hips"), ring(0,0,.88,.184,.124,"hips"),
@@ -74,6 +107,19 @@ def create_human(name, cloth, trousers, skin, hair, trim, female):
     ],0,24)
     loft([ring(0,0,1.36,.058,.055,"spine"),ring(0,0,1.49,.055,.056,"head")],2)
     add_portrait(female,vertices,faces,weights,face_materials,face_uvs,loft,ring)
+    if name in ('Mousa','Babu','Prakash'):
+        stole(-1,.059,1.005 if name=='Mousa' else 1.094,6 if name!='Prakash' else 5)
+    if female:
+        stole(1,.069,1.002,1 if name in ('Mousi','Rina') else 6)
+        # Soft pleated neckline and gold piping.
+        for h,slot in [(1.372,1),(1.403,4)]:
+            loft([ring(0,0,h,.118,.098,'spine'),
+                  ring(0,0,h+(.036 if slot==1 else .008),.101,.086,'spine')],slot,24)
+    if name in ('Mousa','Saroj','Babu'):
+        for side in [-1,1]:
+            loft([ring(side*x,y,z,w,w*.72,'head') for x,y,z,w in [
+                  (.001,-.105,1.583,.005),(.014,-.103,1.582,.007),
+                  (.025,-.095,1.578,.006),(.034,-.088,1.573,.002)]],3,10)
     # Contrast collar, two woven hem bands and a placket
     for z,w,d,bone_name in [(1.39,.116,.088,"spine"),(.808,.175,.108,"hips"),(.832,.179,.113,"hips")]:
         loft([ring(0,.002,h,w,d,bone_name) for h in (z,z+.011)],4,24)

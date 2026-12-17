@@ -712,6 +712,7 @@ function render(now){
  cinema.update(cut,character,camera,reduceMotion);
  bazaar.update(camera.position,room,time);
  world.scenery(time,camera.position,world.water.uniforms.day.value);
+ world.garlands(time,world.water.uniforms.day.value,storm);
  world.sky.position.copy(camera.position);
 
  world.objective.visible=!!tracked&&!!target&&playing&&!cut;

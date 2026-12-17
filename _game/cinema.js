@@ -127,13 +127,14 @@ export function director(scene){
   // Both camera positions are on the street side of the axis of conversation.
   const sign=reply?-1:1,focus=finale&&line>0,wide=finale||kind==='open'&&!reply;
   const aspect=camera.aspect,portrait=aspect<1.02;
-  const back=Math.max(1,1.14/aspect);
-  const x=focus?0:wide?-.08:-sign*.53;
-  const aimY=focus?1.1:wide?1.31:1.40;
-  const eye=v(sign*(focus?.28:wide?.53:1.03)*(1-.25*k),focus?1.54:1.62,
-    ((focus?2.08:wide?3.38:2.55)-.28*k)*back);
-  const aim=v(x,aimY,0);
   const fov=portrait?47:39;
+  const halfSpan=wide?1.50:1.60;
+  const minZ=halfSpan/(aspect*Math.tan(fov*Math.PI/360));
+  const x=focus?0:wide?-.045:-sign*.22;
+  const aimY=focus?1.28:wide?1.34:1.39;
+  const eye=v(sign*(focus?.23:wide?.49:.72)*(1-.25*k),focus?1.47:1.62,
+   Math.max(minZ,focus?2.97:wide?3.42:2.96)+.31*(1-k));
+  const aim=v(x,aimY,0);
   // Reserve a measured part of the viewport below the actors for subtitles.
   const offset=Math.min(.41,document.getElementById('cutPanel').offsetHeight/innerHeight);
   aim.y-=Math.min(eye.z,4)*Math.tan(fov*Math.PI/360)*offset*.77;

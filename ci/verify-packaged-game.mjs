@@ -286,7 +286,8 @@ try{
    completed.push(chapter.id);
   }
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-  await arrive({lang:'en',mode:'walk',character:'mousi',car:finale,complete:completed});
+  await arrive({lang:'en',mode:'walk',character:'mousi',car:finale,complete:completed,
+   account:{cash:250,damage:{car:18,scooter:0,bike:0}}});
   await shot('finale',0);
   assert.match(await evaluate(`document.getElementById('cutName').textContent`),/The lantern comes home/);
   await evaluate(`document.getElementById('next').click()`);
@@ -317,13 +318,20 @@ try{
   const cash=(await saveState()).account.cash;
   await enter(0);await choose('meals');await choose('parcel');await leave();
   assert.equal((await saveState()).account.cash,cash-35);
-  await enter(2);await choose('deliver');await leave();
+  await enter(2);await choose('deliver');
   assert.equal((await saveState()).account.cash,cash+45);
+  await choose('car');
+  const repaired=(await saveState()).account;
+  assert.equal(repaired.cash,cash+9);
+  assert.equal(repaired.damage.car,0);
+  assert.ok(await evaluate(`document.querySelector('[data-choice="car"]').disabled`));
+  await leave();
   await enter(1);await choose('sleep');await leave();
   const marketSave=await saveState();
   assert.ok(marketSave.hour>=6.5&&marketSave.hour<7);
   assert.equal(marketSave.finaleComplete,true);
   assert.equal(marketSave.account.parcel,false);
+  assert.deepEqual(marketSave.account,repaired);
   console.log('Walked into three buildings, bought dalma, delivered lunch and rested without losing the ending.');
  }
  assert.deepEqual(thrown,[]);
