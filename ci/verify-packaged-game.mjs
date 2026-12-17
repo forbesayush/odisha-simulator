@@ -194,8 +194,9 @@ try{
    assert.ok(await retry(()=>evaluate(`Number(document.getElementById('speed').textContent)<3`)),mode+' should brake');
    await key('keyUp','Space',' ');
   }
+  await evaluate('window.beforeReload=true');
   await call('Page.reload');
-  assert.ok(await retry(()=>evaluate(`document.documentElement?.dataset.game==='ready' &&
+  assert.ok(await retry(()=>evaluate(`!window.beforeReload && document.documentElement?.dataset.game==='ready' &&
    !document.getElementById('craftRun').disabled`)));
   await evaluate(`document.getElementById('craftRun').click()`);
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.scenery==='27' && window.sceneryDraws>0")));
@@ -241,7 +242,7 @@ try{
    assert.equal(await evaluate("document.getElementById('speaker').textContent"),'Mousi');
    if(i===0){
     await call('Page.reload');
-    assert.ok(await retry(()=>evaluate("document.documentElement.dataset.game==='ready' && !document.getElementById('start').disabled && !document.getElementById('intro').hidden")));
+    assert.ok(await retry(()=>evaluate("document.documentElement?.dataset.game==='ready' && !document.getElementById('start').disabled && !document.getElementById('intro').hidden")));
     await evaluate("document.getElementById('start').click()");
     await shot('open',1);
     await thumbnail('reply');
