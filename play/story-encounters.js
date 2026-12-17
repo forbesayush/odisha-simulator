@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {tr} from './stories.js';
-import {blenderAsset,point,yawAt} from './world.js';
+import {point,yawAt} from './world.js';
+import {human} from './stride.js';
 import {makeStoryPerson} from './actors.js';
 import {craftStops} from './craft-run.js';
 
@@ -35,7 +36,7 @@ const materials=Object.fromEntries(Object.entries(colors).map(([id,color])=>[id,
 const light=new T.MeshStandardMaterial({color:0xffb556,emissive:0xe46d26,emissiveIntensity:.65});
 const cube=new T.BoxGeometry(1,1,1),cylinder=new T.CylinderGeometry(1,1,1,20),bag=new T.SphereGeometry(1,16,10);
 
-function prop(kind,parent){
+export function prop(kind,parent){
  const root=new T.Group();parent.add(root);
  const mesh=(geometry,material,x,y,z,w,h,d)=>{
   const item=new T.Mesh(geometry,material);item.position.set(x,y,z);item.scale.set(w,h,d);root.add(item);return item;
@@ -56,10 +57,31 @@ function prop(kind,parent){
   return root;
  }
  box('wood',0,.79,0,1.15,.09,.60);
+ box('green',0,.84,0,.45,.014,.61);
+ for(const x of [-.19,.19])box('canvas',x,.85,0,.022,.01,.61);
+ for(const side of [-1,1]){
+  box('green',0,.712,side*.305,.45,.265,.018);
+  box('canvas',0,.603,side*.317,.45,.02,.014);
+  for(const dx of [-.125,0,.125])box('orange',dx,.735,side*.321,.069,.069,.012).rotation.z=Math.PI/4;
+ }
  for(const x of [-.45,.45])for(const z of [-.21,.21])box('wood',x,.39,z,.07,.78,.07);
  if(kind==='lantern'){
   const cover=mesh(new T.CylinderGeometry(.24,.29,.48,6),light,0,1.12,0,1,1,1);
   cover.rotation.y=Math.PI/6;
+  cover.name='Silk';
+  for(let i=0;i<6;i++){
+   const a=i*Math.PI/3;
+   const panel=new T.Group();root.add(panel);panel.rotation.y=a;
+   const diamond=new T.Mesh(cube,materials.green);
+   diamond.scale.set(.15,.15,.014);diamond.position.set(0,1.115,.235);
+   diamond.rotation.z=Math.PI/4;diamond.rotation.x=-.10;panel.add(diamond);
+   const stud=new T.Mesh(bag,materials.canvas);
+   stud.position.set(0,1.115,.25);stud.scale.set(.042,.042,.018);panel.add(stud);
+   const rib=round('wood',.134,1.125,.23,.012,.485);
+   panel.add(rib);
+  }
+  const loop=mesh(new T.TorusGeometry(.085,.011,6,24),materials.steel,0,1.465,0,1,1,1);
+  loop.scale.y=1.14;
   for(const y of [.89,1.36])round('wood',0,y,0,.28,.042);
   for(const x of [-.17,.17])box('green',x,1.1,.21,.026,.44,.024);
   box('orange',0,1.38,0,.06,.09,.065);
@@ -70,6 +92,8 @@ function prop(kind,parent){
  }else if(kind==='camera'){
   box('dark',0,.98,0,.27,.20,.12);
   round('steel',0,1.0,.093,.067,.09).rotation.x=Math.PI/2;
+  round('dark',0,1,.14,.048,.019).rotation.x=Math.PI/2;
+  box('steel',.085,1.094,0,.06,.034,.046);
   box('canvas',.32,.865,0,.21,.025,.15);
  }else if(kind==='scroll'){
   const scroll=round('canvas',0,.925,0,.06,.46);scroll.rotation.z=Math.PI/2;
@@ -89,9 +113,11 @@ export function createStoryEncounters(scene,stories){
   root.visible=false;
   const isWoman=[1,3,4].includes(index);
   const person=makeStoryPerson(root,shirts[index],isWoman);
-  blenderAsset(casts[index]).then(model=>{if(model){person.model.visible=false;root.add(model);}});
+  const exhibit={root,person};
+  human(casts[index]).then(rig=>{if(rig){person.model.visible=false;root.add(rig.model);exhibit.rig=rig;}});
   const objects=props[story.id].map(kind=>prop(kind,root));
-  exhibits.set(story.id,{root,person,objects});
+  exhibit.objects=objects;
+  exhibits.set(story.id,exhibit);
  }
  const finale=new T.Group();scene.add(finale);
  const lantern=prop('lantern',finale);lantern.position.x=-.9;
@@ -103,31 +129,28 @@ export function createStoryEncounters(scene,stories){
  finale.visible=false;
  const courier=new T.Group();scene.add(courier);
  const courierPerson=makeStoryPerson(courier,shirts[1],true);
- blenderAsset('mili').then(model=>{if(model){courierPerson.model.visible=false;courier.add(model);}});
+ human('mili').then(rig=>{if(rig){courierPerson.model.visible=false;courier.add(rig.model);}});
  prop('scroll',courier).position.x=-1.0;
  courier.visible=false;
  return {
-  update(story,step,epilogue,playing,cut,delivery){
-   const activeStory=cut?.s||story;
-   const cutStep=cut?.s.stops.findIndex(([at])=>at===cut.at);
-   const index=cut?(cutStep>=0?cutStep:0):step;
+  update(story,step,epilogue,playing,delivery,time,lit){
    for(const [id,exhibit] of exhibits){
     const {root,objects}=exhibit;
-    root.visible=playing&&(activeStory?.id===id||(epilogue&&['first','cloth','shelter'].includes(id)));
+    root.visible=playing&&(story?.id===id||(epilogue&&['first','cloth','shelter'].includes(id)));
     if(!root.visible)continue;
-    const at=epilogue?finaleAt:cut?.at??activeStory.stops[index][0];
+    const at=epilogue?finaleAt:story.stops[step][0];
+    exhibit.rig?.gesture(time,false,false,1);
     const spacing=epilogue?(id==='cloth'?-2.3:id==='shelter'?2.3:0):0;
     root.position.copy(point(at+spacing*.00032,-8.7));
     root.rotation.y=yawAt(at)-Math.PI/2;
     for(const [itemIndex,item] of objects.entries()){
-     item.visible=!epilogue&&itemIndex===index;
+     item.visible=!epilogue&&itemIndex===step;
      item.position.x=1.15;
     }
    }
    finale.visible=playing&&epilogue;
    if(finale.visible){
     finale.position.copy(point(finaleAt,-10.35));finale.rotation.y=yawAt(finaleAt)-Math.PI/2;
-    const lit=(cut?.line??0)>=2;
     lanternShade.material.emissiveIntensity=lit?2.9:.14;
     glow.intensity=lit?16:0;
    }else glow.intensity=0;

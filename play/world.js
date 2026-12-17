@@ -4,6 +4,7 @@ import {places,stories} from './stories.js';
 import {landmarks} from './exploration.js';
 import {makeLandscape} from './landscape.js';
 import {createScenery} from './scenery.js';
+import {garlands} from './garlands.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const wrap=t=>((t%1)+1)%1;
 const wide=8.5;
@@ -482,6 +483,6 @@ export function buildWorld(scene,reserved=[]){
  ring.rotation.x=-Math.PI/2;objective.add(ring);
  const beacon=new T.Mesh(new T.OctahedronGeometry(.6),markerMat);beacon.position.y=2.8;objective.add(beacon);
  objective.visible=false;scene.add(objective);
- return {water,wetRoad,sky:back,obstacles,objective,beacon,landscape,scenery};
+ return {water,wetRoad,sky:back,obstacles,objective,beacon,landscape,scenery,garlands:garlands(scene,point,yawAt)};
 }
 

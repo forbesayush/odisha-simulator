@@ -57,7 +57,16 @@
       <div><button data-key="Space" aria-label="Brake">■</button><button data-key="ArrowDown" aria-label="Reverse">▼</button><button data-key="ArrowUp" aria-label="Accelerate">▲</button></div>
     </div>
   </section>
-  <aside class="cut" id="cut" hidden aria-live="polite"><div><p class="eyebrow" id="cutName"></p><p id="dialogue"></p></div><button id="next" data-t="next">Continue</button><button id="skip" data-t="skip">Skip</button></aside>
+  <aside class="cut" id="cut" hidden role="region" aria-labelledby="cutName">
+    <header><span id="cutName"></span><span id="sceneStep"></span></header>
+    <div id="cutPanel">
+      <div aria-live="polite" aria-atomic="true">
+        <p id="speaker"></p>
+        <p id="dialogue"></p>
+      </div>
+      <nav><button id="skip" data-t="skip">Skip</button><button id="autoScene">Auto</button><button id="next">Continue</button></nav>
+    </div>
+  </aside>
   <dialog id="journal"><div class="journalhead"><h2 data-t="journal">Journal</h2><button id="close" data-t="close">Close</button></div><h3 data-t="district"></h3><div id="addresses"></div><h3 data-t="stories">Stories</h3><div id="stories"></div><div class="landmarkhead"><h3 data-t="landmarks">Landmarks</h3><span id="landmarkCount"></span></div><div id="landmarks"></div></dialog>
   <dialog id="trade" aria-labelledby="tradeTitle">
     <form method="dialog"><button class="leave" data-t="close">Close</button></form>

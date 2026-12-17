@@ -60,5 +60,17 @@ export async function human(id){
   model.position.y=seated?.057:Math.abs(Math.sin(phase))*(.032+.026*run)*amount;
   model.position.z=seated?-.25:0;
  }
- return {model,pose};
+ function gesture(time,speaking,still,side){
+  const wave=still?0:Math.sin(time*2.6),breath=still?0:Math.sin(time*1.95);
+  const emphasis=speaking?.5+.35*wave:.08;
+  bend('spine',.025+.014*breath,side*.025);
+  bend('head',.06+(speaking?.047:.019)*wave,-side*.045);
+  model.position.y=breath*.005;
+  for(const hand of ['L','R']){
+   const active=(hand==='L')===(side>0);
+   bend('arm_'+hand,active?-.19-.56*emphasis:-.08,(hand==='L'?1:-1)*.08);
+   bend('forearm_'+hand,active?-.31-.92*emphasis:-.2);
+  }
+ }
+ return {model,pose,gesture};
 }

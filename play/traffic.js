@@ -38,7 +38,8 @@ export function makeTraffic(scene){
   const paint=new T.MeshStandardMaterial({color:[0xf5b729,0xad3925,0xe0d6b9,0x328394][i%4]});
   block(root,paint,0,.7,0,1.81,.76,4.2);block(root,steel,0,1.28,-.1,1.56,.56,2.17);
   const simple=root.children.slice();
-  const car={root,dir,t:(.998+i*.051)%1,speed:9+i%4,limit:11+i%5,wheels:[]};
+  const limit=11+i%5;
+  const car={root,dir,t:(.998+i*.051)%1,speed:Math.min(9+i%4,limit),limit,wheels:[]};
   models[i%4].then(original=>{
    if(!original)return;
    const model=original.clone(),bounds=new T.Box3().setFromObject(model);
