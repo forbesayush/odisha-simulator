@@ -11,13 +11,23 @@ Run `node serve.mjs` from the repository root and open <http://127.0.0.1:4173/> 
 | WASD or arrow keys | Move and steer |
 | Space | Brake in a vehicle or run on foot |
 | E | Interact with an objective or landmark, board or leave the bus at a stop |
-| V or Travel | Cycle between car, scooter, and walking while stopped |
+| V or Travel | Cycle between car, scooter, motorbike, and walking while stopped |
+| E, Enter, or Space during dialogue | Advance a line or light the lantern when prompted |
+| Escape during dialogue | Skip to the next playable moment. Lighting the lantern requires confirmation. |
 | C | Cycle camera |
 | R | Recover to the road |
 
 Android browsers with a touch screen show on-screen movement, interaction, and camera controls. Use the Journal to start or replay a story or to track a landmark. The selected language (English, Odia, or Hindi), story progress, discoveries, and travel state save in the browser. This is a stylized indie-sized world with compressed geography and simplified handling.
 
 Choose Mousa or Mousi on the opening screen. Press **H** or tap the character name to switch during play. Use **F** or **Gather / Rest** at a supply cache or cyclone shelter. Use **Eat** and **Drink** in the HUD to replenish meters. See the [product requirements](PRD.md).
+
+## Story and replay
+
+Choose **Begin journey** for the opening chapter or use the Journal to replay any chapter. Auto advances dialogue until you pause it or reach the lantern prompt. The game saves the current line in your browser. Choose **Continue journey** on the same site to resume after reloading. Once all six chapters are complete, return to Babu to light the lantern. You can replay the finale from the Journal.
+
+## Check the simulation
+
+Run `node ci/check-roads.mjs` with Node 22.15+ or 24 to check collisions, repair costs, speed recovery, traffic queues and the bus route. The packaged Chromium test in GitHub Actions also checks dialogue, the mobile finale, shopping and the garage.
 
 ## Build the Rust engine and Blender art
 
