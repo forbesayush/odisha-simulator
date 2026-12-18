@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {blenderAsset} from './world.js';
+import {blenderAsset,imported} from './world.js';
 
 const bodies=new Map();
 let clips;
@@ -14,9 +14,10 @@ if(document.querySelector('meta[name="odisha-build"]')||location.search.includes
 
 // Bind each copy to a separate skeleton while sharing geometry and textures.
 export async function human(id){
- if(!bodies.has(id))bodies.set(id,blenderAsset(id));
+ if(!bodies.has(id))bodies.set(id,['mousa','mousi'].includes(id)?imported(id,id):blenderAsset(id));
  const source=await bodies.get(id);
  if(!source)return null;
+ const fitted=source.userData.edition;
  const model=source.clone(),links=new Map();
  function pair(a,b){
   links.set(a,b);
@@ -39,7 +40,7 @@ export async function human(id){
   part.bone.quaternion.copy(part.rest).multiply(q.setFromAxisAngle(axis,pitch));
   if(roll)part.bone.rotateZ(roll);
  }
- function pose(phase,amount,run=0,seated=false){
+ function pose(phase,amount,run=0,seated=false,ride=''){ 
   const t=((phase/(2*Math.PI))%1+1)%1*48;
   const a=Math.floor(t)%48,b=(a+1)%48,f=t%1;
   const value=(k,fallback)=>{
@@ -51,13 +52,16 @@ export async function human(id){
   bend('head',seated?-.17:-.085*run*amount);
   for(const [i,side] of ['L','R'].entries()){
    const swing=Math.sin(phase+i*Math.PI)*amount,offset=i*4;
-   bend('thigh_'+side,seated?-1.37:value(offset,.54*swing),seated?(i?-.18:.18):0);
+   bend('thigh_'+side,seated?-1.37:value(offset,.54*swing)*(fitted==='mousi'?.78:1),seated?(i?-.18:.18):0);
    bend('shin_'+side,seated?1.5:value(offset+1,Math.max(0,swing)*.73));
    bend('foot_'+side,seated?-.12:-.18*swing);
-   bend('arm_'+side,seated?-.83:value(offset+2,-.39*swing));
-   bend('forearm_'+side,seated?-.85:value(offset+3,-.27*amount));
+   bend('arm_'+side,seated?-.83:value(offset+2,-.39*swing),seated&&fitted?(i?.18:-.18):0);
+   bend('forearm_'+side,seated?(ride==='urban'?-.65:ride==='bike'?-.91:-.85):value(offset+3,-.27*amount));
+   const wrist=joints['wrist_'+side];
+   if(wrist)wrist.bone.rotation.set(seated?.12:0,seated?(i?1.4:-1.4):0,0);
+   bend('grip_'+side,0,seated?(i?1.44:-1.44):0);
   }
-  model.position.y=seated?.057:Math.abs(Math.sin(phase))*(.032+.026*run)*amount;
+  model.position.y=seated?(fitted?(id==='mousi'?.08:.033):.057):Math.abs(Math.sin(phase))*(.032+.026*run)*amount;
   model.position.z=seated?-.25:0;
  }
  function gesture(time,speaking,still,side){

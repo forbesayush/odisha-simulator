@@ -66,7 +66,8 @@ $('hindiNews').onclick=()=>news('o7SRVlmuujA','DD News · Puri 2025');
 $('stopNews').onclick=stopNews;
 let streets,shore,look,drawDash,signal=-1,indicator=0,highBeam=false;
 const paints=[0xc44028,0x127c84,0x23416c,0xe9debb,0x37393d,0xb68c43];
-let style=loaded.style==='ghats-suv'?'ghats-suv':'touring-car';
+let style=loaded.style==='touring-car'?'touring-car':'ghats-suv';
+let scooterStyle=loaded.scooterStyle==='urban'?'urban':'ola';
 let paint=paints.includes(loaded.paint)?loaded.paint:paints[0];
 let trip=Number.isFinite(loaded.trip)?Math.max(0,loaded.trip):0;
 const stamps=new Set(posters.map((_,i)=>i).filter(i=>Array.isArray(loaded.stamps)&&loaded.stamps.includes(i)));
@@ -89,9 +90,9 @@ const optionsText={
  bulletins:tr('Odisha news archive','ओडिशा समाचार संग्रह','ଓଡ଼ିଶା ଖବର ସଂଗ୍ରହ'),
  streamHint:tr('Press Play in YouTube to hear an archived report. Internet required. Close the player to stop.','पुरानी रिपोर्ट सुनने के लिए YouTube में प्ले दबाएँ। इंटरनेट ज़रूरी है।','ପୁରୁଣା ଖବର ପାଇଁ YouTube ରେ ପ୍ଲେ ଦବାନ୍ତୁ। ଇଣ୍ଟରନେଟ୍ ଆବଶ୍ୟକ।'),
  beachRace:tr('Puri Sand Sprint','पुरी की रेत पर रेस','ପୁରୀ ବାଲି ଦୌଡ଼'),
- garage:tr('Your car','अपनी कार','ଆପଣଙ୍କ କାର'),
+ garage:tr('Garage','गैरेज','ଗ୍ୟାରେଜ୍'),
  hatch:tr('City hatch','सिटी हैच','ସିଟି ହ୍ୟାଚ୍'),
- suv:tr('Ghats SUV','घाट एसयूवी','ଘାଟ ଏସ୍‌ୟୁଭି'),
+ suv:tr('Thar Roxx','थार रॉक्स','ଥାର ରକ୍ସ'),
  passport:tr('Odisha passport · stop by each billboard','ओडिशा पासपोर्ट · हर बोर्ड के पास रुकें','ଓଡ଼ିଶା ପାସପୋର୍ଟ · ପ୍ରତି ବୋର୍ଡ ପାଖେ ରୁହନ୍ତୁ'),
  lookHelp:tr('Drag to look around. Scroll or pinch to zoom. I J K L move the camera, U O change height. C resets the view. B horn · Z X signals · G lights · P photo.','खींचकर देखें, दो उँगलियों से ज़ूम करें। C कैमरा · B हॉर्न · Z X संकेत · G लाइट · P फोटो।','ଟାଣି ଦେଖନ୍ତୁ, ଦୁଇ ଆଙ୍ଗୁଠିରେ ଜୁମ୍ କରନ୍ତୁ। C କ୍ୟାମେରା · B ହର୍ଣ୍ଣ · G ଆଲୁଅ · P ଫଟୋ।'),
  gate:tr('Pass between the orange flags','नारंगी झंडों के बीच से जाएँ','କମଳା ପତାକା ମଝିରେ ଯାଆନ୍ତୁ'),
@@ -167,6 +168,10 @@ function note(message){
  $('strip').hidden=false;$('strip').textContent=message;stripEnd=time+3.1;
 }
 function refreshGarage(){
+ for(const b of document.querySelectorAll('[data-scooter]')){
+  b.setAttribute('aria-pressed',b.dataset.scooter===scooterStyle);
+  b.onclick=()=>{scooterStyle=b.dataset.scooter;refreshGarage();refreshObjective();save();};
+ }
  for(const b of document.querySelectorAll('[data-body]')){
   b.setAttribute('aria-pressed',b.dataset.body===style);
   b.onclick=()=>{style=b.dataset.body;car?.repaint(style,paint);refreshGarage();refreshObjective();save();};
@@ -350,7 +355,7 @@ const save=()=>{
  try{localStorage.setItem(storageKey,JSON.stringify({
   scene:cut?{id:cut.s.id,kind:cut.kind,line:cut.line}:pendingScene,autoScene,
   weather:{mode:climate.mode,elapsed:climate.elapsed,wet:climate.wet,rain:climate.rain,cloud:climate.cloud,mist:climate.mist},lightning,voiceMode,
-  style,paint,trail,craft,trial,stamps:[...stamps],bestSand,trip,
+  style,scooterStyle,paint,trail,craft,trial,stamps:[...stamps],bestSand,trip,
   account,lang,complete:[...complete],story:story?.id,step,car:[vehicle.x,vehicle.z,vehicle.yaw],mode,hour,
   discovered:[...discovered],tracked:tracked?.id,character,survival,finaleComplete,courierBest,
   supplies:Object.fromEntries(resources.map(item=>[item.id,item.readyAt]))
@@ -399,7 +404,7 @@ function refreshObjective(){
   $('chapter').textContent=label(ui.craftTitle);
   $('goal').textContent=label(craftStop()?.instruction||ui.craftFinish);
  }
- $('vehicle').textContent=label(riding?ui.riding:mode==='car'?(style==='ghats-suv'?ui.suv:ui.hatch):ui[mode]);
+ $('vehicle').textContent=label(riding?ui.riding:mode==='car'?(style==='ghats-suv'?ui.suv:ui.hatch):mode==='scooter'?tr(...Array(3).fill(scooterStyle==='urban'?'Urban':'OLA Electric')):ui[mode]);
  $('switchCharacter').textContent=label(ui[character]);
  $('travel').disabled=!playing||riding||!!bazaar?.nearby(vehicle);
  $('speed').parentElement.classList.toggle('walking',mode==='walk'&&!riding);
@@ -1015,7 +1020,7 @@ function render(now){
  car.update(visualVehicle,dt,car.root.visible);
  const room=playing&&!cut&&!riding&&mode==='walk'?bazaar.nearby(vehicle):null;
  const freeWalking=playing&&!story&&!cut&&mode==='walk'&&!riding;
- traveler.update(visualVehicle,mode,mode!=='car'&&!riding&&!cut&&view!==1,dt,character,freeWalking,trail.flowers);
+ traveler.update(visualVehicle,mode,mode!=='car'&&!riding&&!cut&&view!==1,dt,character,freeWalking,trail.flowers,scooterStyle);
  world.landscape.update(time);
  const busPos=bus.root.position;
  where.set(riding?busPos.x:visualVehicle.x,0,riding?busPos.z:visualVehicle.z);
