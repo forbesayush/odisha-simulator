@@ -40,7 +40,7 @@ export async function human(id){
   part.bone.quaternion.copy(part.rest).multiply(q.setFromAxisAngle(axis,pitch));
   if(roll)part.bone.rotateZ(roll);
  }
- function pose(phase,amount,run=0,seated=false){
+ function pose(phase,amount,run=0,seated=false,ride=''){ 
   const t=((phase/(2*Math.PI))%1+1)%1*48;
   const a=Math.floor(t)%48,b=(a+1)%48,f=t%1;
   const value=(k,fallback)=>{
@@ -56,7 +56,10 @@ export async function human(id){
    bend('shin_'+side,seated?1.5:value(offset+1,Math.max(0,swing)*.73));
    bend('foot_'+side,seated?-.12:-.18*swing);
    bend('arm_'+side,seated?-.83:value(offset+2,-.39*swing),seated&&fitted?(i?.18:-.18):0);
-   bend('forearm_'+side,seated?-.85:value(offset+3,-.27*amount));
+   bend('forearm_'+side,seated?(ride==='urban'?-.65:ride==='bike'?-.91:-.85):value(offset+3,-.27*amount));
+   const wrist=joints['wrist_'+side];
+   if(wrist)wrist.bone.rotation.set(seated?.12:0,seated?(i?1.4:-1.4):0,0);
+   bend('grip_'+side,0,seated?(i?1.44:-1.44):0);
   }
   model.position.y=seated?(fitted?(id==='mousi'?.08:.033):.057):Math.abs(Math.sin(phase))*(.032+.026*run)*amount;
   model.position.z=seated?-.25:0;

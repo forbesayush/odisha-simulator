@@ -115,12 +115,13 @@ export function makeCar(scene){
  }
  
  let wheelset=[wheel(fallback,-.91,1.31,.37),wheel(fallback,.91,1.31,.37),wheel(fallback,-.91,-1.31,.37),wheel(fallback,.91,-1.31,.37)];
- let roadWheels,selected='touring-car',colour=0xc44028;
+ let roadWheels,backupCar,selected='touring-car',colour=0xc44028;
  const bodies=new Map(),enamels=[];
  function repaint(style,paint){
   selected=style;colour=paint;
   const thar=!!roadWheels&&style==='ghats-suv';
   wheelset.forEach(w=>w.pivot.visible=!thar);
+  if(backupCar)backupCar.visible=!thar;
   plate.position.set(0,thar?.44:.59,thar?-2.04:-2.248);
   for(const light of brakeMeshes)light.position.z=thar?-1.95:-2.201;
   for(const [id,model] of bodies)model.visible=id===selected||(!bodies.has(selected)&&id==='touring-car');
@@ -155,7 +156,7 @@ export function makeCar(scene){
    pivot.position.copy(node.position);parent.add(pivot);pivot.add(node);node.position.set(0,0,0);
    return {pivot,spin:node,z};
   });
-  fallback.visible=false;shell.add(model);wheelset=rig;
+  fallback.visible=false;shell.add(model);wheelset=rig;backupCar=model;repaint(selected,colour);
  });
  return {
   root,
@@ -204,7 +205,10 @@ export function makeBus(scene){
    wheels.forEach(w=>w.pivot.visible=false);door.visible=false;
    front.position.set(0,2.64,4.81);front.scale.set(.84,.74,1);
    back.position.set(0,1.01,-4.80);
-   for(const badge of badges)badge.position.set(Math.sign(badge.position.x)*1.38,.91,-1.17);
+   for(const badge of badges){
+    badge.scale.set(.65,.79,1);
+    badge.position.set(Math.sign(badge.position.x)*1.35,.84,1.6);
+   }
   }
   root.add(body);coachFallback.forEach(item=>item.visible=false);
   document.documentElement.dataset.coach='ready';
@@ -465,7 +469,7 @@ export function makeTraveler(scene){
      if(visual.model.parent!==group)group.add(visual.model);
      visual.model.visible=shown;
      if(shown)visual.pose(state.wheel,Math.min(1,(state.gaitSpeed||0)/walkSpeed),
-      T.MathUtils.smoothstep(state.gaitSpeed||0,walkSpeed,runSpeed),!walking);
+      T.MathUtils.smoothstep(state.gaitSpeed||0,walkSpeed,runSpeed),!walking,mode==='bike'?'bike':active);
     }
     names[id].position.set(0,2.05,0);names[id].visible=walking&&shown&&showName;
     riders[id].model.visible=shown&&!visual;
@@ -489,10 +493,10 @@ export function makeTraveler(scene){
     // Both meshes bank around the contact patch with the simulated lean.
     chassis.rotation.z=-state.bank;
     riderRig.rotation.z=chassis.rotation.z;
-    const seat=ridingBike?(bikeWheels?-.138:.08):active==='urban'?-.154:-.118;
+    const seat=ridingBike?(bikeWheels?-.138:.08):active==='urban'?-.122:-.086;
     if(ridingBike)bikeWheels?.(state.steer,state.wheel);
     else rollers[active]?.(state.steer,state.wheel*(active==='ola'?1.16:1));
-    riderRig.position.set(seat*Math.sin(state.bank),seat*Math.cos(state.bank),ridingBike?-.056:.04);
+    riderRig.position.set(seat*Math.sin(state.bank),seat*Math.cos(state.bank),ridingBike?.012:.045);
     steerWheel.pivot.rotation.y=state.steer;
     steerWheel.spin.rotation.x=rearWheel.spin.rotation.x=state.wheel;
    }
