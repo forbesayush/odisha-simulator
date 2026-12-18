@@ -85,7 +85,7 @@ export function makeCar(scene){
   box(fallback,headlight,x,.73,2.16,.44,.2,.04);
   box(fallback,taillight,x,.73,-2.16,.44,.18,.045);
  }
- const oldBody=fallback.children.slice();
+
  const plate=label('OD 02 AC 1086',.73,.185);
  plate.position.set(0,.59,-2.248);plate.rotation.y=Math.PI; shell.add(plate);
  const blink=indicators(shell,.749,.706,2.202,-2.218,.117);
@@ -94,8 +94,8 @@ export function makeCar(scene){
   const brake=taillight.clone();
   box(shell,brake,sign*.60,.66,-2.201,.38,.067,.06);
   brakes.push(brake);
-  box(shell,steel,sign*.794,1.155,-.09,.042,.55,.083);
-  box(shell,tire,sign*.934,.575,0,.036,.041,1.74);
+  box(fallback,steel,sign*.794,1.155,-.09,.042,.55,.083);
+  box(fallback,tire,sign*.934,.575,0,.036,.041,1.74);
  }
  const dents=new T.Group();shell.add(dents);
  for(let i=0;i<9;i++){
@@ -113,7 +113,7 @@ export function makeCar(scene){
  }
  const receive=(id,model)=>{
   if(!model)return;
-  oldBody.forEach(part=>{part.visible=false;});
+  fallback.children.forEach(part=>{if(!wheelset.some(w=>w.pivot===part))part.visible=false;});
   model.traverse(o=>{
    if(!o.isMesh||!o.material.name.includes('Touring'))return;
    o.material=o.material.clone();
@@ -331,7 +331,7 @@ export function makeTraveler(scene){
   if(!model)return;
   scooterBody.forEach(part=>{part.visible=false;});
   model.traverse(part=>{if(/^(Tire|Hub)/.test(part.name))part.visible=false;});
-  const plate=label('OD 02 CP 2136',.23,.065);plate.position.set(0,.507,-.877);plate.rotation.y=Math.PI;
+  const plate=label('OD 02 CP 2136',.23,.065);plate.position.set(0,.516,-.883);plate.rotation.y=Math.PI;
   scooter.add(model,plate);document.documentElement.dataset.scooty='city110';
  });
  const bike=new T.Group();root.add(bike);
@@ -353,7 +353,10 @@ export function makeTraveler(scene){
   bike.add(model,plate);
  });
  const bikeLamps=indicators(bike,.134,.84,.837,-.882,.073);
- const scooterLamps=indicators(scooter,.132,.64,.621,-.84,.066);
+ const scooterLamps=indicators(scooter,.132,.64,.695,-.905,.066);
+ const rearStop=new T.MeshBasicMaterial({color:0xff3825,toneMapped:false});
+ const bikeStop=box(bike,rearStop,0,.879,-.964,.21,.049,.018);
+ const scooterStop=box(scooter,rearStop,0,.646,-.905,.18,.047,.015);
  const riderRig=new T.Group();root.add(riderRig);
  const riders={mousa:traveler(riderRig,true,'mousa'),mousi:traveler(riderRig,true,'mousi')};
  const walker=new T.Group();root.add(walker);
@@ -426,6 +429,7 @@ export function makeTraveler(scene){
    }
    if(!walking){
     const ridingBike=mode==='bike';
+    bikeStop.visible=scooterStop.visible=state.braking>.15;
     const chassis=ridingBike?bike:scooter;
     (ridingBike?bikeLamps:scooterLamps)(state.blink);
     const steerWheel=ridingBike?bikeFront:front;
