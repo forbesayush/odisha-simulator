@@ -28,7 +28,7 @@ try{
  assert.ok(started,'The extracted game server did not start');
 
  const modelNames=['cow','deer','dog','mousa','mousi','scooty','wayfinding-sign'];
- if(verifyArt)modelNames.push('touring-car','motorbike','babu','mili','saroj','rina','lata','prakash',
+ if(verifyArt)modelNames.push('ghats-suv','officer','touring-car','motorbike','babu','mili','saroj','rina','lata','prakash',
   'sun-hall','coastal-scenery','pipili-red','pipili-teal','provisions','homestead','workshop','tiled-roof');
  for(const name of modelNames){
   const response=await fetch(new URL('assets/blender/'+name+'.glb',game));
@@ -136,6 +136,13 @@ try{
   for(const name of ['taxi','suv','van','hatchback_sports']){
    assert.equal(responses.get(new URL('assets/traffic/'+name+'.glb',game).href),200);
   }
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.fleet==='ready'&&document.documentElement.dataset.officers==='8'&&document.documentElement.dataset.scooty==='city110'&&document.documentElement.dataset.odia==='ready'")),'Missing coast models or Odia typeface');
+  for(const voice of ['market','crossing','coast','kitchen','first-open-hi','first-open-or']){
+   const sound=await fetch(new URL('assets/voices/'+voice+'.wav',game));
+   assert.equal(sound.status,200,voice);
+   const bytes=Buffer.from(await sound.arrayBuffer());
+   assert.ok(bytes.length>9000&&bytes.subarray(0,4).toString()==='RIFF',voice);
+  }
   console.log('Rendered the world and loaded all traffic models, captured strides and market hosts.');
  }
  assert.ok(await evaluate(`document.getElementById('explore').click();
@@ -182,6 +189,19 @@ try{
   await simulate(450);
   for(const mode of ['car','scooter','bike']){
    await evaluate(`document.getElementById('travel').click()`);
+   if(mode==='car'){
+    await evaluate("document.getElementById('journalToggle').click();document.querySelector('[data-body=ghats-suv]').click();document.querySelectorAll('#paints button')[1].click();document.getElementById('close').click()");
+    assert.equal((await saveState()).style,'ghats-suv');
+    await simulate(400);await thumbnail('suv');
+    await evaluate("document.getElementById('cameraMode').click()");
+    await simulate(400);
+    assert.ok(await evaluate("!document.getElementById('dashboard').hidden"));
+    await thumbnail('dash');
+    await evaluate("document.getElementById('cameraMode').click();document.getElementById('cameraMode').click()");
+    await simulate(300);
+    assert.ok(await evaluate("document.getElementById('cameraMode').textContent.includes('360')"));
+    await evaluate("document.getElementById('cameraMode').click()");
+   }
    const start=await saveState();
    assert.equal(start.mode,mode);
    await key('rawKeyDown','KeyW','w');
@@ -333,6 +353,22 @@ try{
   assert.equal(marketSave.finaleComplete,true);
   assert.equal(marketSave.account.parcel,false);
   assert.deepEqual(marketSave.account,repaired);
+  await call('Page.reload');
+  assert.ok(await retry(()=>evaluate("document.documentElement?.dataset.game==='ready'&&!document.getElementById('intro').hidden")));
+  await evaluate("document.getElementById('sandRun').click()");
+  await simulate(900);
+  await thumbnail('beach');
+  assert.equal((await saveState()).mode,'scooter');
+  await call('Emulation.setDeviceMetricsOverride',{width:900,height:580,deviceScaleFactor:1,mobile:false});
+  await simulate(600);await thumbnail('coast');
+  await key('rawKeyDown','KeyW','w');
+  for(let i=0;i<16&&!(await saveState()).bestSand;i++)await simulate(1750);
+  await key('keyUp','KeyW','w');
+  const finishRace=await saveState();
+  assert.ok(finishRace.bestSand>0,'Sand gates incomplete at '+finishRace.car);
+  assert.equal(finishRace.account.cash,marketSave.account.cash+180);
+  assert.equal(finishRace.finaleComplete,true);
+  console.log('Sand sprint time',finishRace.bestSand);
   console.log('Walked into three buildings, bought dalma, delivered lunch and rested without losing the ending.');
  }
  assert.deepEqual(thrown,[]);

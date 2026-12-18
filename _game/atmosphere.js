@@ -21,7 +21,7 @@ export function makeAtmosphere(scene,count){
  scene.add(rain);
  const beam=new T.SpotLight(0xffe3ad,0,49,.39,.58,1.05);
  scene.add(beam,beam.target);
- return function update({world,sun,hemi,camera,time,hour,storm,position,forward,headlights}){
+ return function update({world,sun,hemi,camera,time,hour,storm,position,forward,headlights,highBeam}){
   const orbit=(hour-6)/24*2*Math.PI, altitude=Math.sin(orbit);
   const day=T.MathUtils.smoothstep(altitude,-.18,.34);
   const strength=T.MathUtils.smoothstep(altitude,-.03,.77);
@@ -38,7 +38,7 @@ export function makeAtmosphere(scene,count){
   const water=world.water.uniforms;
   water.time.value=time;water.day.value=day;water.weather.value=storm;
 
-  beam.intensity=headlights?48*(1-strength)*Math.max(0,1-day*.55):0;
+  beam.intensity=headlights?(highBeam?105:48*(1-strength)*Math.max(0,1-day*.55)):0;
   beam.visible=beam.intensity>.1;
   if(beam.visible){
    beam.position.copy(position).addScaledVector(forward,1.0);beam.position.y=1.15;
@@ -57,3 +57,4 @@ export function makeAtmosphere(scene,count){
   geometry.attributes.position.needsUpdate=true;
  };
 }
+

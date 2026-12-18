@@ -46,9 +46,18 @@ function shadow(scene,x,z,w,l){
 function wheel(group,x,z,radius){
  const pivot=new T.Group();pivot.position.set(x,radius,z);group.add(pivot);
  const spin=new T.Group();pivot.add(spin);
- const rubber=mesh(spin,G.wheel,tire,0,0,0,radius,.3,radius);rubber.rotation.z=Math.PI/2;
- const rim=mesh(spin,G.wheel,steel,x<0?-.159:.159,0,0,radius*.62,.025,radius*.62);rim.rotation.z=Math.PI/2;
- for(const i of [-1,1])box(spin,tire,x<0?-.18:.18,0,0,.025,.08,radius*1.1).rotation.x=i*Math.PI/4;
+ const rubber=new T.Mesh(new T.TorusGeometry(radius*.765,radius*.235,10,36),tire);
+ rubber.rotation.y=Math.PI/2;rubber.scale.z=1.42;spin.add(rubber);
+ const outward=x===0?[-1,1]:[Math.sign(x)];
+ const rim=mesh(spin,G.wheel,steel,0,0,0,radius*.61,.157,radius*.61);rim.rotation.z=Math.PI/2;
+ for(const side of outward){
+  const disc=mesh(spin,G.wheel,tire,side*.088,0,0,radius*.52,.015,radius*.52);disc.rotation.z=Math.PI/2;
+  for(let j=0;j<6;j++){
+   const t=j*Math.PI/3;
+   box(spin,steel,side*.102,radius*.3*Math.cos(t),radius*.3*Math.sin(t),.02,radius*.52,radius*.092).rotation.x=t+.16;
+  }
+  mesh(spin,G.ball,steel,side*.116,0,0,.024,radius*.15,radius*.15);
+ }
  return {pivot,spin,z};
 }
 export function makeCar(scene){
@@ -66,8 +75,8 @@ export function makeCar(scene){
   box(fallback,taillight,x,.73,-2.16,.44,.18,.045);
  }
  const oldBody=fallback.children.slice();
- const plate=label('OD 02  •  1086',.73,.185);
- plate.position.set(0,.643,-2.248);plate.rotation.y=Math.PI; shell.add(plate);
+ const plate=label('OD 02 AC 1086',.73,.185);
+ plate.position.set(0,.59,-2.248);plate.rotation.y=Math.PI; shell.add(plate);
  const brakes=[];
  for(const sign of [-1,1]){
   const brake=taillight.clone();
@@ -83,29 +92,28 @@ export function makeCar(scene){
  }
  
  let wheelset=[wheel(fallback,-.91,1.31,.37),wheel(fallback,.91,1.31,.37),wheel(fallback,-.91,-1.31,.37),wheel(fallback,.91,-1.31,.37)];
+ let selected='touring-car',colour=0xc44028;
+ const bodies=new Map(),enamels=[];
+ function repaint(style,paint){
+  selected=style;colour=paint;
+  for(const [id,model] of bodies)model.visible=id===selected||(!bodies.has(selected)&&id==='touring-car');
+  for(const enamel of enamels)enamel.color.setHex(colour);
+ }
+ const receive=(id,model)=>{
+  if(!model)return;
+  oldBody.forEach(part=>{part.visible=false;});
+  model.traverse(o=>{
+   if(!o.isMesh||!o.material.name.includes('Touring'))return;
+   o.material=o.material.clone();
+   o.material.roughness=.25;o.material.metalness=.28;
+   enamels.push(o.material);
+  });
+  bodies.set(id,model);shell.add(model);repaint(selected,colour);
+  if(bodies.size===2)document.documentElement.dataset.fleet='ready';
+ };
+ blenderAsset('ghats-suv').then(model=>receive('ghats-suv',model));
  blenderAsset('touring-car').then(async touring=>{
-  if(touring){
-   oldBody.forEach(part=>{part.visible=false;});
-   touring.traverse(part=>{
-    if(!part.isMesh||!part.material.name.includes('Touring'))return;
-    part.material=part.material.clone();
-    part.material.color.setHex(0xb6301c);
-    part.material.metalness=.27;
-    part.material.roughness=.24;
-    part.material.onBeforeCompile=shader=>{
-     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 paintPoint;').replace('#include <begin_vertex>','#include <begin_vertex>\npaintPoint=position;');
-     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 paintPoint;').replace('#include <color_fragment>',`
-      #include <color_fragment>
-      float dust=fract(sin(dot(floor(paintPoint.xz*95.),vec2(17.17,31.41)))*1207.7);
-      float band=1.-smoothstep(.009,.015,abs(abs(paintPoint.x)-.29));
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.94,.68,.29),band*.86);
-      diffuseColor.rgb*=.94+.10*dust;
-     `);
-    };
-   });
-   shell.add(touring);
-   return;
-  }
+  if(touring){receive('touring-car',touring);return;}
   const model=await asset('car');
   if(!model)return;
   const former=[];
@@ -121,6 +129,7 @@ export function makeCar(scene){
  });
  return {
   root,
+  repaint,
   update(car,dt,visible=true){
    shade.visible=visible;
    if(!visible)return;
@@ -281,13 +290,14 @@ export function makeTraveler(scene){
  box(scooter,taillight,0,.69,-.97,.26,.104,.096);
  const scooterBody=scooter.children.slice();
  const blenderScooty=blenderAsset('scooty');
- const front=wheel(scooter,0,.69,.27),back=wheel(scooter,0,-.68,.27);
+ const front=wheel(scooter,0,.63,.256),back=wheel(scooter,0,-.63,.245);
  for(const item of [front,back])item.spin.scale.x=.53;
  blenderScooty.then(model=>{
   if(!model)return;
   scooterBody.forEach(part=>{part.visible=false;});
   model.traverse(part=>{if(/^(Tire|Hub)/.test(part.name))part.visible=false;});
-  scooter.add(model);
+  const plate=label('OD 02 CP 2136',.23,.065);plate.position.set(0,.453,-.866);plate.rotation.y=Math.PI;
+  scooter.add(model,plate);document.documentElement.dataset.scooty='city110';
  });
  const bike=new T.Group();root.add(bike);
  const bikePaint=S(0xb04d33,{metalness:.35,roughness:.32});
@@ -370,9 +380,9 @@ export function makeTraveler(scene){
     const steerWheel=ridingBike?bikeFront:front;
     const rearWheel=ridingBike?bikeBack:back;
     const lean=ridingBike?.41:.31;
-    chassis.rotation.z=T.MathUtils.damp(chassis.rotation.z,T.MathUtils.clamp(state.steer*state.speed*.08,-lean,lean),6,dt);
+    chassis.rotation.z=T.MathUtils.damp(chassis.rotation.z,T.MathUtils.clamp(-state.steer*state.speed*.08,-lean,lean),6,dt);
     riderRig.rotation.z=chassis.rotation.z;
-    riderRig.position.set(0,ridingBike?.08:0,ridingBike?-.10:0);
+    riderRig.position.set(0,ridingBike?.08:-.142,ridingBike?-.10:.047);
     steerWheel.pivot.rotation.y=state.steer;
     steerWheel.spin.rotation.x=rearWheel.spin.rotation.x=state.wheel;
    }

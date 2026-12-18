@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {point,yawAt,length} from './world.js';
 
-const crossings=[.011,.1,.198,.338,.472,.62,.755,.975];
+export const crossings=[.011,.1,.198,.338,.472,.62,.755,.975];
 const files=['taxi','suv','van','hatchback_sports'];
 export const phaseAt=(time,i)=>((time+i*6)%32)<19?0:((time+i*6)%32)<22?1:2;
 export function makeTraffic(scene){
@@ -76,10 +76,11 @@ export function makeTraffic(scene){
  cars.forEach(position);
  return {
   cars,
+  phase:i=>phaseAt(elapsed,i),
   update(dt,player,bus,riding){
    elapsed+=dt;
    for(const {i,lamps,pole} of lights){
-    pole.visible=pole.position.distanceToSquared(player)<190**2;
+    pole.visible=pole.position.distanceToSquared(riding?bus.root.position:player)<215**2;
     const state=phaseAt(elapsed,i);
     if(pole.userData.state!==state){
      pole.userData.state=state;

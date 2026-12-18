@@ -82,7 +82,7 @@ export function createScenery(scene, {load, point, yawAt, stalls, floats, temple
   }
  }
  for(let i=0;i<42;i++){
-  const x=536+Math.sin(i*3.4)*5,z=83+i*5.1;
+  const x=522+Math.sin(i*3.4)*4,z=83+i*5.1;
   if(i%3===0)place('dunes',i%2?'tree_palm_bend':'tree_palm_detailed_tall',x,-.13,z,7+i%6,i*2.13);
   place('dunes','grass_leafs_large',x+3,-.09,z,1.1+i%4*.33,i);
   place('dunes',i%2?'rock_large_a':'rock_large_c',551+Math.sin(i)*1.5,-.24,z,1.9+i%4*.65,i*.32);
