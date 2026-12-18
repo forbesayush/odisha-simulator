@@ -1,0 +1,145 @@
+import * as T from 'three';
+import {point,yawAt,blenderAsset,label} from './world.js';
+import {human} from './stride.js';
+import {tr} from './stories.js';
+
+const sites=[
+ ['provisions',.996,'lata','Lata',tr('Lata’s Kitchen','लता की रसोई','ଲତାଙ୍କ ରୋଷେଇଘର'),
+ tr('The dalma is still hot. Have you eaten? I’m packing lunch for the garage, too.','दालमा गरम है। खाना खाया? गैरेज का टिफिन भी तैयार है।','ଡାଲମା ଗରମ ଅଛି। ଖାଇଛ? ଗ୍ୟାରେଜ ପାଇଁ ବି ଟିଫିନ୍ ତିଆରି।')],
+ ['homestead',.001,'rina','Rina',tr('Rina’s House','रीना का घर','ରିନାଙ୍କ ଘର'),
+ tr('Come in. The room is yours until dawn. Need a way to earn some money?','आओ। सुबह तक यहाँ आराम करो। कुछ पैसे कमाने हैं?','ଆସ। ସକାଳ ଯାଏ ଏଠି ବିଶ୍ରାମ କର। କିଛି ଟଙ୍କା ରୋଜଗାର କରିବ?')],
+ ['workshop',.006,'saroj','Saroj',tr('Coast Garage','कोस्ट गैरेज','କୋଷ୍ଟ ଗ୍ୟାରେଜ'),
+ tr('Namaskar! I can fix your ride here. Which one needs work?','नमस्कार! किस गाड़ी की मरम्मत करूँ?','ନମସ୍କାର! କେଉଁ ଗାଡ଼ି ସଜାଡ଼ିବି?')]
+];
+export const words={
+ money:tr('Wallet','बटुआ','ବଟୁଆ'), condition:tr('Condition','स्थिति','ଅବସ୍ଥା'),
+ district:tr('Bhubaneswar · Market Lane','भुवनेश्वर · बाज़ार गली','ଭୁବନେଶ୍ୱର · ବଜାର ଗଳି'),
+ visit:tr('Visit','जाएँ','ଯାଆନ୍ତୁ'), talk:tr('E · Talk to','E · बात करें','E · କଥା ହୁଅନ୍ତୁ'),
+ drop:tr('Deliver lunch to Saroj at Coast Garage','कोस्ट गैरेज में सरोज का टिफिन पहुँचाएँ','କୋଷ୍ଟ ଗ୍ୟାରେଜରେ ସରୋଜଙ୍କ ଟିଫିନ୍ ଦିଅନ୍ତୁ'),
+ rain:tr('Monsoon shower · Wet roads','बारिश · गीली सड़क','ବର୍ଷା · ଓଦା ରାସ୍ତା'),
+ crash:tr('Impact · Visit Coast Garage for repairs','टक्कर · कोस्ट गैरेज में मरम्मत कराएँ','ଧକ୍କା · କୋଷ୍ଟ ଗ୍ୟାରେଜରେ ସଜାଡ଼ନ୍ତୁ'),
+ walkIn:tr('Stop and walk inside','रुककर पैदल अंदर जाएँ','ଅଟକି ଚାଲିକି ଭିତରକୁ ଯାଆନ୍ତୁ')
+};
+const types=['car','bike','scooter'];
+const integer=(value,fallback,cap)=>Number.isSafeInteger(value)?Math.max(0,Math.min(value,cap)):fallback;
+export function wallet(data){
+ return {cash:integer(data?.cash,250,999999),parcel:data?.parcel===true,
+  damage:Object.fromEntries(types.map(k=>[k,integer(data?.damage?.[k],0,100)]))};
+}
+export function buy(account,stock,key,cost){
+ if(account.cash<cost||stock[key]>=9)return false;
+ account.cash-=cost;stock[key]++;return true;
+}
+export function repair(account,key){
+ const price=2*account.damage[key];
+ if(!price||account.cash<price)return false;
+ account.cash-=price;account.damage[key]=0;return true;
+}
+export function makeBazaar(scene,{account,stock,translate:t,ui,visit,save,rest,obstacles}){
+ const dialog=document.getElementById('trade'),roof=blenderAsset('tiled-roof');
+ const addresses=document.getElementById('addresses');
+ const buildings=sites.map(([key,at,person,name,title,greeting],i)=>{
+  const root=new T.Group(),angle=yawAt(at)-Math.PI/2;
+  root.position.copy(point(at,-17.7));root.rotation.y=angle;scene.add(root);
+  const sin=Math.sin(angle),cos=Math.cos(angle);
+  const world=(x,z)=>new T.Vector3(root.position.x+cos*x+sin*z,0,root.position.z+cos*z-sin*x);
+  const local=(x,z)=>{
+   const a=x-root.position.x,b=z-root.position.z;
+   return {x:a*cos-b*sin,z:a*sin+b*cos};
+  };
+  // Reserve the footprint for foliage generation. The walkable doorway
+  // and the individual walls have their own collision test below.
+  obstacles.push({...root.position,r:5.8,interior:true});
+  const sign=label(title.en.toUpperCase(),5.8,.59);
+  sign.position.set(0,3.64,4.29);root.add(sign);
+  let cap;
+  blenderAsset(key).then(m=>{
+   if(m){root.add(m);root.userData.loaded=true;return;}
+   for(const [x,z,w,d] of [[0,-4,9,.22],[4.5,0,.2,8],[-4.5,0,.2,8],[3.1,4,2.8,.2],[-3.1,4,2.8,.2]]){
+    const part=new T.Mesh(new T.BoxGeometry(w,3.6,d),new T.MeshStandardMaterial({color:0xd39660}));
+    part.position.set(x,1.8,z);root.add(part);
+   }
+  });
+  roof.then(m=>{if(m){cap=m.clone();root.add(cap);}});
+  human(person).then(figure=>{
+   if(!figure)return;
+   const host=new T.Group();host.position.set(0,.066,i===1?-2.4:-2.63);
+   host.add(figure.model);figure.pose(.35,.2);root.add(host);
+   root.userData.host=true;
+  });
+  return {root,world,local,person,name,title,greeting,angle,i,facade:world(0,5.6),
+   cover(visible){if(cap)cap.visible=visible;}};
+ });
+ function directory(){
+  addresses.replaceChildren(...buildings.map(site=>{
+   const row=document.createElement('article'),text=document.createElement('strong'),button=document.createElement('button');
+   row.className='story';text.textContent=t(site.title);
+   button.textContent=t(words.visit);button.onclick=()=>visit(site);
+   row.append(text,button);return row;
+  }));
+ }
+ function nearby(player){
+  for(const site of buildings){
+   const {x,z}=site.local(player.x,player.z);
+   if(Math.abs(x)<4.4&&Math.abs(z)<4.05)return site;
+  }
+ }
+ function blocked(x,z,pad,walk){
+  for(const site of buildings){
+   if(Math.abs(x-site.root.position.x)>9||Math.abs(z-site.root.position.z)>9)continue;
+   const p=site.local(x,z),a=Math.abs(p.x);
+   if(a>4.63+pad||Math.abs(p.z)>4.14+pad)continue;
+   if(!walk||a>4.37-pad||p.z< -3.86+pad||(p.z>3.83-pad&&a>1.54-pad))return true;
+   if(site.i!==1&&(p.z<-.93+pad||a>3.44-pad&&site.i===2&&Math.abs(p.z-1.2)<.42+pad))return true;
+   if(site.i===1&&((p.x<-1.5+pad&&Math.abs(p.z-.25)<1.7+pad)||p.z< -1.97+pad))return true;
+  }
+  return false;
+ }
+ function open(site,message){
+  const body=document.getElementById('tradeChoices');
+  document.getElementById('tradeTitle').textContent=t(site.title);
+  document.getElementById('tradeCash').textContent=site.name+'  ·  ₹'+account.cash;
+  document.getElementById('tradeLine').textContent=t(message||site.greeting);
+  body.replaceChildren();
+  function choice(text,action,disabled=false,id=''){
+   const button=document.createElement('button');
+   button.textContent=text;button.disabled=disabled;button.dataset.choice=id;
+   button.onclick=()=>{
+    if(disabled||!button.isConnected)return;
+    const next=action();
+    save();open(site,next);
+   };
+   body.append(button);
+  }
+  const more=tr('Anything else?','और कुछ?','ଆଉ କିଛି?');
+  if(site.i===0){
+   for(const [key,name,cost] of [['meals',tr('Rice & dalma','चावल और दालमा','ଭାତ ଓ ଡାଲମା'),35],['bottles',tr('Water','पानी','ପାଣି'),10]]){
+    choice(t(name)+' · ₹'+cost+'  ('+stock[key]+'/9)',()=>{buy(account,stock,key,cost);return more;},stock[key]>=9||account.cash<cost,key);
+   }
+   choice(t(account.parcel?words.drop:tr('Take lunch to Saroj · +₹80','सरोज का टिफिन ले जाएँ · +₹80','ସରୋଜଙ୍କୁ ଟିଫିନ୍ ଦିଅନ୍ତୁ · +₹80')),
+    ()=>{account.parcel=true;return words.drop;},account.parcel,'parcel');
+  }else if(site.i===1){
+   choice(t(tr('Rest until dawn','सुबह तक आराम','ସକାଳ ଯାଏ ବିଶ୍ରାମ')),()=>{rest();return tr('Tea is ready. Good morning!','चाय तैयार है। सुप्रभात!','ଚା ତିଆରି। ସୁପ୍ରଭାତ!');},false,'sleep');
+   choice(t(tr('Where can I find work?','काम कहाँ मिलेगा?','କାମ କେଉଁଠି ମିଳିବ?')),()=>tr('Ask Lata about her tiffin delivery, or try Craft Courier.','लता से टिफिन का काम लो या शिल्प कूरियर खेलो।','ଲତାଙ୍କଠୁ ଟିଫିନ୍ ନିଅ ବା ଶିଳ୍ପ କୁରିଅର ଖେଳ।'));
+  }else{
+   if(account.parcel)choice(t(tr('Give Saroj lunch · +₹80','टिफिन दें · +₹80','ଟିଫିନ୍ ଦିଅନ୍ତୁ · +₹80')),()=>{
+    account.parcel=false;account.cash+=80;return tr('Just in time! Here’s ₹80.','सही समय पर! ये लो ₹80।','ଠିକ୍ ସମୟରେ! ଏଇ ନିଅ ₹80।');
+   },false,'deliver');
+   for(const key of types){
+    const price=account.damage[key]*2;
+    choice(t(ui[key])+' · '+(100-account.damage[key])+'%'+(price?' · ₹'+price:''),()=>{
+     repair(account,key);return tr('All fixed. Take care on the curves.','गाड़ी ठीक है। मोड़ पर संभलकर।','ଗାଡ଼ି ସଜଡ଼ା ହେଲା। ବୁଲାଣିରେ ଧୀରେ ଯାଅ।');
+    },!price||account.cash<price,key);
+   }
+  }
+  if(!dialog.open)dialog.showModal();
+ }
+ function update(eye,inside,time){
+  for(const site of buildings){
+   site.root.visible=site.root.position.distanceToSquared(eye)<245**2;
+   site.cover(site!==inside);
+  }
+  if(buildings.every(b=>b.root.userData.loaded&&b.root.userData.host))document.documentElement.dataset.market='ready';
+ }
+ return {buildings,directory,nearby,blocked,open,update};
+}

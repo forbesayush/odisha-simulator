@@ -28,15 +28,30 @@
     <p class="eyebrow" data-t="introLabel">An open-world driving adventure</p>
     <h1 id="title">Roads<br>of <em>Home.</em></h1>
     <p class="lead" data-t="introBody">Follow the road from Bhubaneswar’s market lanes to the tides of Chilika. Six stories are waiting along the way.</p>
+    <label class="character-picker"><span data-t="character">Character</span>
+      <select id="character"><option value="mousa" data-t="mousa">Mousa</option><option value="mousi" data-t="mousi">Mousi</option></select>
+    </label>
     <button class="primary" id="start" data-t="loading" disabled>Preparing the world…</button>
     <button class="subtle" id="explore" data-t="free" disabled>Free drive</button>
+    <button class="subtle" id="sandRun" data-t="beachRace" disabled>Puri Sand Sprint</button>
+    <button class="subtle" id="craftRun" data-t="craftRun" disabled>Craft Courier</button>
     <p class="error" id="error" role="alert" hidden></p>
   </section>
   <section id="hud" hidden>
+    <canvas id="dashboard" hidden></canvas>
+    <div id="quick"><button id="cameraMode" aria-label="Camera">C</button><button id="honk" aria-label="Horn">♫</button><button id="snap" aria-label="Photo">▣</button></div>
+    <div id="strip" hidden role="status"></div>
     <div class="objective card"><p id="chapter" class="eyebrow"></p><h2 id="mission"></h2><p id="goal"></p><p id="distance"></p></div>
+    <button id="wallet" class="card" type="button"></button>
     <div id="nearby" class="card" role="status" hidden></div>
     <div class="map card"><div class="maphead"><strong id="region"></strong><span id="clock">Dawn</span></div><canvas id="map" width="238" height="156" role="img" aria-label="Route map"></canvas></div>
-    <div class="speed card"><span id="speed">000</span><div id="driveStats"><small>KM/H</small><strong id="gear">N</strong></div><small id="vehicle"></small></div>
+    <div class="speed card"><span id="speed">000</span><div id="driveStats"><small>KM/H</small><strong id="gear">N</strong></div><small id="vehicle"></small><button id="switchCharacter" aria-keyshortcuts="H">Mousa</button></div>
+    <section class="survival card" aria-label="Survival">
+      <label><span data-t="food">Food</span><progress id="stat-food" max="100" value="100"></progress><span id="value-food">100%</span></label>
+      <label><span data-t="water">Water</span><progress id="stat-water" max="100" value="100"></progress><span id="value-water">100%</span></label>
+      <label><span data-t="stamina">Stamina</span><progress id="stat-stamina" max="100" value="100"></progress><span id="value-stamina">100%</span></label>
+      <div><button id="eat"><span data-t="eat">Eat</span> <span id="mealCount">2</span></button><button id="drink"><span data-t="drink">Drink</span> <span id="bottleCount">2</span></button><button id="gather" aria-keyshortcuts="F" data-t="collect">Gather / Rest</button></div>
+    </section>
     <p class="keys card" data-t="keys">WASD or arrows · Space brake · E interact · C camera · R recover</p>
     <div class="touch" aria-label="Driving controls">
       <div><button data-key="ArrowLeft" aria-label="Steer left">◀</button><button data-key="ArrowRight" aria-label="Steer right">▶</button></div>
@@ -44,8 +59,46 @@
       <div><button data-key="Space" aria-label="Brake">■</button><button data-key="ArrowDown" aria-label="Reverse">▼</button><button data-key="ArrowUp" aria-label="Accelerate">▲</button></div>
     </div>
   </section>
-  <aside class="cut" id="cut" hidden aria-live="polite"><div><p class="eyebrow" id="cutName"></p><p id="dialogue"></p></div><button id="next" data-t="next">Continue</button><button id="skip" data-t="skip">Skip</button></aside>
-  <dialog id="journal"><div class="journalhead"><h2 data-t="journal">Journal</h2><button id="close" data-t="close">Close</button></div><h3 data-t="stories">Stories</h3><div id="stories"></div><div class="landmarkhead"><h3 data-t="landmarks">Landmarks</h3><span id="landmarkCount"></span></div><div id="landmarks"></div></dialog>
+  <aside class="cut" id="cut" hidden role="region" aria-labelledby="cutName">
+    <header><span id="cutName"></span><span id="sceneStep"></span></header>
+    <div id="cutPanel">
+      <div aria-live="polite" aria-atomic="true">
+        <p id="speaker"></p>
+        <p id="dialogue"></p>
+      </div>
+      <nav><button id="skip" data-t="skip">Skip</button><button id="autoScene">Auto</button><button id="next">Continue</button></nav>
+    </div>
+  </aside>
+  <dialog id="journal"><div class="journalhead"><h2 data-t="journal">Journal</h2><button id="close" data-t="close">Close</button></div><section id="conditions">
+   <label><span data-t="forecast">Weather</span><select id="forecast">
+    <option data-t="cycleSky" value="auto"></option><option data-t="blueSky" value="clear"></option><option data-t="fogSky" value="mist"></option><option data-t="rainSky" value="rain"></option><option data-t="stormSky" value="thunder"></option>
+   </select></label>
+   <label><span data-t="voices">Voices</span><select id="voices">
+    <option data-t="natural" value="device"></option><option data-t="field" value="field"></option><option data-t="legacy" value="classic"></option>
+   </select></label>
+   <label class="safety"><input type="checkbox" id="flashes"><span data-t="lightning">Lightning</span></label>
+   <p data-t="voiceHint"></p>
+   <div id="outings"><h3 data-t="free">Free Roam</h3><div class="garageRow">
+    <button id="fishing" data-t="fishing"></button><button id="paddies" data-t="paddies"></button><button id="busTrip" data-t="busTrip"></button>
+   </div></div>
+   <h3 data-t="bulletins"></h3>
+   <div class="garageRow"><button id="odiaNews">News18 Odia · ଓଡ଼ିଆ</button><button id="hindiNews">DD News · हिन्दी</button></div>
+   <p data-t="streamHint"></p>
+  </section><section id="garage"><h3 data-t="garage">Garage</h3>
+    <button id="quitSprint" hidden data-t="quit"></button><div class="garageRow"><button data-body="touring-car" data-t="hatch">City hatch</button><button data-body="ghats-suv" data-t="suv">Ghats SUV</button></div>
+    <div class="garageRow" id="paints"></div><p data-t="lookHelp"></p>
+    <h3 data-t="passport">Odisha passport</h3><div id="passport"></div><p id="bestSand"></p></section>
+  <h3 data-t="district"></h3><div id="addresses"></div><h3 data-t="stories">Stories</h3><div id="stories"></div><div class="landmarkhead"><h3 data-t="landmarks">Landmarks</h3><span id="landmarkCount"></span></div><div id="landmarks"></div></dialog>
+  <aside id="television" hidden>
+    <div><a target="_blank" rel="noopener" id="watch"></a><button id="stopNews" data-t="close">Close</button></div>
+    <div id="broadcast"></div>
+  </aside>
+  <dialog id="trade" aria-labelledby="tradeTitle">
+    <form method="dialog"><button class="leave" data-t="close">Close</button></form>
+    <span class="eyebrow" id="tradeCash"></span>
+    <h2 id="tradeTitle"></h2><p id="tradeLine" aria-live="polite"></p>
+    <div id="tradeChoices"></div>
+  </dialog>
   <dialog id="discovery" aria-labelledby="discoveryName"><p class="eyebrow" data-t="discovered">Landmark discovered</p><h2 id="discoveryName"></h2><p id="discoveryBody"></p><button class="primary" id="discoveryClose" data-t="keepExploring">Keep exploring</button></dialog>
 </main>
 <script type="module">

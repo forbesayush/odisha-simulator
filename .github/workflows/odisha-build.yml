@@ -1,0 +1,106 @@
+name: Build Odisha Survival
+
+on:
+  push:
+    branches: [odisha-survival]
+    paths:
+      - '.github/workflows/odisha-build.yml'
+      - 'art/**'
+      - 'engine/**'
+      - '_game/**'
+      - 'ci/verify-packaged-game.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test and build Rust
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo test --manifest-path engine/Cargo.toml
+          cargo build --manifest-path engine/Cargo.toml --release --target wasm32-unknown-unknown
+          cp engine/target/wasm32-unknown-unknown/release/odisha_survival.wasm _game/survival_core.wasm
+      - name: Verify pinned CC0 scenery sources
+        run: |
+          bash art/fetch-scenery.sh
+          bash art/people.sh
+      - name: Export Blender models
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender ffmpeg python3-numpy espeak-ng fonts-noto-core
+          python3 art/voices.py
+          python3 art/field_audio.py
+          cp /usr/share/fonts/truetype/noto/NotoSansOriya-Regular.ttf _game/assets/odia.ttf
+          cp /usr/share/doc/fonts-noto-core/copyright _game/assets/Noto-credits.txt
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python art/build_odisha.py -- --output _game/assets/blender
+          test -s _game/assets/blender/odisha-asset-library.blend
+          test -s _game/assets/blender/coastal-scenery.glb
+          for model in ama-city-bus auto-rickshaw officer ghats-suv mousa mousi scooty motorbike touring-car cow deer dog wayfinding-sign babu mili saroj rina lata prakash; do
+            test -s "_game/assets/blender/$model.glb"
+          done
+          mv _game/assets/blender/odisha-asset-library.blend odisha-asset-library.blend
+          sed -i '/<head>/a\<meta name="odisha-build" content="rust-blender">' _game/index.html
+      - name: Package licensed PBR textures
+        run: |
+          bash art/fetch-textures.sh _game/assets/surfaces
+          sed -i '/<head>/a\<meta name="odisha-surfaces" content="pbr">' _game/index.html
+      - name: Verify survival rules match in WebAssembly and JavaScript
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          import { survivalMeter } from './_game/survival-rules.js';
+          const { instance } = await WebAssembly.instantiate(await readFile('_game/survival_core.wasm'));
+          for (const meter of [0, 1, 2]) for (const value of [0, 20, 98, 100]) {
+            for (const motion of [0, 0.7, 1]) for (const running of [0, 1]) {
+              for (const storm of [0, 0.8]) for (const dt of [0.016, 2, 90]) {
+                const args = [value, motion, running, storm, dt, meter];
+                assert.equal(instance.exports.survival_meter(...args), survivalMeter(...args));
+              }
+            }
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: odisha-survival-browser
+          path: |
+            _game/
+            serve.mjs
+            README.md
+            PRD.md
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: odisha-blender-project
+          path: odisha-asset-library.blend
+          if-no-files-found: error
+  verify:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: odisha-survival-browser
+          path: extracted/browser
+      - uses: actions/download-artifact@v4
+        with:
+          name: odisha-blender-project
+          path: extracted/blender
+      - name: Verify the packaged game in Chromium
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+          ODISHA_ART_EDITION: '1'
+        run: |
+          node ci/check-roads.mjs
+          node ci/verify-packaged-game.mjs extracted

@@ -1,10 +1,37 @@
 import * as T from 'three';
-import {asset,label,point,yawAt,busStops,length} from './world.js';
+import {human} from './stride.js';
+import {asset,blenderAsset,label,point,yawAt,busStops,length} from './world.js';
 import {busMotion} from './driving.js';
+import {walkSpeed,runSpeed} from './exploration.js';
 const S=(c,extra={})=>new T.MeshStandardMaterial({color:c,roughness:.7,...extra});
 const G={box:new T.BoxGeometry(1,1,1),wheel:new T.CylinderGeometry(1,1,1,20),ball:new T.IcosahedronGeometry(1,1)};
 const tire=S(0x222927),steel=S(0xa7a89a,{metalness:.35}),glass=S(0x325254,{metalness:.12,roughness:.2});
 const headlight=S(0xffebbd,{emissive:0x80552e}),taillight=S(0xa72c27,{emissive:0x420905});
+let fabricMaps=null;
+function applyFabric(model){
+ if(document.querySelector('meta[name="odisha-surfaces"]')?.content!=='pbr')return;
+ if(!fabricMaps){
+  const loader=new T.TextureLoader();
+  fabricMaps=['diff','nor_gl','rough'].map(type=>{
+   const texture=loader.load('./assets/surfaces/terlenka_'+type+'_1k.jpg');
+   texture.wrapS=texture.wrapT=T.RepeatWrapping;
+   texture.repeat.set(3,3);
+   texture.anisotropy=4;
+   if(type==='diff')texture.colorSpace=T.SRGBColorSpace;
+   return texture;
+  });
+ }
+ model.traverse(node=>{
+  if(!node.isMesh||!node.geometry.attributes.uv)return;
+  const materials=Array.isArray(node.material)?node.material:[node.material];
+  for(const material of materials){
+   if(!/cotton|trousers/i.test(material.name))continue;
+   [material.map,material.normalMap,material.roughnessMap]=fabricMaps;
+   material.normalScale.set(.55,.55);
+   material.needsUpdate=true;
+  }
+ });
+}
 function mesh(group,geom,material,x,y,z,a,b,c){
  const node=new T.Mesh(geom,material);node.position.set(x,y,z);node.scale.set(a,b,c);group.add(node);return node;
 }
@@ -19,10 +46,30 @@ function shadow(scene,x,z,w,l){
 function wheel(group,x,z,radius){
  const pivot=new T.Group();pivot.position.set(x,radius,z);group.add(pivot);
  const spin=new T.Group();pivot.add(spin);
- const rubber=mesh(spin,G.wheel,tire,0,0,0,radius,.3,radius);rubber.rotation.z=Math.PI/2;
- const rim=mesh(spin,G.wheel,steel,x<0?-.159:.159,0,0,radius*.62,.025,radius*.62);rim.rotation.z=Math.PI/2;
- for(const i of [-1,1])box(spin,tire,x<0?-.18:.18,0,0,.025,.08,radius*1.1).rotation.x=i*Math.PI/4;
+ const rubber=new T.Mesh(new T.TorusGeometry(radius*.765,radius*.235,10,36),tire);
+ rubber.rotation.y=Math.PI/2;rubber.scale.z=1.42;spin.add(rubber);
+ const outward=x===0?[-1,1]:[Math.sign(x)];
+ const rim=mesh(spin,G.wheel,steel,0,0,0,radius*.61,.157,radius*.61);rim.rotation.z=Math.PI/2;
+ for(const side of outward){
+  const disc=mesh(spin,G.wheel,tire,side*.088,0,0,radius*.52,.015,radius*.52);disc.rotation.z=Math.PI/2;
+  for(let j=0;j<6;j++){
+   const t=j*Math.PI/3;
+   box(spin,steel,side*.102,radius*.3*Math.cos(t),radius*.3*Math.sin(t),.02,radius*.52,radius*.092).rotation.x=t+.16;
+  }
+  mesh(spin,G.ball,steel,side*.116,0,0,.024,radius*.15,radius*.15);
+ }
  return {pivot,spin,z};
+}
+function indicators(parent,x,y,front,rear,w){
+ const lights=[];
+ for(const side of [-1,1]){
+  const lamp=new T.MeshBasicMaterial({color:0xffad22,toneMapped:false});
+  for(const z of [front,rear]){
+   const bulb=box(parent,lamp,-side*x,y,z,w,w*.42,.034);
+   bulb.visible=false;lights.push({bulb,side});
+  }
+ }
+ return signal=>{for(const {bulb,side} of lights)bulb.visible=signal===side;};
 }
 export function makeCar(scene){
  const root=new T.Group(),shell=new T.Group();root.add(shell);scene.add(root);
@@ -38,8 +85,48 @@ export function makeCar(scene){
   box(fallback,headlight,x,.73,2.16,.44,.2,.04);
   box(fallback,taillight,x,.73,-2.16,.44,.18,.045);
  }
+ const oldBody=fallback.children.slice();
+ const plate=label('OD 02 AC 1086',.73,.185);
+ plate.position.set(0,.59,-2.248);plate.rotation.y=Math.PI; shell.add(plate);
+ const blink=indicators(shell,.749,.706,2.202,-2.218,.117);
+ const brakes=[];
+ for(const sign of [-1,1]){
+  const brake=taillight.clone();
+  box(shell,brake,sign*.60,.66,-2.201,.38,.067,.06);
+  brakes.push(brake);
+  box(shell,steel,sign*.794,1.155,-.09,.042,.55,.083);
+  box(shell,tire,sign*.934,.575,0,.036,.041,1.74);
+ }
+ const dents=new T.Group();shell.add(dents);
+ for(let i=0;i<9;i++){
+  const line=box(dents,i%2?tire:steel,(i-4)*.093,.55+.033*Math.sin(i),2.199,.018,.105+.028*(i%4),.026);
+  line.rotation.z=.54;
+ }
+ 
  let wheelset=[wheel(fallback,-.91,1.31,.37),wheel(fallback,.91,1.31,.37),wheel(fallback,-.91,-1.31,.37),wheel(fallback,.91,-1.31,.37)];
- asset('car').then(model=>{
+ let selected='touring-car',colour=0xc44028;
+ const bodies=new Map(),enamels=[];
+ function repaint(style,paint){
+  selected=style;colour=paint;
+  for(const [id,model] of bodies)model.visible=id===selected||(!bodies.has(selected)&&id==='touring-car');
+  for(const enamel of enamels)enamel.color.setHex(colour);
+ }
+ const receive=(id,model)=>{
+  if(!model)return;
+  oldBody.forEach(part=>{part.visible=false;});
+  model.traverse(o=>{
+   if(!o.isMesh||!o.material.name.includes('Touring'))return;
+   o.material=o.material.clone();
+   o.material.roughness=.25;o.material.metalness=.28;
+   enamels.push(o.material);
+  });
+  bodies.set(id,model);shell.add(model);repaint(selected,colour);
+  if(bodies.size===2)document.documentElement.dataset.fleet='ready';
+ };
+ blenderAsset('ghats-suv').then(model=>receive('ghats-suv',model));
+ blenderAsset('touring-car').then(async touring=>{
+  if(touring){receive('touring-car',touring);return;}
+  const model=await asset('car');
   if(!model)return;
   const former=[];
   model.traverse(n=>{if(/^wheel-(front|back)/.test(n.name))former.push(n);});
@@ -54,9 +141,14 @@ export function makeCar(scene){
  });
  return {
   root,
+  repaint,
   update(car,dt,visible=true){
    shade.visible=visible;
    if(!visible)return;
+   blink(car.blink);
+   dents.visible=car.damage>12;
+   for(const light of brakes)light.emissiveIntensity=car.braking>.2?5:.54;
+   shell.scale.z=1-(car.damage||0)*.00085;
    root.position.set(car.x,.055,car.z);root.rotation.y=car.yaw;
    shade.position.x=car.x;shade.position.z=car.z;shade.rotation.z=car.yaw;
    shell.rotation.x=T.MathUtils.damp(shell.rotation.x,-T.MathUtils.clamp(car.ax*.011,-.09,.09),5,dt);
@@ -82,31 +174,47 @@ export function makeBus(scene){
   box(root,taillight,side*1.03,1,-4.84,.38,.25,.07);
   const mirror=box(root,dark,side*1.66,2.49,4.32,.23,.34,.2);mirror.rotation.y=side*.22;
  }
+ const coachFallback=root.children.slice();
+ blenderAsset('ama-city-bus').then(body=>{
+  if(!body)return;
+  root.add(body);coachFallback.forEach(item=>item.visible=false);
+  document.documentElement.dataset.coach='ready';
+ });
  const door=new T.Group();door.position.set(1.52,1.89,3.15);root.add(door);
  box(door,dark,0,0,0,.10,2.20,1.27);box(door,glass,.065,.3,0,.045,1.1,1.02);
- const front=label('AMA BUS  •  01',2.54,.47);front.position.set(0,2.98,4.85);root.add(front);
+ const front=label('AMA BUS  •  PURI',2.54,.47);front.position.set(0,2.98,4.85);root.add(front);
  const back=label('ଆମ ବସ୍',1.5,.44);back.rotation.y=Math.PI;back.position.set(0,1.44,-4.85);root.add(back);
  const wheels=[wheel(root,-1.29,2.94,.57),wheel(root,1.29,2.94,.57),wheel(root,-1.29,-2.96,.57),wheel(root,1.29,-2.96,.57)];
+ for(const w of wheels)w.pivot.position.x=Math.sign(w.pivot.position.x)*1.39;
+ for(const side of [-1,1]){
+  const badge=label('ଆମ ବସ୍  •  AMA BUS',2.86,.52);
+  badge.position.set(1.49*side,1.042,0);badge.rotation.y=side*Math.PI/2;root.add(badge);
+ }
  const shade=shadow(scene,0,0,5.1,12);
+ let lane=-3.05;
  const stops=busStops.map(x=>x*length);
  let bus={distance:length*.073,stopIndex:0,dwell:0,speed:0},spin=0;
  const apply=dt=>{
-  const t=bus.distance/length,p=point(t,bus.dwell>0?-5.5:-3.05);
+  const t=bus.distance/length;
+  const remaining=(stops[bus.stopIndex]-bus.distance+length)%length;
+  const pullIn=bus.dwell>0?1:1-T.MathUtils.smoothstep(remaining,2,21);
+  lane=T.MathUtils.damp(lane,-3.05-2.45*pullIn,bus.dwell?4:1.18,dt);
+  const p=point(t,lane);
   root.position.copy(p);root.position.y=.058;root.rotation.y=yawAt(t);
   shade.position.x=p.x;shade.position.z=p.z;shade.rotation.z=root.rotation.y;
-  door.position.z=T.MathUtils.damp(door.position.z,bus.dwell>0?2.1:3.15,5,dt);
+  door.position.z=T.MathUtils.damp(door.position.z,bus.dwell>.7?1.75:3.15,5,dt);
   spin=(spin+bus.speed*dt/.57)%(2*Math.PI);
   wheels.forEach(w=>{w.spin.rotation.x=spin;});
  };
  apply(0);
  return {
-  root,get speed(){return bus.speed;},get stopped(){return bus.dwell>0;},
-  update(dt,car){
+  root,shade,get progress(){return bus.distance/length;},get speed(){return bus.speed;},get stopped(){return bus.dwell>0;},
+  update(dt,car,queued=false){
    const ahead=new T.Vector3(Math.sin(root.rotation.y),0,Math.cos(root.rotation.y));
    const delta=new T.Vector3(car.x-root.position.x,0,car.z-root.position.z);
    const axial=delta.dot(ahead),cross=Math.abs(delta.x*ahead.z-delta.z*ahead.x);
-   if(!bus.dwell&&axial>0&&axial<13&&cross<2.65){bus.speed=0;}
-   else{bus=busMotion(bus.distance,bus.stopIndex,bus.dwell,dt,stops,length);}
+   const traffic=queued||(axial>0&&axial<29&&cross<2.65);
+   bus=busMotion(bus.distance,bus.stopIndex,bus.dwell,dt,stops,length,bus.speed,traffic);
    apply(dt);
   }
  };
@@ -119,7 +227,9 @@ function limb(parent,x,y,z,material,w,h,d){
  box(p,material,0,-h/2,0,w,h,d);return p;
 }
 export function pedestrians(scene){
- return Array.from({length:18},(_,i)=>{
+ const villageRoutes=[[-299,-67,-274,-67],[18,54,74,54],[-290,362,-267,362],[506,163,535,163],
+  [30,86,68,86],[29,126,67,126]];
+ return Array.from({length:36},(_,i)=>{
   const root=new T.Group(),shade=i%2===0?.94:1.06;root.scale.setScalar(shade);scene.add(root);
   const top=cloth[i%cloth.length],face=skin[i%skin.length];
   box(root,top,0,1.02,0,.46,.6,.25);
@@ -129,25 +239,50 @@ export function pedestrians(scene){
   legs.forEach(p=>box(p,shoes,0,-.69,.054,.17,.13,.26));
   const arms=[limb(root,-.275,1.27,0,top,.14,.43,.16),limb(root,.275,1.27,0,top,.14,.43,.16)];
   arms.forEach(p=>box(p,face,0,-.45,0,.11,.16,.12));
-  return {root,update(time){
+  const simple=root.children.slice();
+  let rig;
+  human(['babu','mili','saroj','rina','lata','prakash'][i%6]).then(figure=>{
+   if(!figure)return;
+   simple.forEach(part=>part.visible=false);
+   rig=figure;applyFabric(rig.model);root.add(rig.model);
+  });
+  return {root,update(time,eye){
+   const local=i>=18?villageRoutes[(i-18)%villageRoutes.length]:null;
    const center=[.035,.112,.206,.345,.478,.634][i%6];
    const wave=Math.sin(time*.055+i);
    const t=center+wave*.012;
-   const p=point(t,i%2?10.2:-10.3);p.y=.06+Math.abs(Math.sin(time*4.5+i))*.04;
-   root.position.copy(p);root.rotation.y=yawAt(t)+(Math.cos(time*.055+i)<0?Math.PI:0);
+   const p=local
+    ?new T.Vector3(T.MathUtils.lerp(local[0],local[2],(wave+1)*.5),0,local[1]+(i%3-1)*1.6)
+    :point(t,i%2?10.2:-10.3);
+   p.y=.06+Math.abs(Math.sin(time*4.5+i))*.04;
+   root.position.copy(p);root.rotation.y=(local?Math.PI*.5:yawAt(t))+(Math.cos(time*.055+i)<0?Math.PI:0);
+   root.visible=!eye||eye.distanceToSquared(p)<110*110;
+   if(!root.visible)return;
+   if(rig){
+    rig.pose(time*5.18+i,Math.min(1,Math.abs(Math.cos(time*.055+i))*1.7));
+    return;
+   }
    const stride=Math.sin(time*4.5+i)*.37;
    legs[0].rotation.x=stride;legs[1].rotation.x=-stride;arms[0].rotation.x=-stride*.67;arms[1].rotation.x=stride*.67;
   }};
  });
 }
 
-function traveler(root,seated){
- const model=new T.Group(),shirt=S(0xd68d51),pants=S(0x34484c),skin=S(0x9f694b),helmet=S(0x202a2d);
+function traveler(root,seated,character){
+ const mousi=character==='mousi';
+ const model=new T.Group(),shirt=S(mousi?0x955a91:0xd68d51),pants=S(mousi?0x233b50:0x34484c);
+ const skin=S(mousi?0xb47b56:0x9f694b),helmet=S(mousi?0xeedabb:0x202a2d),hair=S(0x28201b);
  root.add(model);
  model.position.set(0,seated?1.01:.92,seated?-.25:0);
  box(model,shirt,0,.25,0,.44,.53,.27);
  mesh(model,G.ball,seated?helmet:skin,0,.66,.035,.17,.22,.17);
  if(seated)box(model,glass,0,.65,.167,.26,.10,.058);
+ else{
+  mesh(model,G.ball,hair,0,.775,-.016,.17,.115,.17);
+  if(mousi)mesh(model,G.ball,hair,0,.58,-.12,.08,.22,.072);
+  for(const x of [-.05,.05])mesh(model,G.ball,hair,x,.685,.179,.014,.017,.012);
+ }
+ if(mousi)box(model,pants,.13,.25,.149,.095,.48,.027).rotation.z=-.42;
  const legs=[],arms=[];
  for(const side of [-1,1]){
   const leg=new T.Group(),arm=new T.Group();
@@ -164,6 +299,13 @@ function traveler(root,seated){
  return {model,legs,arms};
 }
 
+export function makeStoryPerson(parent,color,isWoman){
+ const figure=traveler(parent,false,isWoman?'mousi':'mousa');
+ const shirt=figure.model.children[0].material;
+ shirt.color.setHex(color);
+ return figure;
+}
+
 export function makeTraveler(scene){
  const root=new T.Group();scene.add(root);
  const scooter=new T.Group();root.add(scooter);
@@ -175,30 +317,110 @@ export function makeTraveler(scene){
  box(scooter,steel,0,1.22,.66,.76,.062,.071);
  box(scooter,headlight,0,1.09,.765,.25,.14,.10);
  box(scooter,taillight,0,.69,-.97,.26,.104,.096);
- const front=wheel(scooter,0,.69,.27),back=wheel(scooter,0,-.68,.27);
+ const scooterBody=scooter.children.slice();
+ const blenderScooty=blenderAsset('scooty');
+ const front=wheel(scooter,0,.63,.256),back=wheel(scooter,0,-.63,.245);
  for(const item of [front,back])item.spin.scale.x=.53;
- traveler(scooter,true);
+ blenderScooty.then(model=>{
+  if(!model)return;
+  scooterBody.forEach(part=>{part.visible=false;});
+  model.traverse(part=>{if(/^(Tire|Hub)/.test(part.name))part.visible=false;});
+  const plate=label('OD 02 CP 2136',.23,.065);plate.position.set(0,.507,-.877);plate.rotation.y=Math.PI;
+  scooter.add(model,plate);document.documentElement.dataset.scooty='city110';
+ });
+ const bike=new T.Group();root.add(bike);
+ const bikePaint=S(0xb04d33,{metalness:.35,roughness:.32});
+ box(bike,steel,0,.54,-.06,.28,.19,1.21);
+ mesh(bike,G.ball,bikePaint,0,.91,.10,.29,.21,.46);
+ box(bike,tire,0,1.0,-.45,.32,.11,.64);
+ box(bike,steel,0,.99,.67,.62,.05,.06);
+ mesh(bike,G.ball,headlight,0,.92,.82,.13,.12,.095);
+ box(bike,taillight,0,.80,-.88,.21,.10,.06);
+ const bikeBody=bike.children.slice();
+ const bikeFront=wheel(bike,0,.75,.34),bikeBack=wheel(bike,0,-.75,.34);
+ for(const item of [bikeFront,bikeBack])item.spin.scale.x=.48;
+ blenderAsset('motorbike').then(model=>{
+  if(!model)return;
+  bikeBody.forEach(part=>{part.visible=false;});
+  const plate=label('OD 13  7024',.247,.07);
+  plate.position.set(0,.748,-.956);plate.rotation.y=Math.PI;
+  bike.add(model,plate);
+ });
+ const bikeLamps=indicators(bike,.134,.84,.837,-.882,.073);
+ const scooterLamps=indicators(scooter,.132,.64,.621,-.84,.066);
+ const riderRig=new T.Group();root.add(riderRig);
+ const riders={mousa:traveler(riderRig,true,'mousa'),mousi:traveler(riderRig,true,'mousi')};
  const walker=new T.Group();root.add(walker);
- const person=traveler(walker,false),shade=shadow(scene,0,0,2.2,3.4);
+ const walkers={mousa:traveler(walker,false,'mousa'),mousi:traveler(walker,false,'mousi')};
+ walker.name='Walking avatars';
+ for(const [id,figure] of Object.entries(walkers))figure.model.userData.character=id;
+ const names={};
+ for(const id of Object.keys(walkers)){
+  const c=document.createElement('canvas');c.width=256;c.height=64;
+  const dc=c.getContext('2d');
+  dc.fillStyle='#131e1c';dc.fillRect(12,5,232,50);
+  dc.font='bold 30px system-ui';dc.fillStyle='#fff4d9';dc.textAlign='center';
+  dc.fillText(id==='mousa'?'Mousa':'Mousi',128,39);
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+  const tag=new T.Sprite(new T.SpriteMaterial({map,transparent:true}));
+  tag.scale.set(.85,.213,1);walker.add(tag);names[id]=tag;
+ }
+ const blenderWalkers={};
+ for(const id of Object.keys(walkers))human(id).then(figure=>{
+  if(!figure)return;
+  const {model}=figure;
+  applyFabric(model);
+  model.visible=false;model.userData.character=id;
+  walker.add(model);blenderWalkers[id]=figure;
+ });
+ const shade=shadow(scene,0,0,2.2,3.4);
  return {
-  update(state,mode,visible,dt){
+  root,
+  update(state,mode,visible,dt,character,showName){
    root.visible=shade.visible=visible;
    if(!visible)return;
    const walking=mode==='walk';
    root.position.set(state.x,.055,state.z);root.rotation.y=state.yaw;
    shade.position.x=state.x;shade.position.z=state.z;shade.rotation.z=state.yaw;
-   walker.visible=walking;scooter.visible=!walking;
-   if(walking){
-    const strength=Math.min(1,Math.abs(state.speed)/3.4);
-    const sway=Math.sin(state.wheel)*.66*strength;
-    person.legs[0].rotation.x=sway;person.legs[1].rotation.x=-sway;
-    person.arms[0].rotation.x=-sway*.62;person.arms[1].rotation.x=sway*.62;
-    person.model.position.y=.92+Math.abs(sway)*.068;
-   }else{
-    scooter.rotation.z=T.MathUtils.damp(scooter.rotation.z,T.MathUtils.clamp(state.steer*state.speed*.08,-.29,.29),6,dt);
-    front.pivot.rotation.y=state.steer;
-    front.spin.rotation.x=back.spin.rotation.x=state.wheel;
+   walker.visible=walking;scooter.visible=mode==='scooter';bike.visible=mode==='bike';
+   riderRig.visible=!walking;
+   for(const id of Object.keys(walkers)){
+    const visual=blenderWalkers[id];
+    const shown=id===character;
+    walkers[id].model.visible=shown&&!visual;
+    if(visual){
+     const group=walking?walker:riderRig;
+     if(visual.model.parent!==group)group.add(visual.model);
+     visual.model.visible=shown;
+     if(shown)visual.pose(state.wheel,Math.min(1,(state.gaitSpeed||0)/walkSpeed),
+      T.MathUtils.smoothstep(state.gaitSpeed||0,walkSpeed,runSpeed),!walking);
+    }
+    names[id].position.set(0,2.05,0);names[id].visible=walking&&shown&&showName;
+    riders[id].model.visible=shown&&!visual;
+    if(walking&&shown){
+     const person=walkers[id];
+     const strength=Math.min(1,(state.gaitSpeed??0)/walkSpeed);
+     const sway=Math.sin(state.wheel)*.66*strength;
+     person.legs[0].rotation.x=sway;person.legs[1].rotation.x=-sway;
+     person.arms[0].rotation.x=-sway*.62;person.arms[1].rotation.x=sway*.62;
+     person.model.position.y=.92+Math.abs(sway)*.068;
+
+    }
+   }
+   if(!walking){
+    const ridingBike=mode==='bike';
+    const chassis=ridingBike?bike:scooter;
+    (ridingBike?bikeLamps:scooterLamps)(state.blink);
+    const steerWheel=ridingBike?bikeFront:front;
+    const rearWheel=ridingBike?bikeBack:back;
+    const lean=ridingBike?.41:.31;
+    chassis.rotation.z=T.MathUtils.damp(chassis.rotation.z,T.MathUtils.clamp(-state.steer*state.speed*.08,-lean,lean),6,dt);
+    riderRig.rotation.z=chassis.rotation.z;
+    riderRig.position.set(0,ridingBike?.08:-.142,ridingBike?-.10:.047);
+    steerWheel.pivot.rotation.y=state.steer;
+    steerWheel.spin.rotation.x=rearWheel.spin.rotation.x=state.wheel;
    }
   },
  };
 }
+
