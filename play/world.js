@@ -178,6 +178,9 @@ function ribbon(scene,curve,width,y,color,steps=720,pack){
  scene.add(new T.Mesh(g,surfaceMaterial(color,{side:T.DoubleSide},pack)));
 }
 const connectors=[
+ {width:5.4,curve:new T.CatmullRomCurve3([V(-207,0,-131),V(-120,0,-126),V(82,0,-122),V(295,0,-66),point(.385)])},
+ {width:4.6,curve:new T.CatmullRomCurve3([point(.178),V(44,0,-196),V(82,0,-122),V(114,0,-8),V(166,0,103),V(81,0,189),V(-72,0,244)])},
+ {width:4,curve:new T.CatmullRomCurve3([V(-326,0,-69),V(-341,0,-11),V(-237,0,9),V(-143,0,8),V(-120,0,-126)])},
  {width:5,curve:new T.CatmullRomCurve3([point(.10),V(-207,0,-131),V(-143,0,8),V(-14,0,85),V(166,0,103),V(273,0,172),point(.52)])},
  {width:4,curve:new T.CatmullRomCurve3([point(.975),V(-439,0,-210),V(-373,0,-110),V(-326,0,-69),V(-252,0,-67),V(-156,0,-30)])},
  {width:3.5,curve:new T.CatmullRomCurve3([V(12,0,87),V(5,0,59),V(14,0,54),V(78,0,54),V(91,0,74),V(95,0,99)])},
@@ -190,7 +193,7 @@ const gripCellSize=16;
 const gripCells=new Map();
 for(const {width,samples:points} of [{width:wide,samples},...surveyPaths]){
  for(const {x,z} of points){
-  const entry={x,z,radiusSquared:width*width};
+  const entry={x,z,radiusSquared:width**2};
   for(let col=Math.floor((x-width)/gripCellSize);col<=Math.floor((x+width)/gripCellSize);col++){
    for(let row=Math.floor((z-width)/gripCellSize);row<=Math.floor((z+width)/gripCellSize);row++){
     const key=col+','+row,bucket=gripCells.get(key);
@@ -220,8 +223,8 @@ function road(scene){
 
  connectors.forEach(({width,curve},i)=>{
   const steps=Math.ceil(curve.getLength()/4);
-  ribbon(scene,curve,width+1.1,.019+i*.001,0xa2885e,steps);
-  ribbon(scene,curve,width,.027+i*.001,0x716d59,steps,'coast_sand_05');
+  ribbon(scene,curve,width+1.1,.018+i*.0006,0xa2885e,steps);
+  ribbon(scene,curve,width,.026+i*.0006,0x716d59,steps,'coast_sand_05');
  });
  for(let i=0;i<76;i++){
   const t=i/76;

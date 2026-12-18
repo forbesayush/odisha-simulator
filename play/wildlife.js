@@ -49,22 +49,25 @@ function animal(scene,kind,scale){
 }
 
 const habitats=[
- {kind:'cow',x:-361,z:95,count:4,rx:18,rz:10,scale:1.18},
+ {kind:'cow',x:-361,z:95,count:4,rx:18,rz:10,scale:1.02},
  {kind:'deer',x:-172,z:217,count:4,rx:22,rz:16,scale:1.01},
- {kind:'dog',x:50,z:57,count:2,rx:23,rz:2.3,scale:.55},
+ {kind:'dog',x:-107,z:-118,count:2,rx:9,rz:2,scale:1},
+ {kind:'dog',x:50,z:57,count:2,rx:23,rz:2.3,scale:1},
 ];
 
 export function makeWildlife(scene){
  const herd=habitats.flatMap(({kind,x,z,count,rx,rz,scale})=>Array.from({length:count},(_,i)=>({
   ...animal(scene,kind,scale*(.87+i*.064)),x,z,rx,rz,phase:i/count*Math.PI*2,kind,
  })));
- for(const {kind} of habitats)blenderAsset(kind).then(model=>{
+ let ready=0;
+ for(const kind of new Set(habitats.map(h=>h.kind)))blenderAsset(kind).then(model=>{
   if(!model)return;
-  for(const {root} of herd.filter(member=>member.kind===kind)){
-   root.children.forEach(part=>{part.visible=false;});
-   const visual=model.clone();
-   if(kind==='dog')visual.scale.setScalar(1.65);
-   root.add(visual);
+  for(const member of herd.filter(member=>member.kind===kind)){
+   const {root}=member,visual=model.clone(),joint=key=>visual.getObjectByName(kind+key);
+   const legs=[0,1,2,3].map(i=>joint('Leg'+i)),tail=joint('Tail'),neck=joint('Neck');
+   if(!legs.every(Boolean)||!tail||!neck)continue;
+   root.clear();root.add(visual);Object.assign(member,{legs,tail,neck});
+   document.documentElement.dataset.herd=String(++ready);
   }
  });
  return {
@@ -73,14 +76,18 @@ export function makeWildlife(scene){
     const {root,neck,tail,legs,x,z,rx,rz,phase,kind}=member;
     const orbit=time*(kind==='dog'?.068:.041)+phase;
     const px=x+Math.sin(orbit)*rx,pz=z+Math.cos(orbit)*rz;
-    root.position.set(px,.09,pz);
+    const ds=member.spawned?Math.hypot(px-root.position.x,pz-root.position.z):0;
+    member.spawned=true;
+    member.step=((member.step||0)+ds*(kind==='dog'?6.4:4.1)/root.scale.x)%(2*Math.PI);
+    root.position.set(px,.018,pz);
     root.rotation.y=Math.atan2(Math.cos(orbit)*rx,-Math.sin(orbit)*rz);
     root.visible=Math.hypot(player.x-px,player.z-pz)<340;
     if(!root.visible)continue;
-    const stride=Math.sin(time*4+phase)*.35;
+    const stride=Math.sin(member.step+phase)*(kind==='dog'?.38:.28);
     legs.forEach((leg,i)=>{leg.rotation.x=(i===0||i===3?1:-1)*stride;});
     tail.rotation.z=Math.sin(time*3+phase)*.27;
-    neck.rotation.x=Math.sin(time*1.25+phase)*.07;
+    neck.rotation.x=Math.sin(time*1.25+phase)*.07+(kind==='cow'?.6:kind==='dog'?.23:.3)*Math.max(0,Math.sin(time*.47+phase))**4;
+    neck.rotation.y=Math.sin(time*.95+phase)*.18;
    }
   },
  };

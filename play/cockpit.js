@@ -81,8 +81,9 @@ export function freeLook(canvas,enabled,activate){
  let az=0,el=.29,radius=8,lastSpan=0,offset=new T.Vector3();
  const f=new T.Vector3(),side=new T.Vector3();
  function reset(){az=0;el=.29;radius=8;offset.set(0,0,0);pointers.clear();lastSpan=0;}
+ window.addEventListener('blur',()=>{pointers.clear();lastSpan=0;});
  canvas.addEventListener('pointerdown',e=>{
-  if(!enabled()||e.button>0)return;
+  if(!enabled()||e.button>0||pointers.size>=2)return;
   canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);lastSpan=0;
  });
  canvas.addEventListener('pointermove',e=>{
