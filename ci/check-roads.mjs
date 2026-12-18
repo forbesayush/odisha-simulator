@@ -149,3 +149,39 @@ console.log('Passed dynamic weather, pause, shelter, reduced lightning and resid
  assert.equal(money.cash,313);
  console.log('Passed handling, foot speed, recovery, routing, collision and silk reward checks.');
 }
+
+// Regression for the blank frame on downshifting to reverse. Old speed
+// can be above .15 m/s while this integration step finishes at zero.
+{
+ const {finitePose}=await import('../_game/driving.js');
+ const clear=()=>false;
+ let transitions=0;
+ for(const [name,spec] of Object.entries(vehicleSpecs)){
+  for(const sign of [-1,1])for(const steer of [-1,0,1])for(const rain of [0,1]){
+   for(const sand of [false,true])for(let i=1;i<=300;i++){
+    const c=carState(12,20,.83);
+    c.speed=sign*i/1000;
+    drive(c,{up:sign<0,down:sign>0,steer,sand,rain},dt,!sand,clear,spec);
+    assert.ok(finitePose(c),name+' at '+sign*i/1000);
+    transitions++;
+   }
+  }
+  const stop=(rain,sand)=>{
+   const c=carState(0,0,0);c.speed=20;
+   for(let k=0;k<900&&c.speed>0;k++)drive(c,{brake:true,rain,sand},dt,!sand,clear,spec);
+   assert.equal(c.speed,0);return c.z;
+  };
+  const dry=stop(0,false),wet=stop(1,false),beach=stop(0,true);
+  assert.ok(dry<wet&&dry<beach);
+  const turn=carState(0,0,0);turn.speed=13;
+  for(let k=0;k<70;k++)drive(turn,{steer:1},dt,true,clear,spec);
+  assert.ok(turn.yaw>.2&&turn.x>0);
+  if(name==='car')assert.equal(turn.bank,0);
+  else assert.ok(turn.bank>0&&turn.bank<=spec.leanLimit);
+  console.log(name,'braking distance dry/wet/sand',...[dry,wet,beach].map(x=>x.toFixed(2)),'turn yaw',turn.yaw.toFixed(2));
+  for(let k=0;k<120;k++)drive(turn,{},dt,true,clear,spec);
+  assert.ok(Math.abs(turn.bank)<.001&&Math.abs(turn.turnRate)<.001);
+ }
+ assert.equal(finitePose({...carState(0,0,0),yaw:NaN}),false);
+ console.log('Finite position and yaw across',transitions,'low-speed direction changes');
+}

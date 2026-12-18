@@ -425,6 +425,31 @@ try{
   const delivered=await saveState();
   assert.ok(delivered.trail.finished&&delivered.trail.flowers);
   assert.equal(delivered.account.cash,orderCash-20-15-12+225);
+  // Recover a legacy save written as null coordinates when NaN reached JSON.
+  const recoverySeed=await call('Page.addScriptToEvaluateOnNewDocument',{source:"localStorage.setItem('odisha-roads-of-home-v1',JSON.stringify({mode:'bike',character:'mousi',hour:20.7,car:[null,null,null],account:{cash:164}}))"});
+  await call('Page.reload');
+  assert.ok(await retry(()=>evaluate("document.documentElement?.dataset.game==='ready'&&!document.getElementById('intro').hidden")));
+  await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:recoverySeed.identifier});
+  await evaluate("document.getElementById('explore').click()");
+  await press('Digit3','3');
+  await simulate(410);
+  assert.equal((await saveState()).mode,'bike');
+  await key('rawKeyDown','KeyW','w');await simulate(480);await key('keyUp','KeyW','w');
+  await key('rawKeyDown','KeyS','s');await simulate(1100);await key('keyUp','KeyS','s');
+  await key('rawKeyDown','Space',' ');await simulate(650);await key('keyUp','Space',' ');
+  const safe=await saveState();
+  assert.ok(safe.car.every(Number.isFinite)&&safe.character==='mousi'&&safe.hour>=20.7);
+  assert.ok(await evaluate("!document.documentElement.dataset.motionRecovery"));
+  const rendered=await call('Runtime.evaluate',{expression:`new Promise(resolve=>requestAnimationFrame(()=>{
+   const source=document.querySelector('#viewport canvas'),canvas=document.createElement('canvas');
+   canvas.width=64;canvas.height=36;
+   const g=canvas.getContext('2d');g.drawImage(source,0,0,64,36);
+   const pixels=new Uint32Array(g.getImageData(0,0,64,36).data.buffer);
+   resolve(new Set(pixels).size);
+  }))`,awaitPromise:true,returnByValue:true});
+  assert.ok(rendered.result.value>16,'Night motorbike world rendered flat');
+  await thumbnail('nightBike');
+  console.log('Recovered a damaged save and tested night riding through reverse and braking.');
   console.log('Silk delivery, three purchases, a saved checkpoint, six market models and twelve moving animals verified');
   for(const id of ['odiaNews','hindiNews']){
    const link=await evaluate(`(()=>{

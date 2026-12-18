@@ -9,7 +9,7 @@ import {makeTraffic} from './traffic.js';
 import {wallet,words,makeBazaar} from './bazaar.js';
 import {buildWorld,point,yawAt,closest,roadGrip,isWater,worldLimit,zoneAt,surveyPaths,discoveryPoints} from './world.js';
 import {makeCar,makeBus,pedestrians,makeTraveler} from './actors.js';
-import {carState,drive,vehicleSpecs} from './driving.js';
+import {carState,drive,vehicleSpecs,finitePose} from './driving.js';
 import {stories,ui,tr} from './stories.js';
 import {navigatorFor} from './navigation.js';
 import {setupCourts,trailWords,stalls,silk,courtBlocked,restoreTrail,transact,sellerAt} from './heritage.js';
@@ -310,6 +310,17 @@ let finaleComplete=loaded.finaleComplete===true&&complete.size===stories.length;
 const startPoint=point(startAt,-3.4);
 const saved=Array.isArray(loaded.car)&&loaded.car.length===3&&loaded.car.every(Number.isFinite)&&!bounds(...loaded.car);
 let vehicle=carState(...(saved?loaded.car:[startPoint.x,startPoint.z,yawAt(startAt)]));
+const homePose=()=>carState(startPoint.x,startPoint.z,yawAt(startAt));
+let lastGood=carState(vehicle.x,vehicle.z,vehicle.yaw);
+function validateMotion(){
+ if(finitePose(vehicle)&&!bounds(vehicle.x,vehicle.z)){
+  lastGood.x=vehicle.x;lastGood.z=vehicle.z;lastGood.yaw=vehicle.yaw;
+  return;
+ }
+ vehicle=finitePose(lastGood)?carState(lastGood.x,lastGood.z,lastGood.yaw):homePose();
+ held.clear();previousVehicle=lastVehicle=null;look.reset();resetCamera=true;view=0;
+ document.documentElement.dataset.motionRecovery='true';
+}
 let cinema,resetCamera=false,autoScene=loaded.autoScene===true;
 let pendingScene=loaded.scene;
 let playing=false,riding=false,ready=false,cut=null,view=0,slowWarning=0;
@@ -329,6 +340,7 @@ const goalPoint=()=>{
  return tracked?.position||(story&&point(story.stops[step][0],-5.1))||(finaleReady()?point(finaleAt,-5.1):null);
 };
 const save=()=>{
+ if(!finitePose(vehicle))return;
  try{localStorage.setItem(storageKey,JSON.stringify({
   scene:cut?{id:cut.s.id,kind:cut.kind,line:cut.line}:pendingScene,autoScene,
   weather:{mode:climate.mode,elapsed:climate.elapsed,wet:climate.wet,rain:climate.rain,cloud:climate.cloud,mist:climate.mist},lightning,voiceMode,
@@ -948,7 +960,7 @@ function render(now){
   while(accumulator>=FIXED){
 
    if(active&&!riding){
-    
+
     lastVehicle=vehicle;
     previousVehicle={x:vehicle.x,z:vehicle.z,yaw:vehicle.yaw,wheel:vehicle.wheel};
     const input={up:go(),down:backwards(),brake:held.has('Space'),steer:steer()};
@@ -956,15 +968,16 @@ function render(now){
       const request=input.up&&!input.down&&(input.brake||held.has('ShiftLeft')||held.has('ShiftRight'));
       vehicle.running=sprint(vehicle,request,survival.stamina);
       walk(vehicle,{...input,brake:vehicle.running},FIXED,collision);
-     }
-    else {
+    }else {
      vehicle.damage=account.damage[mode];input.rain=climate.wet;input.sand=onSand(vehicle.x,vehicle.z);
-     drive(vehicle,input,FIXED,roadGrip(vehicle.x,vehicle.z),collision,vehicleSpecs[mode]);trip+=vehicle.distance;
+     drive(vehicle,input,FIXED,roadGrip(vehicle.x,vehicle.z),collision,vehicleSpecs[mode]);
+     if(Number.isFinite(vehicle.distance))trip+=vehicle.distance;
      if(vehicle.impact>5&&damageCooldown<=0){
       account.damage[mode]=Math.min(100,account.damage[mode]+Math.round((vehicle.impact-4)*1.45));
       damageCooldown=.75;if(sound)audioFX.effect('crash');alertSupplies(words.crash);save();
      }
     }
+    validateMotion();
     damageCooldown=Math.max(0,damageCooldown-FIXED);
    }
    playerPosition.set(vehicle.x,0,vehicle.z);
@@ -1023,6 +1036,13 @@ function render(now){
   camGoal.y=height;
   targetLook.copy(where).addScaledVector(forward,attached?34:high?12:onFoot?3.5:11);
   targetLook.y=attached?2.02:1.3;
+  if(!cut&&!reduceMotion&&!onFoot&&!riding&&view===0){
+   // In this coordinate system camera-right is opposite positive yaw.
+   targetLook.addScaledVector(right,-clamp(vehicle.turnRate*.84,-.95,.95));
+   const base=innerWidth<innerHeight?62:56;
+   const fov=T.MathUtils.damp(camera.fov,base+Math.min(7,Math.abs(vehicle.speed)*.19),4,dt);
+   if(Math.abs(camera.fov-fov)>.001){camera.fov=fov;camera.updateProjectionMatrix();}
+  }
  }
  if(playing&&!cut&&view===3)look.position(camGoal,targetLook,where,pose,held,dt);
  if(playing&&!cut&&view===1&&!riding&&mode==='car'){
@@ -1034,7 +1054,7 @@ function render(now){
   targetLook.copy(room.world(local.x*.73,1+local.z*.41));targetLook.y=.76;
  }
  const alpha=view===1?1:1-Math.exp(-dt*(mode==='walk'?10:riding?6:8));
- if(resetCamera){
+ if(resetCamera||!Number.isFinite(camera.position.lengthSq()+smoothLook.lengthSq())){
   resetCamera=false;camera.fov=innerWidth<innerHeight?62:56;camera.updateProjectionMatrix();
   camera.position.copy(camGoal);smoothLook.copy(targetLook);
  }
@@ -1100,7 +1120,7 @@ try{
  courts=setupCourts(scene,reserved);
  bazaar=makeBazaar(scene,{account,stock:survival,translate:label,ui,visit,save,rest,obstacles:reserved});
  // A pre-expansion save can be inside a new counter, wall or room.
- if(saved&&bazaar.blocked(vehicle.x,vehicle.z,mode==='walk'?.27:1,mode==='walk')){
+ if(saved&&(courtBlocked(vehicle.x,vehicle.z,mode==='walk'?.27:1)||bazaar.blocked(vehicle.x,vehicle.z,mode==='walk'?.27:1,mode==='walk'))){
   const p=point(closest(vehicle.x,vehicle.z).t,-6.3);
   vehicle=carState(p.x,p.z,vehicle.yaw);
  }

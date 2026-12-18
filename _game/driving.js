@@ -2,12 +2,18 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const toward=(from,to,delta)=>from+clamp(to-from,-delta,delta);
 const damp=(from,to,rate,dt)=>from+(to-from)*(1-Math.exp(-rate*dt));
 const ratios=[3.58,2.14,1.48,1.12,.88,.73];
-export const vehicleSpec={mass:1370,wheelRadius:.38,wheelbase:2.65,finalDrive:3.55,torque:290,drag:.36,forward:56,offRoad:20,reverse:7,lock:.79,steeringRate:13,steeringSpeed:20};
-export const scooterSpec={mass:186,wheelRadius:.27,wheelbase:1.26,finalDrive:5.8,torque:22,drag:.24,forward:29,offRoad:15,reverse:3,lock:.84,steeringRate:16,steeringSpeed:15};
-export const bikeSpec={mass:225,wheelRadius:.34,wheelbase:1.45,finalDrive:4.8,torque:46,drag:.27,forward:42,offRoad:17,reverse:3,lock:.72,steeringRate:15,steeringSpeed:17};
+export const vehicleSpec={corner:12.4,decel:10.3,mass:1370,wheelRadius:.38,wheelbase:2.65,finalDrive:3.55,torque:290,drag:.36,forward:56,offRoad:20,reverse:7,lock:.79,steeringRate:13,steeringSpeed:20};
+export const scooterSpec={corner:9.8,decel:8.9,leanLimit:.73,bankRate:12,mass:186,wheelRadius:.27,wheelbase:1.26,finalDrive:5.8,torque:22,drag:.24,forward:29,offRoad:15,reverse:3,lock:.84,steeringRate:16,steeringSpeed:15};
+export const bikeSpec={corner:13.1,decel:10.6,leanLimit:.91,bankRate:10,mass:225,wheelRadius:.34,wheelbase:1.45,finalDrive:4.8,torque:46,drag:.27,forward:42,offRoad:17,reverse:3,lock:.72,steeringRate:15,steeringSpeed:17};
 export const vehicleSpecs={car:vehicleSpec,scooter:scooterSpec,bike:bikeSpec};
 export function carState(x,z,yaw){
- return {x,z,yaw,speed:0,lateral:0,steer:0,gear:0,rpm:850,ax:0,wheel:0,slip:0,throttle:0,braking:0,grip:1,shift:0,turnRate:0};
+ return {x,z,yaw,speed:0,lateral:0,steer:0,gear:0,rpm:850,ax:0,wheel:0,slip:0,throttle:0,braking:0,grip:1,shift:0,turnRate:0,bank:0,cornering:0,distance:0};
+}
+// Stop invalid physics samples before they can reach traffic, camera or saves.
+export function finitePose(c){
+ return Number.isFinite(c.x)&&Number.isFinite(c.z)&&Number.isFinite(c.yaw)&&
+  Number.isFinite(c.speed)&&Number.isFinite(c.turnRate)&&Number.isFinite(c.lateral)&&
+  Number.isFinite(c.wheel)&&Number.isFinite(c.bank);
 }
 export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
  if(!(dt>0))return;
@@ -18,7 +24,9 @@ export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
  const service=1-clamp(car.damage||0,0,100)*.0045;
  const surface=(input.sand?.74:1)*car.grip*(1-.26*clamp(input.rain||0,0,1));
  car.impact=0;
- const steerAngle=spec.lock/(1+Math.pow(abs/spec.steeringSpeed,1.38));
+ // At speed the full key press asks for a corner, not a parking manoeuvre.
+ const lock=spec.lock/(1+Math.pow(abs/spec.steeringSpeed,1.38));
+ const steerAngle=Math.min(lock,Math.atan2(wheelbase*spec.corner*1.27,abs*abs));
  const steering=clamp(input.steer||0,-1,1);
  const steerResponse=spec.steeringRate*(steering*car.steer<=0?2.1:1.34)/(1+abs*.009);
  car.steer=damp(car.steer,steering*steerAngle,steerResponse,dt);
@@ -48,24 +56,39 @@ export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
  const driveForce=!throttle?0:direction*Math.min(traction,torque*ratio*finalDrive*.88/wheelRadius)*car.throttle*shiftEngagement;
  const rolling=((onRoad?155:590)/vehicleSpec.mass+(!throttle?.81:0))*sign*mass;
  const drag=spec.drag*car.speed*abs;
- const brake=14250*car.braking*surface*mass/vehicleSpec.mass;
+ const brake=spec.decel*car.braking*surface*mass;
  const oldSpeed=car.speed;
  car.speed=toward(car.speed+(driveForce-drag)*dt/mass,0,(brake+Math.abs(rolling))*dt/mass);
  if(throttle&&Math.abs(car.speed)<.24&&Math.sign(car.speed)!==direction)car.speed=0;
  const topSpeed=service*(spec.offRoad+(spec.forward-spec.offRoad)*(car.grip-.54)/.46);
  car.speed=toward(car.speed,clamp(car.speed,-spec.reverse,topSpeed),dt*10);
  car.ax=damp(car.ax,(car.speed-oldSpeed)/dt,10,dt);
- const yawRate=car.speed*Math.tan(car.steer)/wheelbase;
- const lateralAcceleration=yawRate*car.speed;
- const maxLat=surface*(input.brake?9:12.75);
- const drift=clamp(lateralAcceleration,-maxLat,maxLat);
- const rotate=Math.abs(car.speed)>.15?drift/car.speed:0;
- const pivot=input.brake&&abs>2&&Math.abs(steering)>.05?car.steer*.72*sign:0;
- car.turnRate=damp(car.turnRate,clamp(rotate+pivot,-2.35,2.35),abs<1?32:20,dt);
- if(Math.abs(car.speed)<.02&&!throttle){car.speed=car.turnRate=car.lateral=0;car.gear=0;}
+ // Acceleration and braking use some of the available tyre grip.
+ const load=clamp(Math.abs(car.ax)/(Math.max(.18,surface)*spec.decel),0,1);
+ const maxLat=surface*spec.corner*Math.sqrt(1-.44*load*load);
+ const v=Math.abs(car.speed);
+ const request=car.speed**2*Math.tan(car.steer)/wheelbase;
+ let corner=clamp(request,-maxLat,maxLat);
+ if(spec.leanLimit){
+  // Direct steering at walking pace, coordinated lean at road speed.
+  const blend=clamp((v-2.5)/6,0,1);
+  const target=clamp(Math.atan2(corner,9.81),-spec.leanLimit,spec.leanLimit);
+  car.bank=damp(car.bank,target,spec.bankRate*(steering?1:1.6),dt);
+  const fromLean=clamp(9.81*Math.tan(car.bank),-maxLat,maxLat);
+  corner+=(fromLean-corner)*blend;
+ }
+ // Use the current speed for BOTH the low-speed guard and the divisor.
+ // Braking or changing direction may already have taken us through zero.
+ const rotate=v>.15?corner/car.speed:0;
+ const pivot=!spec.leanLimit&&input.brake&&v>2&&Math.abs(steering)>.05?car.steer*.56*sign:0;
+ car.turnRate=damp(car.turnRate,clamp(rotate+pivot,-2.35,2.35),v<1?32:20,dt);
+ if(v<.02&&!throttle){car.speed=0;car.gear=0;}
+ if(v<.15){car.turnRate=car.lateral=0;car.bank=0;}
  car.yaw+=car.turnRate*dt;
- car.slip=lateralAcceleration-drift;
- car.lateral=toward(car.lateral,-clamp(car.slip*.115,-1.8,1.8),dt*(input.brake?5:10));
+ car.cornering=car.turnRate*car.speed;
+ car.slip=request-clamp(request,-maxLat,maxLat);
+ const slide=spec.leanLimit?.038:.128;
+ car.lateral=toward(car.lateral,-clamp(car.slip*slide,-1.8,1.8),dt*(input.brake?6:11));
  const dx=(Math.sin(car.yaw)*car.speed+Math.cos(car.yaw)*car.lateral)*dt;
  const dz=(Math.cos(car.yaw)*car.speed-Math.sin(car.yaw)*car.lateral)*dt;
  const x0=car.x,z0=car.z;
@@ -75,8 +98,8 @@ export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
   else if(!blocked(car.x,glideZ))car.z=glideZ;
   else if(!blocked(glideX,car.z))car.x=glideX;
   const lost=Math.hypot(car.x-x0-dx,car.z-z0-dz)/dt;
-  car.impact=lost;car.turnRate=0;
-  if(car.x===x0&&car.z===z0)car.speed=0;
+  car.impact=lost;car.turnRate=car.cornering=car.bank=0;
+  if(car.x===x0&&car.z===z0){car.speed=0;car.gear=0;}
   else car.speed*=Math.max(0,1-lost/Math.max(.001,Math.hypot(car.speed,car.lateral)));
   car.lateral=0;
  }else{car.x+=dx;car.z+=dz;}

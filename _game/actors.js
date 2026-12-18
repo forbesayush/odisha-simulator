@@ -152,7 +152,7 @@ export function makeCar(scene){
    root.position.set(car.x,.055,car.z);root.rotation.y=car.yaw;
    shade.position.x=car.x;shade.position.z=car.z;shade.rotation.z=car.yaw;
    shell.rotation.x=T.MathUtils.damp(shell.rotation.x,-T.MathUtils.clamp(car.ax*.011,-.09,.09),5,dt);
-   shell.rotation.z=T.MathUtils.damp(shell.rotation.z,T.MathUtils.clamp(car.steer*car.speed*.017,-.12,.12),5,dt);
+   shell.rotation.z=T.MathUtils.damp(shell.rotation.z,T.MathUtils.clamp(car.cornering*.008,-.12,.12),5,dt);
    for(const {pivot,spin,z} of wheelset){pivot.rotation.y=z>0?car.steer:0;spin.rotation.x=car.wheel;}
   }
  };
@@ -430,10 +430,11 @@ export function makeTraveler(scene){
     (ridingBike?bikeLamps:scooterLamps)(state.blink);
     const steerWheel=ridingBike?bikeFront:front;
     const rearWheel=ridingBike?bikeBack:back;
-    const lean=ridingBike?.41:.31;
-    chassis.rotation.z=T.MathUtils.damp(chassis.rotation.z,T.MathUtils.clamp(-state.steer*state.speed*.08,-lean,lean),6,dt);
+    // Both meshes bank around the contact patch with the simulated lean.
+    chassis.rotation.z=-state.bank;
     riderRig.rotation.z=chassis.rotation.z;
-    riderRig.position.set(0,ridingBike?.08:-.142,ridingBike?-.10:.047);
+    const seat=ridingBike?.08:-.142;
+    riderRig.position.set(seat*Math.sin(state.bank),seat*Math.cos(state.bank),ridingBike?-.10:.047);
     steerWheel.pivot.rotation.y=state.steer;
     steerWheel.spin.rotation.x=rearWheel.spin.rotation.x=state.wheel;
    }
