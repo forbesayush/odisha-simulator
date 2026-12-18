@@ -59,6 +59,9 @@ export function seaside(scene,obstacles=[]){
    plank(g,[0x482819,i%2?0x187d88:0xc84627,0xffbd49,0x164143][r],0,0,0);
   }
   for(const d of [-1,0,1])plank(new T.BoxGeometry(1.32,.09,.33),0x977047,0,.67,d*1.12);
+  const keel=plank(new T.SphereGeometry(1,18,8),0x422e23,0,.08,0);keel.scale.set(.36,.15,2.67);
+  const paddle=plank(new T.CylinderGeometry(.036,.034,3.58,10),0xb68147,.29,.78,0);
+  paddle.rotation.set(1.51,0,.275);
   const net=plank(new T.SphereGeometry(.45,13,9),0x497e69,.09,.79,-1.13);
   net.scale.y=.52;net.material.wireframe=true;
   for(let k=0;k<3;k++)plank(new T.TorusGeometry(.24,.032,6,22),0xdcb46b,0,.765+.055*k,.04).rotation.x=-Math.PI/2;

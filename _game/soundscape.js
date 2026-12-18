@@ -111,18 +111,18 @@ export async function say(key,force=false,dialogue=null){
   source.start();document.documentElement.dataset.voice=key;
  }catch{clips.delete(key);}
 }
-export function ambient(active,where,storm,walk,speed,onSand,blink,nearBus){
+export function ambient(active,where,storm,walk,speed,onSand,blink,nearBus,news=false){
  if(!context)return;
  const t=context.currentTime;
  const market=where.x< -315&&where.z< -210||where.z< -238&&where.x>0&&where.x<180||Math.abs(where.x-50)<70&&Math.abs(where.z-92)<60;
  const waves=Math.min(1,Math.max(0,(where.x-468)/73));
  const volumes={rain:storm*(beds.rain.recorded?.59:.092),surf:waves*(beds.surf.recorded?.57:.2)*(1+.22*Math.sin(t*.91)),wind:storm*.34,crowd:beds.crowd.recorded&&(market||nearBus)?.27:0};
- for(const [key,b] of Object.entries(beds))b.gain.setTargetAtTime(active?volumes[key]:0,t,.31);
+ for(const [key,b] of Object.entries(beds))b.gain.setTargetAtTime(active?volumes[key]*(news?.28:1):0,t,.31);
  if(!active)return;
  if(blink&&t-lastBell>.53){lastBell=t;effect('tick');}
  if(walk&&speed>1&&t-lastStep>Math.max(.23,.52-speed*.034)){lastStep=t;step(onSand);}
  const key=nearBus?'bus':waves>.39?'coast':where.z>335?'lake':where.x< -315&&where.z< -210?'market':where.z< -238&&where.x>0&&where.x<180?'cloth':where.x>300&&where.z<0?'temple':market?'craft':'';
- if(key!==place){
+ if(!news&&key!==place){
   if(key&&speed<10&&t-last>12)say(key);
   place=key;
  }

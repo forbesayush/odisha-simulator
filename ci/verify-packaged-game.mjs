@@ -397,6 +397,24 @@ try{
   assert.equal(finishRace.account.cash,marketSave.account.cash+180);
   assert.equal(finishRace.finaleComplete,true);
   console.log('Sand sprint time',finishRace.bestSand);
+  for(const key of ['paddies','fishing','busTrip']){
+   await evaluate("document.getElementById('journalToggle').click();document.getElementById('"+key+"').click()");
+   await simulate(520);await thumbnail(key);
+   const outing=await saveState();assert.equal(outing.mode,'walk');assert.equal(outing.finaleComplete,true);
+   if(key==='paddies')assert.equal(await evaluate("document.getElementById('region').textContent"),'Rice fields');
+  }
+  for(const id of ['odiaNews','hindiNews']){
+   const link=await evaluate(`(()=>{
+    document.getElementById('journalToggle').click();
+    document.getElementById('${id}').click();
+    const frame=document.querySelector('#broadcast iframe');
+    const address=frame.src;
+    document.getElementById('stopNews').click();
+    return document.querySelector('#broadcast iframe')?'player still attached':address;
+   })()`);
+   assert.ok(link.startsWith('https://www.youtube-nocookie.com/embed/'));
+  }
+  console.log('Verified outings and the two opt-in player controls.');
   console.log('Walked into three buildings, bought dalma, delivered lunch and rested without losing the ending.');
  }
  assert.deepEqual(thrown,[]);

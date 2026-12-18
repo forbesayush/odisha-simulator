@@ -34,13 +34,13 @@ export function grass(scene,obstacles,small){
   let count=0;
   for(let j=0;j<n;j++){
    const a=random()*tile,b=random()*tile,x=ox+a,z=oz+b;
-   if(x>500||onSand(x,z)||isWater(x,z)||roadGrip(x,z)||close.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+1)**2))continue;
+   if(x>500||onSand(x,z)||isWater(x,z)||roadGrip(x,z)||roadGrip(x+.68,z)||roadGrip(x-.68,z)||roadGrip(x,z+.68)||roadGrip(x,z-.68)||close.some(o=>(x-o.x)**2+(z-o.z)**2<(o.r+1)**2))continue;
    const crop=x>-409&&x<-235&&z>18&&z<91;
    const thick=.5+.25*Math.cos(.49*x+Math.sin(.27*z))+.25*Math.sin(.65*z);
    const h=crop?.62:random()*.29+.11+.26*thick;
    transform.position.set(a,crop?.085:0,b);transform.rotation.y=random()*6.28;
    transform.scale.set(.46+random()*.52,h,.7);transform.updateMatrix();
-   tint.setHSL(crop?.196:.184+.081*thick,.43+.19*random(),.38+random()*.15);
+   tint.setHSL(crop?.196:.184+.081*thick,.43+.19*random(),.29+random()*.142);
    mesh.setMatrixAt(count,transform.matrix);mesh.setColorAt(count++,tint);
   }
   mesh.count=count;mesh.visible=count>0;mesh.instanceMatrix.needsUpdate=true;
@@ -48,7 +48,8 @@ export function grass(scene,obstacles,small){
   mesh.frustumCulled=true;mesh.boundingSphere=new T.Sphere(new T.Vector3(9,.35,9),14);
  };
  const pool=[];let oldX,oldZ;
- return (eye,time,wind)=>{
+ return (eye,time,wind,day,cloud)=>{
+  material.color.setScalar((.095+.86*day)*(1-.36*cloud));
   clock.value=time;gust.value=wind;
   const X=Math.floor(eye.x/tile),Z=Math.floor(eye.z/tile);
   if(X===oldX&&Z===oldZ)return;
