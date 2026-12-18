@@ -136,10 +136,31 @@ body{font-family:Odisha,'DM Sans',system-ui,sans-serif}
 }
 @media(max-width:1240px){.keys{display:none}}
 @media(min-width:701px) and (max-width:980px) and (min-height:501px){
- #quick{bottom:auto;top:5.35rem;right:1rem}
+ #quick{bottom:auto;top:9.45rem;right:1.2rem}
  .cockpit .map{display:none}
 }
 @media(min-width:701px) and (max-height:500px){
- #quick,.cockpit #quick{bottom:auto;top:4rem;right:.65rem}
+ #quick,.cockpit #quick{bottom:auto;top:6.65rem;right:.65rem}
  .survival{bottom:3.5rem}
+ #dashboard,.cockpit #dashboard{bottom:3.5rem}
+ .bar{padding:.5rem .75rem}
+ .objective{top:3.55rem}
+}
+@media(max-width:700px) and (min-height:501px){
+ #quick{gap:.2rem}
+ #quick button{min-width:32px;padding:.26rem;font-size:.71rem}
+ .speed{gap:.42rem;padding:.4rem}
+ .speed button{padding:.3rem .45rem}
+ .survival{bottom:8.2rem}
+ .objective{max-width:calc(67vw - 1.3rem)}
+ .cockpit #dashboard{bottom:3.6rem}
+}
+@media(max-width:374px) and (min-height:501px){
+ .speed #vehicle{display:none}
+ .wordmark{display:none}
+ .bar nav{width:100%;justify-content:space-between}
+}
+@media(max-width:700px) and (max-height:500px){
+ #quick,.cockpit #quick{top:6.65rem;bottom:auto;right:.65rem}
+ .cockpit #dashboard{bottom:3.55rem}
 }

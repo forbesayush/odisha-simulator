@@ -361,6 +361,15 @@ try{
   assert.equal((await saveState()).mode,'scooter');
   await call('Emulation.setDeviceMetricsOverride',{width:900,height:580,deviceScaleFactor:1,mobile:false});
   await simulate(600);await thumbnail('coast');
+  for(const [width,height] of [[844,390],[390,844],[900,580]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+   await simulate(250);
+   const covered=await evaluate(`['cameraMode','honk','snap','wallet'].filter(id=>{
+    const el=document.getElementById(id),r=el.getBoundingClientRect();
+    return !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   })`);
+   assert.deepEqual(covered,[], 'Controls covered at '+width+' × '+height);
+  }
   await key('rawKeyDown','KeyW','w');
   // saveState dispatches visibilitychange, which deliberately releases the throttle.
   for(let i=0;i<16;i++){

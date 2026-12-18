@@ -703,7 +703,7 @@ function hud(p,yaw,target,zone){
  const inside=!riding&&bazaar.nearby(vehicle);
  $('travel').disabled=!!inside||riding;
  const summary='₹'+account.cash+(mode!=='walk'&&!riding?' · '+label(words.condition)+' '+(100-account.damage[mode])+'%':'');
- const sub=account.parcel?label(words.drop):storm>.54?label(words.rain):label(words.district);
+ const sub=account.parcel?label(words.drop):storm>.54?label(words.rain):label(zoneAt(zone));
  const walletButton=$('wallet');
  if(walletButton.dataset.status!==summary+sub){
   const line=document.createElement('small');line.textContent=sub;
