@@ -193,6 +193,7 @@ try{
     await evaluate("document.getElementById('journalToggle').click();document.querySelector('[data-body=ghats-suv]').click();document.querySelectorAll('#paints button')[1].click();document.getElementById('close').click()");
     assert.equal((await saveState()).style,'ghats-suv');
     await simulate(400);await thumbnail('suv');
+    assert.equal(await evaluate("document.getElementById('vehicle').textContent"),'Ghats SUV');
     await evaluate("document.getElementById('cameraMode').click()");
     await simulate(400);
     assert.ok(await evaluate("!document.getElementById('dashboard').hidden"));

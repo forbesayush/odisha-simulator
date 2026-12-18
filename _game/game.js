@@ -65,7 +65,7 @@ function note(message){
 function refreshGarage(){
  for(const b of document.querySelectorAll('[data-body]')){
   b.setAttribute('aria-pressed',b.dataset.body===style);
-  b.onclick=()=>{style=b.dataset.body;car?.repaint(style,paint);refreshGarage();save();};
+  b.onclick=()=>{style=b.dataset.body;car?.repaint(style,paint);refreshGarage();refreshObjective();save();};
  }
  $('paints').replaceChildren(...paints.map((hex,i)=>{
   const b=document.createElement('button');

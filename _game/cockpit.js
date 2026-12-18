@@ -67,11 +67,11 @@ export function instruments(canvas){
   if(signal>=0)arc(58,78,5,0,Math.PI*2,5,[mint,gold,'#ff5b47'][signal]);
   for(const sign of [-1,1])text(sign<0?'◀':'▶',sign*85,62,19,(indicator===sign||indicator===2)&&time%1<.5?mint:'#45525a');
   if(mode==='car'){
-   g.translate(0,386);g.rotate(-s.steer*3.3);
-   arc(0,0,361,0,Math.PI*2,39,'#0b1013');arc(0,0,375,0,Math.PI*2,2,'#485158');
-   stroke(0,-379,0,-344,9,gold);
-   for(const sign of [-1,1])stroke(sign*92,-68,sign*316,-176,48,'#1c232a');
-   panel(-128,-145,256,207,56,'#313940');text('◈',0,-112,29,'#caa064');
+   g.translate(0,408);g.rotate(-s.steer*3.3);
+   arc(0,0,406,0,Math.PI*2,31,'#0b1013');arc(0,0,418,0,Math.PI*2,2,'#485158');
+   stroke(0,-420,0,-391,9,gold);
+   for(const sign of [-1,1])stroke(sign*92,-68,sign*356,-196,48,'#1c232a');
+   panel(-128,-166,256,207,56,'#313940');text('◈',0,-133,29,'#caa064');
   }
  };
 }

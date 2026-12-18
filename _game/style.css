@@ -164,3 +164,9 @@ body{font-family:Odisha,'DM Sans',system-ui,sans-serif}
  #quick,.cockpit #quick{top:6.65rem;bottom:auto;right:.65rem}
  .cockpit #dashboard{bottom:3.55rem}
 }
+@media(pointer:fine),(hover:hover){
+ #dashboard,.cockpit #dashboard{bottom:0}
+}
+@media(pointer:coarse) and (min-width:701px) and (min-height:501px){
+ #dashboard{bottom:3.6rem}
+}
