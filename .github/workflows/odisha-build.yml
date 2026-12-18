@@ -35,12 +35,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends blender python3-numpy espeak-ng fonts-noto-core
           python3 art/voices.py
+          python3 art/field_audio.py
           cp /usr/share/fonts/truetype/noto/NotoSansOriya-Regular.ttf _game/assets/odia.ttf
           cp /usr/share/doc/fonts-noto-core/copyright _game/assets/Noto-credits.txt
           PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python art/build_odisha.py -- --output _game/assets/blender
           test -s _game/assets/blender/odisha-asset-library.blend
           test -s _game/assets/blender/coastal-scenery.glb
-          for model in officer ghats-suv mousa mousi scooty motorbike touring-car cow deer dog wayfinding-sign babu mili saroj rina lata prakash; do
+          for model in ama-city-bus auto-rickshaw officer ghats-suv mousa mousi scooty motorbike touring-car cow deer dog wayfinding-sign babu mili saroj rina lata prakash; do
             test -s "_game/assets/blender/$model.glb"
           done
           mv _game/assets/blender/odisha-asset-library.blend odisha-asset-library.blend

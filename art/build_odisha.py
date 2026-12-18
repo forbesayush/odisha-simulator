@@ -73,6 +73,15 @@ def motorbike():
     piece(model, "Front fender", (0,-.73,.67), (.108,.286,.043), car_paint, "round")
     piece(model, "Tail light", (0,.92,.874), (.115,.041,.057), tail_light, "round")
     piece(model, "Exhaust", (.203,.46,.42), (.060,.064,.42), mirror, "tube", (math.pi/2,0,0))
+    for side in (-1,1):
+        piece(model,"Mirror stem",(side*.296,-.582,1.271),(.011,.011,.134),mirror,"tube",(0,side*.32,0))
+        piece(model,"Mirror pod",(side*.335,-.583,1.399),(.082,.048,.053),dark,"round")
+        piece(model,"Mirror glass",(side*.335,-.556,1.4),(.077,.031,.042),mirror,"round")
+        piece(model,"Swing arm",(side*.121,.444,.401),(.024,.35,.031),dark,"cube",(-.18,0,0))
+        piece(model,"Rear shock",(side*.143,.63,.619),(.034,.034,.257),mirror,"tube",(.33,0,0))
+    piece(model,"Chain guard",(-.16,.412,.431),(.027,.362,.048),dark,"round")
+    piece(model,"Rear fender",(0,.739,.68),(.111,.293,.062),dark,"round")
+    piece(model,"Exhaust outlet",(.203,.879,.42),(.048,.048,.009),dark,"tube",(math.pi/2,0,0))
     return model
 
 
