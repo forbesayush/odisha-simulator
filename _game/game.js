@@ -366,7 +366,9 @@ const save=()=>{
 };
 function openMenu(id='trips'){
  if(cut||trade.open||$('discovery').open||journal.open)return;
- held.clear();renderJournal();journal.showModal();panel.page(id);
+ // Release input before opening. The dialog's close event is delivered
+ // asynchronously and must not discard keys pressed after resuming.
+ held.clear();document.activeElement?.blur();renderJournal();journal.showModal();panel.page(id);
 }
 const panel=interfacePanel({label,ui,loaded,save,open:openMenu,climate,story:()=>story?.id,
  ride:()=>playing&&!trial&&!riding&&!bazaar?.nearby(vehicle)?mode:null,
@@ -807,7 +809,6 @@ $('touchRecover').onclick=()=>{if(!riding)recover();};
 langEl.onchange=()=>{lang=langEl.value;localize();save();langEl.blur();};
 $('journalToggle').onclick=()=>openMenu();
 $('close').onclick=()=>journal.close();
-journal.addEventListener('close',()=>{$('journalToggle').blur();$('wallet').blur();$('skyButton').blur();held.clear();});
 $('sound').onclick=()=>{toggleSound();$('sound').blur();};
 $('next').onclick=()=>advanceCut();
 $('skip').onclick=()=>advanceCut(true);
