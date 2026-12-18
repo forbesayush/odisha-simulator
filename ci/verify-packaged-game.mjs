@@ -133,6 +133,10 @@ try{
  if(verifyArt){
   assert.ok(await retry(()=>evaluate("window.sceneryDraws>0")),'Scenery did not load and render');
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.stride==='captured' && document.documentElement.dataset.market==='ready' && document.documentElement.dataset.traffic==='20'")),'Buildings, hosts, traffic or captured strides unavailable');
+  assert.ok(await retry(()=>evaluate(`(()=>{
+   const d=document.documentElement.dataset;
+   return d.districts==='25' && Number(d.trees)>180 && Number(d.houses)>18 && Number(d.understory)>500;
+  })()`)),'District models or roadside placements missing');
   assert.equal(await evaluate('document.documentElement.dataset.coachbuilt'),'16');
   for(const name of ['metro-taxi','ghats-suv','coast-mpv','touring-car']){
    assert.equal(responses.get(new URL('assets/blender/'+name+'.glb',game).href),200);

@@ -4,6 +4,7 @@ import {places,stories} from './stories.js';
 import {landmarks} from './exploration.js';
 import {makeLandscape} from './landscape.js';
 import {createScenery} from './scenery.js';
+import {createDistricts} from './districts.js';
 import {garlands} from './garlands.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const wrap=t=>((t%1)+1)%1;
@@ -306,6 +307,23 @@ function sky(scene){
 function building(x,z,w,d,h,color){
  box(x,h/2,z,w,h,d,color);
  box(x,h+.1,z,w+1,.22,d+1,0x705a4a);
+ // Rooftop water tanks, sunshades and side-facing windows.
+ if(w>8){
+  const cx=x+w*.24,cz=z-d*.21;
+  pole(cx,h+.94,cz,1.07,1.48,1.07,0x374344);
+  for(const dy of [.38,.85,1.35,1.69])pole(cx,h+dy,cz,1.1,.09,1.1,0x222e32);
+  pole(cx,h+1.79,cz,.6,.16,.6,0x222e32);
+  for(const side of [-1,1]){
+   const xx=x+side*w/2;
+   for(let y=1.75;y<h-.85;y+=2.8){
+    for(const dz of [-.26,0,.26]){
+     box(xx,y,z+d*dz,.12,1.28,1.56,0x345255);
+     box(xx+side*.26,y+.71,z+d*dz,.66,.12,1.95,0xf0dbb4);
+     box(xx+side*.07,y,z+d*dz,.05,1.29,.065,0xdfc192);
+    }
+   }
+  }
+ }
  box(x,.23,z,w+.65,.46,d+.36,0xb1946c);
  for(let floor=0;floor<Math.floor(h/2.8);floor++){
   for(let k=0;k<Math.floor(w/2.6);k++){
@@ -522,11 +540,13 @@ export function buildWorld(scene,reserved=[]){
   }
  };
  const scenery=createScenery(scene,{load:blenderAsset,point,yawAt,stalls,floats,temple:court,fallback,obstacles});
- nature(scene,obstacles);flush(scene);
+ nature(scene,obstacles);
+ const districts=createDistricts(scene,{point,yawAt,length,isWater,roadGrip,discoveryPoints,busStops,obstacles,stalls,box,pole});
+ flush(scene);
  const objective=new T.Group();const ring=new T.Mesh(new T.RingGeometry(2.5,2.72,48),markerMat);
  ring.rotation.x=-Math.PI/2;objective.add(ring);
  const beacon=new T.Mesh(new T.OctahedronGeometry(.6),markerMat);beacon.position.y=2.8;objective.add(beacon);
  objective.visible=false;scene.add(objective);
- return {water,wetRoad,sky:back,obstacles,objective,beacon,landscape,scenery,garlands:garlands(scene,point,yawAt)};
+ return {water,wetRoad,sky:back,obstacles,objective,beacon,landscape,scenery,districts,garlands:garlands(scene,point,yawAt)};
 }
 
