@@ -96,3 +96,92 @@ assert.equal(state.sky,'thunder');
 assert.equal(monsoon({mode:'invalid',elapsed:-4}).state.elapsed,0);
 console.log('Passed dynamic weather, pause, shelter, reduced lightning and residual wetness.');
 }
+
+{
+ const {walk,runSpeed,sprint}=await import('../_game/exploration.js');
+ const {navigatorFor}=await import('../_game/navigation.js');
+ const {stalls,transact,silk,restoreTrail,courtBlocked,sellerAt}=await import('../_game/heritage.js');
+ const {surveyPaths,roadGrip}=await import('../_game/world.js');
+ const player=carState(0,0,0),clear=()=>false;
+ for(let i=0;i<90;i++)walk(player,{up:true,brake:true},dt,clear);
+ assert.equal(player.speed,runSpeed);
+ assert.ok(player.z>7);
+ walk(player,{up:true},dt,()=>true);
+ assert.equal(player.speed,0);
+ assert.equal(sprint(player,true,3),false);
+ assert.equal(sprint(player,true,5),false);
+ assert.equal(sprint(player,true,25),true);
+ for(const spec of Object.values(vehicleSpecs)){
+  const c=carState(0,0,0);
+  for(let i=0;i<120;i++)drive(c,{up:true},dt,true,clear,spec);
+  const v=c.speed;
+  drive(c,{},dt,true,clear,spec);assert.ok(c.speed<v);
+  drive(c,{up:true,down:true},dt,true,clear,spec);assert.ok(c.braking>0);
+  c.speed=-2;drive(c,{},dt,true,clear,spec);assert.equal(c.gear,-1);
+  drive(c,{up:true},dt,true,clear,spec);assert.equal(c.gear,-1);
+  c.speed=.17;drive(c,{brake:true,steer:1},dt,true,clear,spec);
+  assert.ok(Number.isFinite(c.yaw));
+  c.speed=20;c.yaw=.05;c.steer=c.turnRate=0;
+  drive(c,{},dt,true,x=>x>c.x,spec);
+  assert.ok(c.impact<2&&c.speed>17);
+  drive(c,{},dt,true,()=>true,spec);assert.equal(c.distance,0);
+  assert.equal(c.speed,0);
+ }
+ const plan=navigatorFor([Array.from({length:721},(_,i)=>point(i/720)),...surveyPaths.map(p=>p.samples)]);
+ const money=wallet({cash:100}),stock={meals:9,bottles:0},trail=restoreTrail({index:0});
+ assert.equal(restoreTrail({index:1000}).index,-1);
+ assert.equal(silk(stalls[2],money,trail),false);
+ assert.equal(transact(stalls[0],money,stock,trail),false);
+ assert.equal(money.cash,100);
+ for(const [i,s] of stalls.entries()){
+  const spawn={x:s.x-2.45,z:s.z+3.58};
+  assert.equal(sellerAt(spawn),s);assert.equal(courtBlocked(spawn.x,spawn.z,1),false);
+  assert.ok(courtBlocked(s.x,s.z,.27));
+  assert.equal(silk(s,money,trail),true);assert.equal(silk(s,money,trail),false);
+  if(i){
+   const r=plan(stalls[i-1],spawn);
+   assert.ok(r.length>30&&r.slice(0,-1).every(p=>roadGrip(p.x,p.z)));
+  }
+ }
+ assert.equal(money.cash,325);assert.ok(trail.finished);
+ assert.ok(transact(stalls[2],money,stock,trail));
+ assert.ok(!transact(stalls[2],money,stock,trail));
+ assert.equal(money.cash,313);
+ console.log('Passed handling, foot speed, recovery, routing, collision and silk reward checks.');
+}
+
+// Regression for the blank frame on downshifting to reverse. Old speed
+// can be above .15 m/s while this integration step finishes at zero.
+{
+ const {finitePose}=await import('../_game/driving.js');
+ const clear=()=>false;
+ let transitions=0;
+ for(const [name,spec] of Object.entries(vehicleSpecs)){
+  for(const sign of [-1,1])for(const steer of [-1,0,1])for(const rain of [0,1]){
+   for(const sand of [false,true])for(let i=1;i<=300;i++){
+    const c=carState(12,20,.83);
+    c.speed=sign*i/1000;
+    drive(c,{up:sign<0,down:sign>0,steer,sand,rain},dt,!sand,clear,spec);
+    assert.ok(finitePose(c),name+' at '+sign*i/1000);
+    transitions++;
+   }
+  }
+  const stop=(rain,sand)=>{
+   const c=carState(0,0,0);c.speed=20;
+   for(let k=0;k<900&&c.speed>0;k++)drive(c,{brake:true,rain,sand},dt,!sand,clear,spec);
+   assert.equal(c.speed,0);return c.z;
+  };
+  const dry=stop(0,false),wet=stop(1,false),beach=stop(0,true);
+  assert.ok(dry<wet&&dry<beach);
+  const turn=carState(0,0,0);turn.speed=13;
+  for(let k=0;k<70;k++)drive(turn,{steer:1},dt,true,clear,spec);
+  assert.ok(turn.yaw>.2&&turn.x>0);
+  if(name==='car')assert.equal(turn.bank,0);
+  else assert.ok(turn.bank>0&&turn.bank<=spec.leanLimit);
+  console.log(name,'braking distance dry/wet/sand',...[dry,wet,beach].map(x=>x.toFixed(2)),'turn yaw',turn.yaw.toFixed(2));
+  for(let k=0;k<120;k++)drive(turn,{},dt,true,clear,spec);
+  assert.ok(Math.abs(turn.bank)<.001&&Math.abs(turn.turnRate)<.001);
+ }
+ assert.equal(finitePose({...carState(0,0,0),yaw:NaN}),false);
+ console.log('Finite position and yaw across',transitions,'low-speed direction changes');
+}

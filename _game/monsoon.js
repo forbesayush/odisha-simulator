@@ -1,10 +1,12 @@
 // Progress in simulation seconds, separate from the clock and cutscenes.
 export const seasons=['auto','clear','mist','rain','thunder'];
 export function monsoon(saved){
+ const level=n=>Number.isFinite(n)?Math.max(0,Math.min(1,n)):0;
  const state={mode:seasons.includes(saved?.mode)?saved.mode:'auto',
-  elapsed:Number.isFinite(saved?.elapsed)?Math.max(0,saved.elapsed):0,wet:0,rain:0,cloud:0,mist:0,flash:0,wind:0,sky:'clear'};
+  elapsed:Number.isFinite(saved?.elapsed)?Math.max(0,saved.elapsed):0,wet:level(saved?.wet),rain:level(saved?.rain),cloud:level(saved?.cloud),mist:level(saved?.mist),flash:0,wind:0,sky:'clear'};
  let until=4,previous=false;
  function update(dt,active,shelter,indoor,reduce,clap){
+  if(reduce||indoor)state.flash=0;
   if(!active)return;
   state.elapsed+=dt;
   const e=state.elapsed,cycle=e%305;

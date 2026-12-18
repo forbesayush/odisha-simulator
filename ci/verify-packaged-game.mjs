@@ -29,7 +29,7 @@ try{
 
  const modelNames=['cow','deer','dog','mousa','mousi','scooty','wayfinding-sign'];
  if(verifyArt)modelNames.push('ama-city-bus','auto-rickshaw','ghats-suv','officer','touring-car','motorbike','babu','mili','saroj','rina','lata','prakash',
-  'sun-hall','coastal-scenery','pipili-red','pipili-teal','provisions','homestead','workshop','tiled-roof');
+  'mukteswar','lingaraj','rajarani','pitha','coconuts','flowers','sun-hall','coastal-scenery','pipili-red','pipili-teal','provisions','homestead','workshop','tiled-roof');
  for(const name of modelNames){
   const response=await fetch(new URL('assets/blender/'+name+'.glb',game));
   assert.equal(response.status,200,name);
@@ -403,6 +403,58 @@ try{
    const outing=await saveState();assert.equal(outing.mode,'walk');assert.equal(outing.finaleComplete,true);
    if(key==='paddies')assert.equal(await evaluate("document.getElementById('region').textContent"),'Rice fields');
   }
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.courts==='6'&&document.documentElement.dataset.herd==='12'")),'Missing courtyards or wildlife joints');
+  const orderCash=(await saveState()).account.cash;
+  for(const [i,name] of ['pitha','coconuts','flowers'].entries()){
+   await evaluate("document.getElementById('journalToggle').click();document.querySelector('"+(i?'[data-stall='+name+']':'#silk')+"').click()");
+   await simulate(410);
+   if(i===0){
+    await thumbnail('temple');
+    assert.equal(await evaluate("document.getElementById('region').textContent"),'Mukteswar');
+    assert.ok(!(await evaluate("document.getElementById('goal').textContent")).includes('switch to walking'));
+   }
+   await key('rawKeyDown','KeyE','e');await key('keyUp','KeyE','e');
+   assert.ok(await evaluate("document.getElementById('trade').open"),'Seller '+name);
+   await choose(name);
+   await choose('silk');
+   const progress=await saveState();
+   assert.equal(progress.trail.index,i===2?-1:i+1);
+   if(i===0){
+    await call('Page.reload');
+    assert.ok(await retry(()=>evaluate("document.documentElement?.dataset.game==='ready'&&!document.getElementById('intro').hidden")));
+    await evaluate("document.getElementById('start').click()");
+    assert.equal((await saveState()).trail.index,1);
+   }
+  }
+  const delivered=await saveState();
+  assert.ok(delivered.trail.finished&&delivered.trail.flowers);
+  assert.equal(delivered.account.cash,orderCash-20-15-12+225);
+  // Recover a legacy save written as null coordinates when NaN reached JSON.
+  const recoverySeed=await call('Page.addScriptToEvaluateOnNewDocument',{source:"localStorage.setItem('odisha-roads-of-home-v1',JSON.stringify({mode:'bike',character:'mousi',hour:20.7,car:[null,null,null],account:{cash:164}}))"});
+  await call('Page.reload');
+  assert.ok(await retry(()=>evaluate("document.documentElement?.dataset.game==='ready'&&!document.getElementById('intro').hidden")));
+  await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:recoverySeed.identifier});
+  await evaluate("document.getElementById('explore').click()");
+  await press('Digit3','3');
+  await simulate(410);
+  assert.equal((await saveState()).mode,'bike');
+  await key('rawKeyDown','KeyW','w');await simulate(480);await key('keyUp','KeyW','w');
+  await key('rawKeyDown','KeyS','s');await simulate(1100);await key('keyUp','KeyS','s');
+  await key('rawKeyDown','Space',' ');await simulate(650);await key('keyUp','Space',' ');
+  const safe=await saveState();
+  assert.ok(safe.car.every(Number.isFinite)&&safe.character==='mousi'&&safe.hour>=20.7);
+  assert.ok(await evaluate("!document.documentElement.dataset.motionRecovery"));
+  const rendered=await call('Runtime.evaluate',{expression:`new Promise(resolve=>requestAnimationFrame(()=>{
+   const source=document.querySelector('#viewport canvas'),canvas=document.createElement('canvas');
+   canvas.width=64;canvas.height=36;
+   const g=canvas.getContext('2d');g.drawImage(source,0,0,64,36);
+   const pixels=new Uint32Array(g.getImageData(0,0,64,36).data.buffer);
+   resolve(new Set(pixels).size);
+  }))`,awaitPromise:true,returnByValue:true});
+  assert.ok(rendered.result.value>16,'Night motorbike world rendered flat');
+  await thumbnail('nightBike');
+  console.log('Recovered a damaged save and tested night riding through reverse and braking.');
+  console.log('Silk delivery, three purchases, a saved checkpoint, six market models and twelve moving animals verified');
   for(const id of ['odiaNews','hindiNews']){
    const link=await evaluate(`(()=>{
     document.getElementById('journalToggle').click();
