@@ -124,7 +124,7 @@ export function makeTraffic(scene){
   blocked(x,z,pad){
    for(const c of cars){
     const dx=x-c.root.position.x,dz=z-c.root.position.z;
-    if(dx*dx+dz*dz>22)continue;
+    if(dx*dx+dz*dz>(2.2+pad)**2+(1+pad)**2)continue;
     const yaw=c.root.rotation.y;
     if(Math.abs(dx*Math.sin(yaw)+dz*Math.cos(yaw))<(c.auto?1.37:2.12)+pad&&Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw))<(c.auto?.693:.94)+pad)return true;
    }

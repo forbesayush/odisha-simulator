@@ -32,6 +32,18 @@ export const copy = {
  night: tr('Night', 'रात', 'ରାତି'),
 };
 
+export const temples=[
+ {id:'mukteswar',x:-120,z:-150,host:'Mina',rig:'rina',shop:'pitha',price:20,stock:'meals',
+  name:tr('Mukteswar','मुक्तेश्वर','ମୁକ୍ତେଶ୍ୱର'),item:tr('Kakara pitha','काकरा पीठा','କାକରା ପିଠା'),
+  note:tr('Follow the stone arch to Mina’s pitha stand.','मेहराब से मीना की पीठा दुकान तक जाएँ।','ତୋରଣ ପାଖରେ ମୀନାଙ୍କ ପିଠା ଦୋକାନ ଅଛି।')},
+ {id:'rajarani',x:82,z:-146,host:'Hari',rig:'babu',shop:'coconuts',price:15,stock:'bottles',
+  name:tr('Rajarani','राजारानी','ରାଜାରାଣୀ'),item:tr('Coconut water','नारियल पानी','ପଇଡ଼ ପାଣି'),
+  note:tr('Hari sells green coconuts by the sandstone towers.','मंदिर के पास हरि से नारियल लें।','ମନ୍ଦିର ପାଖରେ ହରି ପଇଡ଼ ବିକନ୍ତି।')},
+ {id:'lingaraj',x:295,z:-90,host:'Jaya',rig:'mili',shop:'flowers',price:12,
+  name:tr('Lingaraj','लिंगराज','ଲିଙ୍ଗରାଜ'),item:tr('Marigold garland','गेंदे की माला','ଗେଣ୍ଡୁ ମାଳ'),
+  note:tr('Look for Jaya’s garlands near the tall spire.','ऊँचे शिखर के पास जया की मालाएँ देखें।','ଉଚ୍ଚ ଶିଖର ପାଖରେ ଜୟାଙ୍କ ମାଳ ଦେଖନ୍ତୁ।')}
+].map(t=>({...t,markerX:t.x,markerZ:t.z+18}));
+
 export const landmarks = [
  {
   id: 'dhauli', x: -281, z: -85, markerX: -281, markerZ: -67, kind: 'stupa',
@@ -58,26 +70,36 @@ export const landmarks = [
   name: tr('Puri Seafront', 'पुरी समुद्र तट', 'ପୁରୀ ସମୁଦ୍ର ତଟ'),
   note: tr('The Bay of Bengal meets the open sands of Puri.', 'बंगाल की खाड़ी पुरी की खुली रेत से मिलती है।', 'ପୁରୀର ବାଲୁକା ତଟରେ ବଙ୍ଗୋପସାଗରର ଢେଉ ଲାଗେ।'),
  },
+ ...temples,
 ];
 
 export const travelModes = ['car', 'scooter', 'bike', 'walk'];
-export const walkSpeed=4.6;
-export const runSpeed=7.8;
+export const walkSpeed=5.1;
+export const runSpeed=9.35;
 const clamp = (x, limit) => Math.max(-limit, Math.min(limit, x));
 
 export function walk(state, input, dt, blocked) {
- const turn=1-Math.exp(-11*dt);
- state.turnRate+=(input.steer*2.7-state.turnRate)*turn;
+ if(!(dt>0))return;
+ const turn=1-Math.exp(-(input.steer?16:28)*dt);
+ state.turnRate+=((input.steer||0)*(Math.abs(state.speed)>walkSpeed?2.62:3.52)-state.turnRate)*turn;
  state.yaw+=state.turnRate*dt;
- const requested = (Number(input.up)-Number(input.down))*(input.down&&!input.up?walkSpeed*.6:input.brake?runSpeed:walkSpeed);
- state.speed+=clamp(requested-state.speed,14*dt);
+ const requested = (Number(!!input.up)-Number(!!input.down))*(input.down&&!input.up?walkSpeed*.6:input.brake?runSpeed:walkSpeed);
+ state.speed+=clamp(requested-state.speed,(requested*state.speed<0?40:requested?23:34)*dt);
  const oldX=state.x,oldZ=state.z;
  const x = state.x + Math.sin(state.yaw) * state.speed * dt;
  const z = state.z + Math.cos(state.yaw) * state.speed * dt;
  if (!blocked(x, state.z)) state.x = x;
  if (!blocked(state.x, z)) state.z = z;
  const distance=Math.hypot(state.x-oldX,state.z-oldZ);
- state.gaitSpeed=distance/dt;
- state.wheel=(state.wheel+Math.sign(state.speed)*distance*3.4)%(2*Math.PI);
+ const speed=distance/dt;
+ if(speed<.0001)state.speed=0;
+ state.gaitSpeed=(state.gaitSpeed||0)+(speed-(state.gaitSpeed||0))*(1-Math.exp(-dt*18));
+ const stride=1.64+Math.min(2.55,speed*.29);
+ state.wheel=(state.wheel+Math.sign(state.speed)*distance*2*Math.PI/stride)%(2*Math.PI);
 }
 
+export function sprint(state,requested,stamina){
+ if(stamina<=4)state.wind=true;
+ if(stamina>=25)state.wind=false;
+ return requested&&!state.wind;
+}

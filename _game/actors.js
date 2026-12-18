@@ -208,7 +208,7 @@ export function makeBus(scene){
  };
  apply(0);
  return {
-  root,shade,get progress(){return bus.distance/length;},get speed(){return bus.speed;},get stopped(){return bus.dwell>0;},
+  root,shade,get progress(){return bus.distance/length;},get speed(){return bus.speed;},get stopped(){return bus.dwell>.7;},
   update(dt,car,queued=false){
    const ahead=new T.Vector3(Math.sin(root.rotation.y),0,Math.cos(root.rotation.y));
    const delta=new T.Vector3(car.x-root.position.x,0,car.z-root.position.z);
@@ -250,19 +250,25 @@ export function pedestrians(scene){
    const local=i>=18?villageRoutes[(i-18)%villageRoutes.length]:null;
    const center=[.035,.112,.206,.345,.478,.634][i%6];
    const wave=Math.sin(time*.055+i);
+   const span=local?(local[2]-local[0])*.5:length*.012;
+   const pace=Math.abs(Math.cos(time*.055+i))*.055*span;
+   const phase=wave*span*2*Math.PI/(1.64*shade)+i;
    const t=center+wave*.012;
    const p=local
-    ?new T.Vector3(T.MathUtils.lerp(local[0],local[2],(wave+1)*.5),0,local[1]+(i%3-1)*1.6)
+    ?new T.Vector3(T.MathUtils.lerp(local[0],local[2],(wave+1)*.5),0,local[1]+(Math.floor((i-18)/6)-1)*1.26)
     :point(t,i%2?10.2:-10.3);
-   p.y=.06+Math.abs(Math.sin(time*4.5+i))*.04;
-   root.position.copy(p);root.rotation.y=(local?Math.PI*.5:yawAt(t))+(Math.cos(time*.055+i)<0?Math.PI:0);
+   p.y=rig?.041:.041+Math.abs(Math.sin(phase))*.032;
+   root.position.copy(p);const yaw=(local?Math.PI*.5:yawAt(t))+(Math.cos(time*.055+i)<0?Math.PI:0);
+   const dt=Math.max(0,time-(root.userData.last??time-1));root.userData.last=time;
+   const turn=yaw-root.rotation.y;
+   root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-9*dt));
    root.visible=!eye||eye.distanceToSquared(p)<110*110;
    if(!root.visible)return;
    if(rig){
-    rig.pose(time*5.18+i,Math.min(1,Math.abs(Math.cos(time*.055+i))*1.7));
+    rig.pose(Math.cos(time*.055+i)<0?-phase:phase,Math.min(1,pace/1.24));
     return;
    }
-   const stride=Math.sin(time*4.5+i)*.37;
+   const stride=Math.sin(phase)*.37;
    legs[0].rotation.x=stride;legs[1].rotation.x=-stride;arms[0].rotation.x=-stride*.67;arms[1].rotation.x=stride*.67;
   }};
  });
@@ -351,6 +357,15 @@ export function makeTraveler(scene){
  const riderRig=new T.Group();root.add(riderRig);
  const riders={mousa:traveler(riderRig,true,'mousa'),mousi:traveler(riderRig,true,'mousi')};
  const walker=new T.Group();root.add(walker);
+ const strand=new T.Group();walker.add(strand);
+ const marigold=new T.IcosahedronGeometry(.044,1);
+ const colors=[S(0xf9bc26),S(0xff6a09),S(0xc33515)];
+ for(let i=0;i<21;i++){
+  const a=i*Math.PI/20;
+  const flower=new T.Mesh(marigold,colors[i%3]);
+  flower.position.set(.174*Math.cos(a),1.39-.34*Math.sin(a),.092+.103*Math.sin(a));
+  strand.add(flower);
+ }
  const walkers={mousa:traveler(walker,false,'mousa'),mousi:traveler(walker,false,'mousi')};
  walker.name='Walking avatars';
  for(const [id,figure] of Object.entries(walkers))figure.model.userData.character=id;
@@ -376,8 +391,10 @@ export function makeTraveler(scene){
  const shade=shadow(scene,0,0,2.2,3.4);
  return {
   root,
-  update(state,mode,visible,dt,character,showName){
+  update(state,mode,visible,dt,character,showName,flowers=false){
+   strand.visible=flowers;
    root.visible=shade.visible=visible;
+   shade.scale.set(mode==='walk'?.57:1,mode==='walk'?.39:1,1);
    if(!visible)return;
    const walking=mode==='walk';
    root.position.set(state.x,.055,state.z);root.rotation.y=state.yaw;

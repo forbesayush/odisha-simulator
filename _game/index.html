@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171e18">
-<meta name="description" content="Explore an Odisha-inspired 3D world by road, from Bhubaneswar to Chilika.">
+<meta name="description" content="Play Roads of Home free in your browser. Ride the temple trail, deliver silk, race across Puri sand and explore Odisha through six stories.">
+<meta property="og:title" content="Roads of Home · Odisha">
+<meta property="og:description" content="Two travelers. Three temple markets. Six stories. Explore Odisha by car, bike, Scooty or Ama Bus in this free 3D browser game.">
+<meta property="og:type" content="website">
 <title>Odisha • Roads of Home</title>
 <link rel="stylesheet" href="./style.css">
 <script type="importmap">
@@ -69,7 +72,13 @@
       <nav><button id="skip" data-t="skip">Skip</button><button id="autoScene">Auto</button><button id="next">Continue</button></nav>
     </div>
   </aside>
-  <dialog id="journal"><div class="journalhead"><h2 data-t="journal">Journal</h2><button id="close" data-t="close">Close</button></div><section id="conditions">
+  <dialog id="journal"><div class="journalhead"><h2 data-t="journal">Journal</h2><button id="close" data-t="close">Close</button></div><section id="templeTrail">
+    <h3 data-t="trail"></h3>
+    <p data-t="trailInfo"></p>
+    <div id="templeVisits" class="garageRow"></div>
+    <div class="garageRow"><button id="silk" data-t="errands"></button><button id="leaveActivity" data-t="cancelTrip"></button></div>
+    <small id="trailState"></small>
+   </section><section id="conditions">
    <label><span data-t="forecast">Weather</span><select id="forecast">
     <option data-t="cycleSky" value="auto"></option><option data-t="blueSky" value="clear"></option><option data-t="fogSky" value="mist"></option><option data-t="rainSky" value="rain"></option><option data-t="stormSky" value="thunder"></option>
    </select></label>

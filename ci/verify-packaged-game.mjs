@@ -29,7 +29,7 @@ try{
 
  const modelNames=['cow','deer','dog','mousa','mousi','scooty','wayfinding-sign'];
  if(verifyArt)modelNames.push('ama-city-bus','auto-rickshaw','ghats-suv','officer','touring-car','motorbike','babu','mili','saroj','rina','lata','prakash',
-  'sun-hall','coastal-scenery','pipili-red','pipili-teal','provisions','homestead','workshop','tiled-roof');
+  'mukteswar','lingaraj','rajarani','pitha','coconuts','flowers','sun-hall','coastal-scenery','pipili-red','pipili-teal','provisions','homestead','workshop','tiled-roof');
  for(const name of modelNames){
   const response=await fetch(new URL('assets/blender/'+name+'.glb',game));
   assert.equal(response.status,200,name);
@@ -403,6 +403,29 @@ try{
    const outing=await saveState();assert.equal(outing.mode,'walk');assert.equal(outing.finaleComplete,true);
    if(key==='paddies')assert.equal(await evaluate("document.getElementById('region').textContent"),'Rice fields');
   }
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.courts==='6'&&document.documentElement.dataset.herd==='12'")),'Missing courtyards or wildlife joints');
+  const orderCash=(await saveState()).account.cash;
+  for(const [i,name] of ['pitha','coconuts','flowers'].entries()){
+   await evaluate("document.getElementById('journalToggle').click();document.querySelector('"+(i?'[data-stall='+name+']':'#silk')+"').click()");
+   await simulate(410);
+   if(i===0)await thumbnail('temple');
+   await key('rawKeyDown','KeyE','e');await key('keyUp','KeyE','e');
+   assert.ok(await evaluate("document.getElementById('trade').open"),'Seller '+name);
+   await choose(name);
+   await choose('silk');
+   const progress=await saveState();
+   assert.equal(progress.trail.index,i===2?-1:i+1);
+   if(i===0){
+    await call('Page.reload');
+    assert.ok(await retry(()=>evaluate("document.documentElement?.dataset.game==='ready'&&!document.getElementById('intro').hidden")));
+    await evaluate("document.getElementById('start').click()");
+    assert.equal((await saveState()).trail.index,1);
+   }
+  }
+  const delivered=await saveState();
+  assert.ok(delivered.trail.finished&&delivered.trail.flowers);
+  assert.equal(delivered.account.cash,orderCash-20-15-12+225);
+  console.log('Silk delivery, three purchases, a saved checkpoint, six market models and twelve moving animals verified');
   for(const id of ['odiaNews','hindiNews']){
    const link=await evaluate(`(()=>{
     document.getElementById('journalToggle').click();

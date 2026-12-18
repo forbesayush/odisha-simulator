@@ -96,3 +96,56 @@ assert.equal(state.sky,'thunder');
 assert.equal(monsoon({mode:'invalid',elapsed:-4}).state.elapsed,0);
 console.log('Passed dynamic weather, pause, shelter, reduced lightning and residual wetness.');
 }
+
+{
+ const {walk,runSpeed,sprint}=await import('../_game/exploration.js');
+ const {navigatorFor}=await import('../_game/navigation.js');
+ const {stalls,transact,silk,restoreTrail,courtBlocked,sellerAt}=await import('../_game/heritage.js');
+ const {surveyPaths,roadGrip}=await import('../_game/world.js');
+ const player=carState(0,0,0),clear=()=>false;
+ for(let i=0;i<90;i++)walk(player,{up:true,brake:true},dt,clear);
+ assert.equal(player.speed,runSpeed);
+ assert.ok(player.z>7);
+ walk(player,{up:true},dt,()=>true);
+ assert.equal(player.speed,0);
+ assert.equal(sprint(player,true,3),false);
+ assert.equal(sprint(player,true,5),false);
+ assert.equal(sprint(player,true,25),true);
+ for(const spec of Object.values(vehicleSpecs)){
+  const c=carState(0,0,0);
+  for(let i=0;i<120;i++)drive(c,{up:true},dt,true,clear,spec);
+  const v=c.speed;
+  drive(c,{},dt,true,clear,spec);assert.ok(c.speed<v);
+  drive(c,{up:true,down:true},dt,true,clear,spec);assert.ok(c.braking>0);
+  c.speed=-2;drive(c,{},dt,true,clear,spec);assert.equal(c.gear,-1);
+  drive(c,{up:true},dt,true,clear,spec);assert.equal(c.gear,-1);
+  c.speed=.17;drive(c,{brake:true,steer:1},dt,true,clear,spec);
+  assert.ok(Number.isFinite(c.yaw));
+  c.speed=20;c.yaw=.05;c.steer=c.turnRate=0;
+  drive(c,{},dt,true,x=>x>c.x,spec);
+  assert.ok(c.impact<2&&c.speed>17);
+  drive(c,{},dt,true,()=>true,spec);assert.equal(c.distance,0);
+  assert.equal(c.speed,0);
+ }
+ const plan=navigatorFor([Array.from({length:721},(_,i)=>point(i/720)),...surveyPaths.map(p=>p.samples)]);
+ const money=wallet({cash:100}),stock={meals:9,bottles:0},trail=restoreTrail({index:0});
+ assert.equal(restoreTrail({index:1000}).index,-1);
+ assert.equal(silk(stalls[2],money,trail),false);
+ assert.equal(transact(stalls[0],money,stock,trail),false);
+ assert.equal(money.cash,100);
+ for(const [i,s] of stalls.entries()){
+  const spawn={x:s.x,z:s.z+3.5};
+  assert.equal(sellerAt(spawn),s);assert.equal(courtBlocked(spawn.x,spawn.z,1),false);
+  assert.ok(courtBlocked(s.x,s.z,.27));
+  assert.equal(silk(s,money,trail),true);assert.equal(silk(s,money,trail),false);
+  if(i){
+   const r=plan(stalls[i-1],spawn);
+   assert.ok(r.length>30&&r.slice(0,-1).every(p=>roadGrip(p.x,p.z)));
+  }
+ }
+ assert.equal(money.cash,325);assert.ok(trail.finished);
+ assert.ok(transact(stalls[2],money,stock,trail));
+ assert.ok(!transact(stalls[2],money,stock,trail));
+ assert.equal(money.cash,313);
+ console.log('Passed handling, foot speed, recovery, routing, collision and silk reward checks.');
+}
