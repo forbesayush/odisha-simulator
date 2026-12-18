@@ -134,7 +134,7 @@ body:has(#intro:not([hidden])) #travel{display:none}
  .touch button.pressed{background:#ffbd66;color:#18232b}
  .speed{bottom:5rem}
 }
-@media(max-width:700px) and (pointer:coarse){
+@media(max-width:700px) and (min-height:521px){
  #quick{right:.5rem;bottom:5.1rem}
  #quick button{min-width:30px;padding:.24rem}
  #quick svg{width:16px;height:16px}
@@ -142,7 +142,11 @@ body:has(#intro:not([hidden])) #travel{display:none}
  .touch button{min-width:clamp(33px,10.5vw,50px);padding:.15rem .22rem;min-height:50px}
  .touch button[data-key=Space]{font-size:.66rem}
  .touch div:nth-child(2) button{font-size:.78rem}
- .speed{bottom:4.55rem;max-width:54vw}
+ .speed{bottom:4.55rem;max-width:52vw;gap:.28rem}
+ .speed #speed{font-size:1.4rem}
+ .speed #driveStats{font-size:.75rem}
+ #quick{max-width:42vw}
+ #quick button{min-width:29px}
  #switchCharacter{min-height:35px}
  #quick #cameraMode{font-size:.66rem;padding:.2rem}
  .speed:not(.walking) #vehicle{display:none}
@@ -188,7 +192,7 @@ body:has(#journal[open][data-page=conditions]) :is(#hud,.bar,.intro){visibility:
  .intro h1{font-size:2rem}
  .intro .lead{display:none}
 }
-@media(max-width:700px) and (pointer:coarse){
+@media(max-width:700px) and (min-height:521px){
  .survival{bottom:8.15rem;width:min(169px,42vw);padding:.35rem;gap:.16rem}
  .survival label{grid-template-columns:4.35em 1fr 2.6em}
  .survival div{gap:2px}
@@ -196,7 +200,7 @@ body:has(#journal[open][data-page=conditions]) :is(#hud,.bar,.intro){visibility:
  .survival div button:last-child{flex-grow:1}
 }
 
-@media(pointer:coarse) and (max-width:374px){
+@media(max-width:374px){
  .speed{max-width:48vw;gap:.24rem}
  #speed{font-size:1.3rem}
  #driveStats{font-size:.74rem}

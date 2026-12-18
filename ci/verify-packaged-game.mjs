@@ -100,7 +100,7 @@ try{
   const timeout=setTimeout(()=>{
    pending.delete(next);
    fail(new Error('Chromium timed out: '+method));
-  },15000);
+  },method==='Runtime.evaluate'&&params.awaitPromise?45000:15000);
   pending.set(next,message=>{
    clearTimeout(timeout);
    if(message.error)fail(new Error(JSON.stringify(message.error)));
