@@ -95,18 +95,20 @@ function surfaceMaterial(color,options={},pack){
    float coastline=max(smoothstep(492.,518.,groundXZ.x+shoreNoise),
     smoothstep(376.,405.,groundXZ.y+shoreNoise)*smoothstep(-377.,-356.,groundXZ.x));
    vec3 beachSand=texture2D(coastMap,groundXZ/3.).rgb;
-   vec3 golden=vec3(.34,.226,.103)+beachSand*vec3(.98,.82,.63);
+   vec3 golden=vec3(.29,.179,.074)+beachSand*vec3(1.21,1.04,.84);
+   float field=sin(groundXZ.x*.08+cos(groundXZ.y*.21))*.5+.5;
+   diffuseColor.rgb=diffuseColor.rgb*vec3(1.03,1.29,1.02)+mix(vec3(.048,.106,.018),vec3(.113,.17,.025),field);
    diffuseColor.rgb=mix(diffuseColor.rgb,golden,coastline);
    `:''}
    float sandMask = smoothstep(505.,527.,groundXZ.x);
    float swash = smoothstep(543.,552.,groundXZ.x+sin(groundXZ.y*.44)*.6);
    float ripples = sin(groundXZ.x*19.+sin(groundXZ.y*3.)*1.2);
    diffuseColor.rgb *= 1.+.052*ripples*sandMask-.36*swash;
-   vec2 uv = groundXZ * 5.0;
+   vec2 uv = groundXZ * 56.0;
    float grain = fract(52.9829189 * fract(dot(floor(uv), vec2(.06711056,.00583715))));
    float fineDetail = 1.0 - smoothstep(.45,1.35,max(length(dFdx(uv)),length(dFdy(uv))));
    float mottled = sin(groundXZ.x*.71)*sin(groundXZ.y*.61) + .5*sin(groundXZ.x*.31+groundXZ.y*.43);
-   diffuseColor.rgb *= .98 + mottled*.05 + (grain-.5)*.27*fineDetail;
+   diffuseColor.rgb *= .98 + mottled*.035 + (grain-.5)*.19*fineDetail;
    `);
  };
  material.customProgramCacheKey=()=>coast?'coastal-surface':pack||'dry-surface';
@@ -237,7 +239,7 @@ function ground(scene){
   uv.setXY(i,x/3,z/3);
   const grain=Math.sin(x*.028)*Math.cos(z*.031)*.12+rand(-.065,.065);
   const shoreline=(x>510||z>380&&x>-365);
-  c.set(shoreline?0xbc9d66:0x769652).multiplyScalar(1+grain);colors.push(c.r,c.g,c.b);
+  c.set(shoreline?0xeed29b:0x8fb45a).multiplyScalar(1+grain);colors.push(c.r,c.g,c.b);
  }
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  const ground=new T.Mesh(g,surfaceMaterial(0xffffff,{vertexColors:true},'aerial_grass_rock'));ground.position.y=-.085;scene.add(ground);
@@ -250,7 +252,9 @@ function ground(scene){
  vec3 c=mix(vec3(.085,.27,.29),vec3(.22,.46,.43),smoothstep(-1.2,1.6,d));
  c+=vec3(.15,.22,.18)*smoothstep(1.24,1.5,d);
  float eastFoam=(1.-smoothstep(0.,11.,abs(p.x-552.))) * smoothstep(.48,.75,sin(p.x*.72+p.z*.05-time*1.8));
- c=mix(c,vec3(.51,.71,.65),eastFoam*.7);
+ float breaker=sin((p.x-552.)*2.5+sin(p.z*.5)+time*1.9);
+ c+=vec3(.51,.71,.65)*(eastFoam*.7+(1.-smoothstep(.0,4.,abs(p.x-552.)))*smoothstep(.17,.42,breaker)*.54);
+ c+=vec3(.055,.08,.096)*weather*sin(p.x*2.74+time*4.+sin(p.z*.89));
  c*=mix(.16,1.,day)*(1.-weather*.3);
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
@@ -262,25 +266,34 @@ function ground(scene){
  return water;
 }
 function sky(scene){
- const uniforms={sunDirection:{value:new T.Vector3(-.49,.23,.84).normalize()},day:{value:1},weather:{value:0},time:{value:0}};
+ const uniforms={sunDirection:{value:new T.Vector3(-.49,.23,.84).normalize()},day:{value:1},weather:{value:0},time:{value:0},flash:{value:0}};
  const material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms,vertexShader:`
  varying vec3 direction;void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
  `,fragmentShader:`
  varying vec3 direction;
  uniform vec3 sunDirection;
- uniform float day,weather,time;
+ uniform float day,weather,time,flash;
+ float hashCloud(vec2 x){return fract(sin(dot(x,vec2(41.31,219.81)))*37124.371);}
+ float vapour(vec2 v){
+  vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);
+  return mix(mix(hashCloud(i),hashCloud(i+vec2(1,0)),f.x),
+   mix(hashCloud(i+vec2(0,1)),hashCloud(i+vec2(1)),f.x),f.y);
+ }
  void main(){
  vec3 n=normalize(direction);
  vec3 c=mix(vec3(.93,.65,.37),vec3(.17,.47,.62),smoothstep(-.12,.63,n.y));
  float sun=max(dot(n,sunDirection),0.);
  c+=vec3(.45,.23,.08)*pow(sun,9.)+vec3(1.,.78,.38)*smoothstep(.9989,.9993,sun);
- float clouds=sin(n.x*17.+sin(n.z*21.)+time*.003)+sin(n.z*29.+sin(n.x*14.)-time*.014)+.38*sin((n.z+n.x)*72.);
- c=mix(c,vec3(.86,.73,.59),smoothstep(1.0,2.3,clouds)*smoothstep(.13,.23,n.y)*(1.-smoothstep(.3,.54,n.y))*.5);
+ vec2 uv=n.xz/(.12+max(n.y,0.))*1.78+vec2(time*.014,time*.003);
+ float clouds=.51*vapour(uv)+.27*vapour(uv*2.14)+.15*vapour(uv*4.61)+.07*vapour(uv*9.33);
+ float cover=smoothstep(.56-weather*.34,.74-weather*.36,clouds)*smoothstep(.0,.23,n.y);
+ c=mix(c,mix(vec3(.93,.87,.75),vec3(.12,.17,.218),weather)*(.79+.45*clouds),cover);
  vec3 night=mix(vec3(.09,.12,.20),vec3(.008,.027,.066),smoothstep(-.08,.63,n.y));
  float stars=step(.997,fract(sin(dot(floor(n.xz*720.),vec2(127.1,311.7)))*43758.5453));
  night+=stars*vec3(.52,.61,.8)*smoothstep(.16,.45,n.y);
  c=mix(night,c,day);
- c=mix(c,vec3(.24,.29,.29)*(.35+.65*day),weather*.8);
+ c=mix(c,vec3(.14,.19,.247)*(.34+.66*day),weather*.55);
+ c+=vec3(.5,.62,.94)*flash*(.24+cover*.7);
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

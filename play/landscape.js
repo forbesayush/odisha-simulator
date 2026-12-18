@@ -78,6 +78,30 @@ export function makeLandscape(scene, {box, pole, sphere, sign, stall, obstacles}
   for (let row = 0; row < 10; row++) box(px - 16 + row * 3.5, .055, pz, .56, .14, 28, row % 2 ? 0x9fa853 : 0x8a9947);
  }
 
+ // Threshed straw stacks, a tile-roofed field shelter and a shallow feeder canal.
+ for(const [x,z] of [[-361,58],[-357,59],[-361,62],[-319,39],[-312,42]]){
+  reserve(x,z,1.64);
+  pole(x,1.65,z,.13,3.65,.13,0x78522d);
+  for(let i=0;i<12;i++){
+   const w=3.43-.009*i*i-.05*i;
+   sphere(x,.33+i*.23,z,w,.68,w,[0xdbb25f,0xc69a44,0xcd9f56][i%3]);
+  }
+  for(let j=0;j<15;j++){
+   const a=j*2*Math.PI/15;
+   pole(x+1.52*Math.cos(a),1.03,z+1.52*Math.sin(a),.039,1.85,.039,0x87632d);
+  }
+ }
+ for(const x of [-353,-348])for(const z of [64,70]){
+  pole(x,1.43,z,.21,3,.21,dark);reserve(x,z,.22);
+ }
+ for(const d of [-1,1]){
+  box(-350.5+1.72*d,3.52,67,4.02,.16,7.86,0x88422c,0,-d*.419);
+  for(let k=0;k<31;k++)box(-350.5+1.72*d,3.63,63.2+.25*k,4.02,.13,.145,k%3?0xb15834:0xcf7241,0,-d*.419);
+ }
+ box(-350.5,4.42,67,.41,.28,8,0x803728);
+ box(-350.5,.52,69.3,4.7,.14,.91,0x73452a);
+ box(-322,.021,52.53,170,.038,1.14,0x6b9884);
+ for(let j=0;j<8;j++)box(-368+j*.32,.13,52.53,.28,.09,2.04,0x885f3a,0);
  const birds = [];
  const wing = new T.BufferGeometry();
  wing.setAttribute('position', new T.Float32BufferAttribute([0,0,-.25, .94,0,.07, .64,0,.23, 0,0,.14], 3));

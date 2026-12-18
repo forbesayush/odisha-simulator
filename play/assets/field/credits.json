@@ -1,0 +1,26 @@
+{
+  "rain": {
+    "artist": "ezwa",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Rain_%281%29.ogg",
+    "sha256": "31efcbe952a3989a9276774e2d7be61a2dc98fdd785a94d1435fc19cda9a84d1"
+  },
+  "surf": {
+    "artist": "earthcalling",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:On_a_pebble_beach.ogg",
+    "sha256": "4e506141b9a285d03debdb8e0fbc9c1e30aaa29f82f8b2f368f70d5491a636b6"
+  },
+  "thunder": {
+    "artist": "stephan",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Storm_thunderbolts.ogg",
+    "sha256": "5c3b89ab57f640bca4483982b456e317c139aac8be47a5e11402afab55fabf94"
+  },
+  "crowd": {
+    "artist": "natalie",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Shopping_mall_less_crowded.ogg",
+    "sha256": "d0e381f5e798e29a1385a5f53b25cc15a016a47ff6a072bac060a53284bd71d4"
+  }
+}

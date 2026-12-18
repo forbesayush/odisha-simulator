@@ -174,25 +174,41 @@ export function makeBus(scene){
   box(root,taillight,side*1.03,1,-4.84,.38,.25,.07);
   const mirror=box(root,dark,side*1.66,2.49,4.32,.23,.34,.2);mirror.rotation.y=side*.22;
  }
+ const coachFallback=root.children.slice();
+ blenderAsset('ama-city-bus').then(body=>{
+  if(!body)return;
+  root.add(body);coachFallback.forEach(item=>item.visible=false);
+  document.documentElement.dataset.coach='ready';
+ });
  const door=new T.Group();door.position.set(1.52,1.89,3.15);root.add(door);
  box(door,dark,0,0,0,.10,2.20,1.27);box(door,glass,.065,.3,0,.045,1.1,1.02);
- const front=label('AMA BUS  •  01',2.54,.47);front.position.set(0,2.98,4.85);root.add(front);
+ const front=label('AMA BUS  •  PURI',2.54,.47);front.position.set(0,2.98,4.85);root.add(front);
  const back=label('ଆମ ବସ୍',1.5,.44);back.rotation.y=Math.PI;back.position.set(0,1.44,-4.85);root.add(back);
  const wheels=[wheel(root,-1.29,2.94,.57),wheel(root,1.29,2.94,.57),wheel(root,-1.29,-2.96,.57),wheel(root,1.29,-2.96,.57)];
+ for(const w of wheels)w.pivot.position.x=Math.sign(w.pivot.position.x)*1.39;
+ for(const side of [-1,1]){
+  const badge=label('ଆମ ବସ୍  •  AMA BUS',2.86,.52);
+  badge.position.set(1.49*side,1.042,0);badge.rotation.y=side*Math.PI/2;root.add(badge);
+ }
  const shade=shadow(scene,0,0,5.1,12);
+ let lane=-3.05;
  const stops=busStops.map(x=>x*length);
  let bus={distance:length*.073,stopIndex:0,dwell:0,speed:0},spin=0;
  const apply=dt=>{
-  const t=bus.distance/length,p=point(t,bus.dwell>0?-5.5:-3.05);
+  const t=bus.distance/length;
+  const remaining=(stops[bus.stopIndex]-bus.distance+length)%length;
+  const pullIn=bus.dwell>0?1:1-T.MathUtils.smoothstep(remaining,2,21);
+  lane=T.MathUtils.damp(lane,-3.05-2.45*pullIn,bus.dwell?4:1.18,dt);
+  const p=point(t,lane);
   root.position.copy(p);root.position.y=.058;root.rotation.y=yawAt(t);
   shade.position.x=p.x;shade.position.z=p.z;shade.rotation.z=root.rotation.y;
-  door.position.z=T.MathUtils.damp(door.position.z,bus.dwell>0?2.1:3.15,5,dt);
+  door.position.z=T.MathUtils.damp(door.position.z,bus.dwell>.7?1.75:3.15,5,dt);
   spin=(spin+bus.speed*dt/.57)%(2*Math.PI);
   wheels.forEach(w=>{w.spin.rotation.x=spin;});
  };
  apply(0);
  return {
-  root,get progress(){return bus.distance/length;},get speed(){return bus.speed;},get stopped(){return bus.dwell>0;},
+  root,shade,get progress(){return bus.distance/length;},get speed(){return bus.speed;},get stopped(){return bus.dwell>0;},
   update(dt,car,queued=false){
    const ahead=new T.Vector3(Math.sin(root.rotation.y),0,Math.cos(root.rotation.y));
    const delta=new T.Vector3(car.x-root.position.x,0,car.z-root.position.z);
@@ -309,7 +325,7 @@ export function makeTraveler(scene){
   if(!model)return;
   scooterBody.forEach(part=>{part.visible=false;});
   model.traverse(part=>{if(/^(Tire|Hub)/.test(part.name))part.visible=false;});
-  const plate=label('OD 02 CP 2136',.23,.065);plate.position.set(0,.453,-.866);plate.rotation.y=Math.PI;
+  const plate=label('OD 02 CP 2136',.23,.065);plate.position.set(0,.507,-.877);plate.rotation.y=Math.PI;
   scooter.add(model,plate);document.documentElement.dataset.scooty='city110';
  });
  const bike=new T.Group();root.add(bike);
@@ -326,7 +342,9 @@ export function makeTraveler(scene){
  blenderAsset('motorbike').then(model=>{
   if(!model)return;
   bikeBody.forEach(part=>{part.visible=false;});
-  bike.add(model);
+  const plate=label('OD 13  7024',.247,.07);
+  plate.position.set(0,.748,-.956);plate.rotation.y=Math.PI;
+  bike.add(model,plate);
  });
  const bikeLamps=indicators(bike,.134,.84,.837,-.882,.073);
  const scooterLamps=indicators(scooter,.132,.64,.621,-.84,.066);
