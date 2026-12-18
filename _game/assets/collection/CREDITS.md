@@ -15,3 +15,13 @@ The following [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) models w
 - [Urban motor scooter](https://www.innerscene.com/tools/library/3d-parts/urban-motor-scooter-9dd945f9)
 
 Meshes packed with meshoptimizer. See the [decoder license](../../vendor/meshopt-LICENSE.md).
+
+## District scenery
+
+Kenney released these models under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+- [Nature Kit](https://kenney.nl/assets/nature-kit) supplies the shade trees, palms, shrubs, flowers, crops and rocks.
+- [City Kit Commercial](https://kenney.nl/assets/city-kit-commercial) supplies the town blocks.
+- [City Kit Suburban](https://kenney.nl/assets/city-kit-suburban) supplies the smaller homes.
+
+The build verifies the exact GLB files from the [pinned public-domain mirror](https://github.com/Papyszoo/CC0-Public-Domain-Models/tree/77343cac874f06b73d16ad0063339df7c9ca254c/packs) against art/districts.lock. The game scales, shades and instances the models at runtime.

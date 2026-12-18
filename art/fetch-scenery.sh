@@ -11,8 +11,13 @@ while read -r sha pack name; do
   fi
   [[ "$(git hash-object "$file")" == "$sha" ]] || { echo "Unexpected GLB for $name" >&2; exit 1; }
   echo "Verified $pack / $name"
-done < <(cat "$dir/kenney.lock" "$dir/cars.lock")
+done < <(cat "$dir/kenney.lock" "$dir/cars.lock" "$dir/districts.lock")
 mkdir -p _game/assets/traffic
 while read -r sha pack name; do
   cp "$dir/cache/$name.glb" _game/assets/traffic/
 done < "$dir/cars.lock"
+
+mkdir -p _game/assets/districts
+while read -r sha pack name; do
+  cp "$dir/cache/$name.glb" _game/assets/districts/
+done < "$dir/districts.lock"
