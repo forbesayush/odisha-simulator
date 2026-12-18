@@ -28,11 +28,11 @@ export const interfaceCopy={
  bindWait:tr('Press a listed letter or Esc to cancel','दिखाया अक्षर दबाएँ या Esc से वापस जाएँ','ଅକ୍ଷର ଦବାନ୍ତୁ କିମ୍ବା Esc'),
  honk:tr('Horn','हॉर्न','ହର୍ଣ୍ଣ'),snap:tr('Photo','फ़ोटो','ଫଟୋ'),
  lights:tr('High beam','हाई बीम','ହାଇ ବିମ୍'),signalLeft:tr('Left signal','बायाँ संकेत','ବାମ ସଙ୍କେତ'),signalRight:tr('Right signal','दायाँ संकेत','ଡାହାଣ ସଙ୍କେତ'),
- orbitKeys:tr('Orbit camera','कैमरा घुमाएँ','କ୍ୟାମେରା ବୁଲାନ୍ତୁ'),zoomKeys:tr('Zoom','ज़ूम','ଜୁମ୍')
+ orbitKeys:tr('Move free camera','कैमरा चलाएँ','କ୍ୟାମେରା ଚଳାନ୍ତୁ'),heightKeys:tr('Camera height','कैमरे की ऊँचाई','କ୍ୟାମେରା ଉଚ୍ଚତା')
 };
 const actions={W:'forward',S:'back',A:'steerLeft',D:'steerRight',E:'interact',V:'transport',C:'camera',H:'switchCharacter',R:'recover',F:'collect',B:'honk',G:'lights',P:'snap',Z:'signalLeft',X:'signalRight',Q:'focusMode',M:'journal',T:'forecast'};
 const letters=Object.keys(actions);
-const fixed={Space:['brake','sprint'],'1–4':['transport'],'I J K L':['orbitKeys'],'U O':['zoomKeys']};
+const fixed={Space:['brake','sprint'],'1–4':['transport'],'I J K L':['orbitKeys'],'U O':['heightKeys']};
 export function interfacePanel({label,ui,loaded,save,open,climate,story,ride,changeRide,clock,setHour}){
  const journal=$('journal'),tabs=Array.from($('sections').children);
  const text=k=>label(ui[k]);
@@ -73,6 +73,8 @@ export function interfacePanel({label,ui,loaded,save,open,climate,story,ride,cha
    $(id).setAttribute('aria-keyshortcuts',keys[key]+(key==='M'?' Escape':''));
    $(id).title=text(actions[key])+'  ['+keys[key]+']';
   }
+  // Only substitute standalone key names, leaving the localized prose intact.
+  document.querySelector('[data-t=lookHelp]').textContent=text('lookHelp').replace(/\b[A-Z]\b/g,k=>keys[k]||k);
   $('touchInteract').textContent=keys.E;$('touchCam').textContent=keys.C;$('touchRecover').textContent=keys.R;
   document.querySelector('.keys').textContent=[keys.W+keys.A+keys.S+keys.D,keys.E+' '+text('interact'),keys.V+' '+text('transport'),keys.M+' '+text('journal'),keys.T+' '+text('forecast')].join('   ·   ');
  }

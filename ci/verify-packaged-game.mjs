@@ -183,6 +183,12 @@ try{
   assert.ok(await retry(()=>evaluate("['thunder','rain','crowd','surf'].every(k=>document.documentElement.dataset[k]==='field')")),'Field recordings did not decode');
   assert.ok(await evaluate("!document.documentElement.dataset.voice"),'Unexpected synthesized greeting');
   const weatherMode=mode=>evaluate(`document.getElementById('journalToggle').click();document.getElementById('forecast').value='${mode}';document.getElementById('forecast').dispatchEvent(new Event('change'));document.getElementById('close').click()`);
+  await evaluate("document.getElementById('journalToggle').click();document.querySelector('#sections [data-page=bindings]').click();document.querySelector('[data-bind=W]').click()");
+  await key('rawKeyDown','KeyS','s');await key('keyUp','KeyS','s');
+  const bindings=(await saveState()).bindings;
+  assert.equal(bindings.W,'S');assert.equal(bindings.S,'W');
+  await evaluate("document.getElementById('resetKeys').click();document.getElementById('close').click()");
+  assert.equal((await saveState()).bindings.W,'W');
   await evaluate("document.getElementById('skyButton').click()");
   assert.equal(await evaluate("document.getElementById('journal').dataset.page"),'conditions');
   const paused=await saveState();
