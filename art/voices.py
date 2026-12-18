@@ -28,6 +28,7 @@ def render(name,lines,female):
             with wave.open('line.wav','rb') as audio:
                 assert audio.getframerate()==22050 and audio.getnframes()>3000
                 out.writeframes(audio.readframes(audio.getnframes()))
+(directory/'lines.json').write_text(json.dumps(calls,ensure_ascii=False),encoding='utf-8')
 for i,(key,lines) in enumerate(calls.items()):
     render(key,zip(('or','hi'),lines),i in [0,6,7,8,11])
 source=Path('_game/stories.js').read_bytes()+b'\nconsole.log(JSON.stringify(stories))'

@@ -65,3 +65,34 @@ for(let i=0;i<30*650;i++){
 assert.deepEqual([...visited],stops);
 assert.equal(resumed.size,20);
 console.log('Passed vehicle impacts, repairs and a 650-second traffic simulation with all bus stops.');
+
+{
+const {monsoon}=await import('../_game/monsoon.js');
+const cycle=monsoon(null);
+const visited=new Set();
+let claps=0;
+for(let i=0;i<3050;i++){
+ cycle.update(.1,true,false,false,false,()=>claps++);
+ visited.add(cycle.state.sky);
+}
+assert.equal(visited.size,4);
+assert.ok(claps>=2);
+const state=cycle.state;
+state.mode='thunder';
+for(let i=0;i<160;i++)cycle.update(.1,true,false,true,false,()=>assert.fail('Indoor thunder'));
+assert.equal(state.flash,0);
+const elapsed=state.elapsed;
+cycle.update(8,false,false,false,false,()=>assert.fail('Paused thunder'));
+assert.equal(state.elapsed,elapsed);
+for(let i=0;i<160;i++){
+ cycle.update(.1,true,false,false,true,()=>claps++);
+ assert.equal(state.flash,0);
+}
+state.mode='clear';
+for(let i=0;i<40;i++)cycle.update(.1,true,false,false,false,()=>{});
+assert.ok(state.wet>.4&&state.rain<.1);
+cycle.update(.1,true,true,false,false,()=>{});
+assert.equal(state.sky,'thunder');
+assert.equal(monsoon({mode:'invalid',elapsed:-4}).state.elapsed,0);
+console.log('Passed dynamic weather, pause, shelter, reduced lightning and residual wetness.');
+}

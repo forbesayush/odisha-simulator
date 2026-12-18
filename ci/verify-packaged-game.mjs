@@ -28,7 +28,7 @@ try{
  assert.ok(started,'The extracted game server did not start');
 
  const modelNames=['cow','deer','dog','mousa','mousi','scooty','wayfinding-sign'];
- if(verifyArt)modelNames.push('ghats-suv','officer','touring-car','motorbike','babu','mili','saroj','rina','lata','prakash',
+ if(verifyArt)modelNames.push('ama-city-bus','auto-rickshaw','ghats-suv','officer','touring-car','motorbike','babu','mili','saroj','rina','lata','prakash',
   'sun-hall','coastal-scenery','pipili-red','pipili-teal','provisions','homestead','workshop','tiled-roof');
  for(const name of modelNames){
   const response=await fetch(new URL('assets/blender/'+name+'.glb',game));
@@ -56,7 +56,7 @@ try{
  console.log('The extracted game serves '+modelNames.length+' GLB files and the Rust WebAssembly module.');
 
  browser=spawn(process.env.CHROME_BIN||'google-chrome',[
-  '--headless=new','--no-sandbox','--disable-background-networking',
+  '--headless=new','--autoplay-policy=no-user-gesture-required','--no-sandbox','--disable-background-networking',
   '--enable-unsafe-swiftshader','--use-angle=swiftshader',
   '--remote-debugging-port=44223','--user-data-dir='+profile,'about:blank',
  ],{stdio:'ignore'});
@@ -165,6 +165,20 @@ try{
   const saveState=()=>evaluate(`document.dispatchEvent(new Event('visibilitychange'));
    JSON.parse(localStorage.getItem('odisha-roads-of-home-v1'))`);
   const key=(type,code,value)=>call('Input.dispatchKeyEvent',{type,code,key:value});
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.coach==='ready' && document.documentElement.dataset.autos==='4' && Number(document.documentElement.dataset.blades)>2000")),'Missing bus, rickshaws or meadow geometry');
+  assert.ok(await evaluate("!document.querySelector('#broadcast iframe')"),'Video player should start empty');
+  await evaluate("document.getElementById('sound').click()");
+  assert.ok(await retry(()=>evaluate("['thunder','rain','crowd','surf'].every(k=>document.documentElement.dataset[k]==='field')")),'Field recordings did not decode');
+  assert.ok(await evaluate("!document.documentElement.dataset.voice"),'Unexpected synthesized greeting');
+  const weatherMode=mode=>evaluate(`document.getElementById('journalToggle').click();document.getElementById('forecast').value='${mode}';document.getElementById('forecast').dispatchEvent(new Event('change'));document.getElementById('close').click()`);
+  await weatherMode('thunder');
+  await simulate(3800);await thumbnail('storm');
+  assert.equal(await evaluate("document.documentElement.dataset.sky"),'thunder');
+  assert.equal(await evaluate("document.documentElement.dataset.clap"),'scheduled');
+  assert.equal((await saveState()).weather.mode,'thunder');
+  await evaluate("document.getElementById('sound').click()");
+  await weatherMode('auto');
+  console.log('All four audio beds decoded, storm scheduled thunder, grass and new fleet loaded.');
   const before=await saveState();
   assert.equal(before.mode,'walk','Free Roam starts on foot');
   // The game caps delta at 200ms. Count simulated time, including under

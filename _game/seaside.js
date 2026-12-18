@@ -2,7 +2,7 @@ import * as T from 'three';
 
 export const gates=[77,106,136,166,199,230,264,297].map((z,i)=>new T.Vector3([540,544,540,543,539,543,540,544][i],0,z));
 export const onSand=(x,z)=>x>505&&x<=552||z>385&&z<=410&&x>-365;
-export function seaside(scene){
+export function seaside(scene,obstacles=[]){
  const coast=new T.Group();scene.add(coast);
  const dummy=new T.Object3D();
  function scatter(geometry,colors,count,transform){
@@ -30,6 +30,7 @@ export function seaside(scene){
   const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:col}));m.position.set(x,y,z);m.rotation.x=rx;coast.add(m);return m;
  };
  for(const z of [83,187,305]){
+  for(const x of [521,524])for(const d of [-1,1])obstacles.push({x,z:z+d*1.12,r:.18});
   for(const x of [521,524])for(const d of [-1,1])add(new T.BoxGeometry(.15,3,.15),0x75462c,x,1.5,z+d*1.12);
   add(new T.BoxGeometry(3.65,.2,2.8),0xfaf0d4,522.5,3,z);
   add(new T.BoxGeometry(3,1.04,2.27),0xb63825,522.5,3.59,z);
@@ -38,6 +39,29 @@ export function seaside(scene){
   add(new T.TorusGeometry(.44,.097,10,32),0xfafafa,522.5,3.57,z-1.16);
   towers.push(add(new T.PlaneGeometry(1.42,.68),0xe7401b,522.5,5.95,z));
   add(new T.CylinderGeometry(.04,.04,1.5,8),0x604120,521.81,5.81,z);
+ }
+ // Fishing boats with painted strakes and nets on the high sand.
+ for(const [i,z] of [106,150,218,271,333].entries()){
+  const x=532-(i%2)*1.55;
+  const boat=new T.Group();boat.position.set(x,.02,z);boat.rotation.y=.28*(i%3-1);coast.add(boat);
+  for(let d=-2;d<=2;d++)obstacles.push({x:x+d*Math.sin(boat.rotation.y),z:z+d*Math.cos(boat.rotation.y),r:.86});
+  const plank=(g,c,x,y,z)=>{
+   const o=new T.Mesh(g,new T.MeshStandardMaterial({color:c,side:T.DoubleSide}));o.position.set(x,y,z);boat.add(o);return o;
+  };
+  for(const d of [-1,1])for(let r=0;r<4;r++){
+   const vertices=[],indices=[];
+   for(let k=0;k<=20;k++){
+    const t=k/10-1;
+    for(let h of [r,r+1])vertices.push(d*(.29+.136*h)*(1-t*t*.963),h*.206+Math.pow(t,4)*.51,t*2.82);
+    if(k)indices.push(k*2-2,k*2-1,k*2,k*2,k*2-1,k*2+1);
+   }
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
+   plank(g,[0x482819,i%2?0x187d88:0xc84627,0xffbd49,0x164143][r],0,0,0);
+  }
+  for(const d of [-1,0,1])plank(new T.BoxGeometry(1.32,.09,.33),0x977047,0,.67,d*1.12);
+  const net=plank(new T.SphereGeometry(.45,13,9),0x497e69,.09,.79,-1.13);
+  net.scale.y=.52;net.material.wireframe=true;
+  for(let k=0;k<3;k++)plank(new T.TorusGeometry(.24,.032,6,22),0xdcb46b,0,.765+.055*k,.04).rotation.x=-Math.PI/2;
  }
  const flags=gates.map((p,i)=>{
   const group=new T.Group();group.position.copy(p);coast.add(group);
@@ -65,7 +89,7 @@ export function seaside(scene){
   towers.forEach((flag,i)=>{flag.material.side=T.DoubleSide;flag.rotation.y=.45*Math.sin(4*t+i);});
   const sand=mode&&onSand(p.x,p.z),walking=mode==='walk';
   spray.visible=!!sand&&!walking&&Math.abs(speed)>3;
-  if(!sand){last.copy(p);return;}
+  if(!sand||Math.abs(speed)<.08){last.copy(p);return;}
   const dist=last.distanceTo(p);
   if(dist>(walking?.47:.23)){
    if(dist<5){
@@ -85,7 +109,7 @@ export function seaside(scene){
     const u=(i*.38197+t*1.78)%1;
     grains[i*3]=(mode==='car'?(i%2?-.86:.86):0)+Math.sin(i*8)*u*.56;
     grains[i*3+1]=u*(1-u)*(1+Math.cos(i)*.6);
-    grains[i*3+2]=-(mode==='car'?1.32:.65)-u*1.7;
+    grains[i*3+2]=-Math.sign(speed)*((mode==='car'?1.32:.65)+u*1.7);
    }
    spray.geometry.attributes.position.needsUpdate=true;
   }
