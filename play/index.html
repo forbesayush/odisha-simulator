@@ -35,10 +35,14 @@
     </label>
     <button class="primary" id="start" data-t="loading" disabled>Preparing the world…</button>
     <button class="subtle" id="explore" data-t="free" disabled>Free drive</button>
+    <button class="subtle" id="sandRun" data-t="beachRace" disabled>Puri Sand Sprint</button>
     <button class="subtle" id="craftRun" data-t="craftRun" disabled>Craft Courier</button>
     <p class="error" id="error" role="alert" hidden></p>
   </section>
   <section id="hud" hidden>
+    <canvas id="dashboard" hidden></canvas>
+    <div id="quick"><button id="cameraMode" aria-label="Camera">C</button><button id="honk" aria-label="Horn">♫</button><button id="snap" aria-label="Photo">▣</button></div>
+    <div id="strip" hidden role="status"></div>
     <div class="objective card"><p id="chapter" class="eyebrow"></p><h2 id="mission"></h2><p id="goal"></p><p id="distance"></p></div>
     <button id="wallet" class="card" type="button"></button>
     <div id="nearby" class="card" role="status" hidden></div>
@@ -67,7 +71,11 @@
       <nav><button id="skip" data-t="skip">Skip</button><button id="autoScene">Auto</button><button id="next">Continue</button></nav>
     </div>
   </aside>
-  <dialog id="journal"><div class="journalhead"><h2 data-t="journal">Journal</h2><button id="close" data-t="close">Close</button></div><h3 data-t="district"></h3><div id="addresses"></div><h3 data-t="stories">Stories</h3><div id="stories"></div><div class="landmarkhead"><h3 data-t="landmarks">Landmarks</h3><span id="landmarkCount"></span></div><div id="landmarks"></div></dialog>
+  <dialog id="journal"><div class="journalhead"><h2 data-t="journal">Journal</h2><button id="close" data-t="close">Close</button></div><section id="garage"><h3 data-t="garage">Garage</h3>
+    <button id="quitSprint" hidden data-t="quit"></button><div class="garageRow"><button data-body="touring-car" data-t="hatch">City hatch</button><button data-body="ghats-suv" data-t="suv">Ghats SUV</button></div>
+    <div class="garageRow" id="paints"></div><p data-t="lookHelp"></p>
+    <h3 data-t="passport">Odisha passport</h3><div id="passport"></div><p id="bestSand"></p></section>
+  <h3 data-t="district"></h3><div id="addresses"></div><h3 data-t="stories">Stories</h3><div id="stories"></div><div class="landmarkhead"><h3 data-t="landmarks">Landmarks</h3><span id="landmarkCount"></span></div><div id="landmarks"></div></dialog>
   <dialog id="trade" aria-labelledby="tradeTitle">
     <form method="dialog"><button class="leave" data-t="close">Close</button></form>
     <span class="eyebrow" id="tradeCash"></span>

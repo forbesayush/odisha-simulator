@@ -92,10 +92,16 @@ function surfaceMaterial(color,options={},pack){
    #include <color_fragment>
    ${coast?`
    float shoreNoise=sin(groundXZ.y*.11+sin(groundXZ.x*.17))*4.;
-   float coastline=max(smoothstep(500.,535.,groundXZ.x+shoreNoise),
+   float coastline=max(smoothstep(492.,518.,groundXZ.x+shoreNoise),
     smoothstep(376.,405.,groundXZ.y+shoreNoise)*smoothstep(-377.,-356.,groundXZ.x));
-   diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(coastMap,groundXZ/3.).rgb*.82,coastline);
+   vec3 beachSand=texture2D(coastMap,groundXZ/3.).rgb;
+   vec3 golden=vec3(.34,.226,.103)+beachSand*vec3(.98,.82,.63);
+   diffuseColor.rgb=mix(diffuseColor.rgb,golden,coastline);
    `:''}
+   float sandMask = smoothstep(505.,527.,groundXZ.x);
+   float swash = smoothstep(543.,552.,groundXZ.x+sin(groundXZ.y*.44)*.6);
+   float ripples = sin(groundXZ.x*19.+sin(groundXZ.y*3.)*1.2);
+   diffuseColor.rgb *= 1.+.052*ripples*sandMask-.36*swash;
    vec2 uv = groundXZ * 5.0;
    float grain = fract(52.9829189 * fract(dot(floor(uv), vec2(.06711056,.00583715))));
    float fineDetail = 1.0 - smoothstep(.45,1.35,max(length(dFdx(uv)),length(dFdy(uv))));
@@ -132,11 +138,15 @@ function flush(scene){
  batch.clear();
 }
 export function label(text,w=7,h=1.45){
- const c=document.createElement('canvas');c.width=512;c.height=112;
- const ctx=c.getContext('2d');ctx.fillStyle='#223930';ctx.fillRect(0,0,512,112);
+ const c=document.createElement('canvas');c.width=1024;c.height=224;
+ const ctx=c.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#153e3c';ctx.fillRect(0,0,512,112);
  ctx.strokeStyle='#e8c486';ctx.lineWidth=7;ctx.strokeRect(7,7,498,98);
- ctx.fillStyle='#fff3d4';ctx.font='bold 47px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,57,460);
- const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
+ ctx.fillStyle='#fff3d4';ctx.font='bold 47px Odisha,system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,57,460);
+ const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
+ if(/[\u0b00-\u0b7f]/.test(text)&&document.fonts)document.fonts.load('bold 47px Odisha',text).then(()=>{
+  ctx.fillStyle='#153e3c';ctx.fillRect(14,14,484,84);ctx.fillStyle='#fff3d4';
+  ctx.fillText(text,256,57,460);texture.needsUpdate=true;
+ }).catch(()=>{});
  const board=new T.Group();
  const geometry=new T.PlaneGeometry(w,h);
  const material=new T.MeshBasicMaterial({map:texture});
@@ -341,7 +351,7 @@ function shelters(scene){
 }
 function beach(scene,floats){
  for(let i=0;i<8;i++){
-  const x=530+rand(-8,8),z=110+i*22;
+  const x=527+rand(-2,3),z=110+i*22;
   pole(x,1.7,z,.06,3.4,.06,0x644733);
   solid(unit.cone,x,3.4,z,2.65,1.0,2.65,i%2?0xddab67:0xc45e48);
   box(x,.24,z+.9,1.7,.23,2.6,0xe3d5a3);
@@ -385,7 +395,7 @@ function zones(scene,obstacles,stall){
   }
  }
  sign(scene,'RAGHURAJPUR CRAFT MARKET',23,84,4.6);
- sign(scene,'PATTA CHITRA STUDIO',42,84,4.6);
+ sign(scene,'PATTACHITRA STUDIO',42,84,4.6);
  sign(scene,'PACKING COURTYARD',79,109,4.1);
  sign(scene,'VISITOR GATE',34,129,4.1);
  for(const x of [27,39,51,63]){
@@ -431,7 +441,7 @@ function nature(scene,obstacles){
  const palms=[],oaks=[];
  for(let i=0;i<3800;i++){
   const x=rand(-810,552),z=rand(-790,410),s=rand(.55,1.48);
-  if(isWater(x,z)||closest(x,z).distance<18||roadGrip(x,z)||discoveryPoints.some(o=>Math.hypot(x-o.position.x,z-o.position.z)<20)||obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+5))continue;
+  if((x>516&&z>45&&z<325)||isWater(x,z)||closest(x,z).distance<18||roadGrip(x,z)||discoveryPoints.some(o=>Math.hypot(x-o.position.x,z-o.position.z)<20)||obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+5))continue;
   if(i%5===0&&x>395||i%13===0&&z>180){
    palms.push({x,z,s,yaw:rand(0,6.28)});
   }else if(i%6===0){
