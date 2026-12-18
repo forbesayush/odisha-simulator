@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {blenderAsset} from './world.js';
+import {blenderAsset,imported} from './world.js';
 
 const bodies=new Map();
 let clips;
@@ -14,9 +14,10 @@ if(document.querySelector('meta[name="odisha-build"]')||location.search.includes
 
 // Bind each copy to a separate skeleton while sharing geometry and textures.
 export async function human(id){
- if(!bodies.has(id))bodies.set(id,blenderAsset(id));
+ if(!bodies.has(id))bodies.set(id,['mousa','mousi'].includes(id)?imported(id,id):blenderAsset(id));
  const source=await bodies.get(id);
  if(!source)return null;
+ const fitted=source.userData.edition;
  const model=source.clone(),links=new Map();
  function pair(a,b){
   links.set(a,b);
@@ -51,13 +52,13 @@ export async function human(id){
   bend('head',seated?-.17:-.085*run*amount);
   for(const [i,side] of ['L','R'].entries()){
    const swing=Math.sin(phase+i*Math.PI)*amount,offset=i*4;
-   bend('thigh_'+side,seated?-1.37:value(offset,.54*swing),seated?(i?-.18:.18):0);
+   bend('thigh_'+side,seated?-1.37:value(offset,.54*swing)*(fitted==='mousi'?.78:1),seated?(i?-.18:.18):0);
    bend('shin_'+side,seated?1.5:value(offset+1,Math.max(0,swing)*.73));
    bend('foot_'+side,seated?-.12:-.18*swing);
-   bend('arm_'+side,seated?-.83:value(offset+2,-.39*swing));
+   bend('arm_'+side,seated?-.83:value(offset+2,-.39*swing),seated&&fitted?(i?.18:-.18):0);
    bend('forearm_'+side,seated?-.85:value(offset+3,-.27*amount));
   }
-  model.position.y=seated?.057:Math.abs(Math.sin(phase))*(.032+.026*run)*amount;
+  model.position.y=seated?(fitted?(id==='mousi'?.08:.033):.057):Math.abs(Math.sin(phase))*(.032+.026*run)*amount;
   model.position.z=seated?-.25:0;
  }
  function gesture(time,speaking,still,side){

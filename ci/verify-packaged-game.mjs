@@ -137,7 +137,7 @@ try{
   for(const name of ['metro-taxi','ghats-suv','coast-mpv','touring-car']){
    assert.equal(responses.get(new URL('assets/blender/'+name+'.glb',game).href),200);
   }
-  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.fleet==='ready'&&document.documentElement.dataset.officers==='8'&&document.documentElement.dataset.scooty==='city110'&&document.documentElement.dataset.odia==='ready'")),'Missing coast models or Odia typeface');
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.fleet==='ready'&&document.documentElement.dataset.officers==='8'&&document.documentElement.dataset.scooty==='ola'&&document.documentElement.dataset.collection==='10'&&document.documentElement.dataset.odia==='ready'")),'Missing coast models or Odia typeface');
   for(const voice of ['market','crossing','coast','kitchen','first-open-hi','first-open-or']){
    const sound=await fetch(new URL('assets/voices/'+voice+'.wav',game));
    assert.equal(sound.status,200,voice);
@@ -150,7 +150,13 @@ try{
    !document.getElementById('hud').hidden`));
  assert.equal(await evaluate(`document.getElementById('switchCharacter').click();
    document.getElementById('switchCharacter').textContent`),'Mousi');
- for(const filename of ['mousa','mousi','scooty','cow','deer','dog']){
+ if(verifyArt){
+  for(const filename of ["road-bike","thar","city-bus","mousi","mousa","urban","ola","shrine0","shrine1","shrine2"]){
+   const url=new URL('assets/collection/'+filename+'.glb',game).href;
+   assert.equal(responses.get(url),200,filename);
+  }
+ }
+ for(const filename of ['cow','deer','dog']){
   const url=new URL('assets/blender/'+filename+'.glb',game).href;
   assert.ok(await retry(()=>responses.get(url)===200),'The game did not load '+filename);
  }
@@ -202,13 +208,14 @@ try{
   const after=await saveState();
   assert.ok(Math.hypot(after.car[0]-before.car[0],after.car[1]-before.car[1])>.5,'Mousi should move on foot');
   await simulate(450);
+  await thumbnail('saree');
   for(const mode of ['car','scooter','bike']){
    await evaluate(`document.getElementById('travel').click()`);
    if(mode==='car'){
     await evaluate("document.getElementById('journalToggle').click();document.querySelector('[data-body=ghats-suv]').click();document.querySelectorAll('#paints button')[1].click();document.getElementById('close').click()");
     assert.equal((await saveState()).style,'ghats-suv');
     await simulate(400);await thumbnail('suv');
-    assert.equal(await evaluate("document.getElementById('vehicle').textContent"),'Ghats SUV');
+    assert.equal(await evaluate("document.getElementById('vehicle').textContent"),'Thar Roxx');
     await evaluate("document.getElementById('cameraMode').click()");
     await simulate(400);
     assert.ok(await evaluate("!document.getElementById('dashboard').hidden"));
@@ -217,6 +224,16 @@ try{
     await simulate(300);
     assert.ok(await evaluate("document.getElementById('cameraMode').textContent.includes('360')"));
     await evaluate("document.getElementById('cameraMode').click()");
+   }
+   if(mode==='scooter'){
+    await simulate(400);await thumbnail('ola');
+    for(const type of ['urban','ola']){
+     await evaluate(`document.getElementById('journalToggle').click();document.querySelector('[data-scooter=${type}]').click();document.getElementById('close').click()`);
+     await simulate(400);
+     assert.equal((await saveState()).scooterStyle,type);
+     assert.equal(await evaluate('document.documentElement.dataset.scooty'),type);
+     if(type==='urban')await thumbnail('urban');
+    }
    }
    const start=await saveState();
    assert.equal(start.mode,mode);
