@@ -107,6 +107,29 @@ def create_human(name, cloth, trousers, skin, hair, trim, female):
     ],0,24)
     loft([ring(0,0,1.36,.058,.055,"spine"),ring(0,0,1.49,.055,.056,"head")],2)
     add_portrait(female,vertices,faces,weights,face_materials,face_uvs,loft,ring)
+    if name in ("Mousi","Mousa"):
+        # Woven diamonds along the stole borders on both sides of the rig.
+        sign=1 if female else -1
+        for back in (False,True):
+            for row in range(7):
+                h=1.067+.036*row
+                y=.153 if back else -.166
+                x=sign*(.103 if back else .096)
+                loft([ring(x,y,h+offset,w,.0025,'spine') for offset,w in
+                      [(-.014,.002),(0,.015),(.014,.002)]],5 if row%2 else 4,8)
+        if female:
+            for j in range(9):
+                z=1.302-j*.033
+                x=.041+math.sin(j*1.9)*.013
+                loft([ring(x,.128+(.045 if j>2 else 0),z+r*.034,w*.024,w*.023,"spine")
+                      for r,w in [(-1,.28),(0,1),(1,.31)]],3,12)
+            for j in range(11):
+                a=j*math.pi/10
+                loft([ring(.056+.049*math.cos(a),.131,1.499+.042*math.sin(a)+v,.009,.009,'head')
+                      for v in (-.008,.008)],5,8)
+        else:
+            for j in range(4):
+                loft([ring(0,-.151,1.216+j*.029+v,.006,.005,'spine') for v in (-.006,.006)],4,10)
     if name in ('Mousa','Babu','Prakash'):
         stole(-1,.059,1.005 if name=='Mousa' else 1.094,6 if name!='Prakash' else 5)
     if female:

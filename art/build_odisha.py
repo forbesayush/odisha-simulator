@@ -55,7 +55,23 @@ def root(name):
 
 
 def motorbike():
-    model = root("Coastal Motorbike")
+    model = root("Coastal touring motorcycle")
+    # Sculpted tank surrounds, touring windscreen, twin panniers and radiator.
+    smoke=material("Tinted deflector",(.038,.072,.102),.17,.35)
+    fuel=material("Petrol blue",(.017,.136,.216),.21,.26)
+    piece(model,"Tank cover",(0,-.14,1.01),(.269,.394,.167),fuel,"round",(.115,0,0))
+    piece(model,"Filler",(0,-.173,1.172),(.061,.061,.011),mirror,"tube")
+    piece(model,"Wind deflector",(0,-.689,1.207),(.195,.033,.194),smoke,"round",(-.41,0,0))
+    piece(model,"Radiator",(0,-.352,.627),(.188,.059,.161),dark,"cube",(-.225,0,0))
+    for j in range(6):
+        piece(model,"Louvre",(0,-.382-j*.007,.513+j*.042),(.16,.008,.007),mirror)
+    for side in (-1,1):
+        piece(model,"Shroud",(side*.199,-.26,.871),(.073,.281,.173),fuel,"round",(.35,0,0))
+        piece(model,"Crash bar",(side*.27,-.256,.66),(.022,.023,.229),mirror,"tube",(-.45,0,0))
+        piece(model,"Pannier",(side*.244,.589,.646),(.107,.216,.162),dark,"round")
+        piece(model,"Lid",(side*.245,.592,.741),(.111,.227,.101),fuel,"round")
+        piece(model,"Reflector",(side*.244,.801,.703),(.073,.019,.027),tail_light,"round")
+        piece(model,"Auxiliary",(side*.184,-.744,.915),(.052,.044,.052),lamp,"round")
     piece(model, "Fuel tank", (0,-.12,.95), (.255,.43,.19), car_paint, "round", (.13,0,0))
     piece(model, "Tail cowl", (0,.60,.87), (.168,.34,.106), car_paint, "round")
     piece(model, "Split seat", (0,.37,1.01), (.192,.41,.074), dark, "round")
@@ -83,6 +99,12 @@ def motorbike():
     piece(model,"Chain guard",(-.16,.412,.431),(.027,.362,.048),dark,"round")
     piece(model,"Rear fender",(0,.739,.68),(.111,.293,.062),dark,"round")
     piece(model,"Exhaust outlet",(.203,.879,.42),(.048,.048,.009),dark,"tube",(math.pi/2,0,0))
+    # Joining static components avoids one WebGL draw for every bolt.
+    bpy.ops.object.select_all(action='DESELECT')
+    for obj in model.children:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active=model.children[0]
+    bpy.ops.object.join()
     return model
 
 

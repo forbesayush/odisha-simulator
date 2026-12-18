@@ -29,7 +29,7 @@ try{
 
  const modelNames=['cow','deer','dog','mousa','mousi','scooty','wayfinding-sign'];
  if(verifyArt)modelNames.push('ama-city-bus','auto-rickshaw','ghats-suv','officer','touring-car','motorbike','babu','mili','saroj','rina','lata','prakash',
-  'mukteswar','lingaraj','rajarani','pitha','coconuts','flowers','sun-hall','coastal-scenery','pipili-red','pipili-teal','provisions','homestead','workshop','tiled-roof');
+  'metro-taxi','coast-mpv','mukteswar','lingaraj','rajarani','pitha','coconuts','flowers','sun-hall','coastal-scenery','pipili-red','pipili-teal','provisions','homestead','workshop','tiled-roof');
  for(const name of modelNames){
   const response=await fetch(new URL('assets/blender/'+name+'.glb',game));
   assert.equal(response.status,200,name);
@@ -133,8 +133,9 @@ try{
  if(verifyArt){
   assert.ok(await retry(()=>evaluate("window.sceneryDraws>0")),'Scenery did not load and render');
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.stride==='captured' && document.documentElement.dataset.market==='ready' && document.documentElement.dataset.traffic==='20'")),'Buildings, hosts, traffic or captured strides unavailable');
-  for(const name of ['taxi','suv','van','hatchback_sports']){
-   assert.equal(responses.get(new URL('assets/traffic/'+name+'.glb',game).href),200);
+  assert.equal(await evaluate('document.documentElement.dataset.coachbuilt'),'16');
+  for(const name of ['metro-taxi','ghats-suv','coast-mpv','touring-car']){
+   assert.equal(responses.get(new URL('assets/blender/'+name+'.glb',game).href),200);
   }
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.fleet==='ready'&&document.documentElement.dataset.officers==='8'&&document.documentElement.dataset.scooty==='city110'&&document.documentElement.dataset.odia==='ready'")),'Missing coast models or Odia typeface');
   for(const voice of ['market','crossing','coast','kitchen','first-open-hi','first-open-or']){
