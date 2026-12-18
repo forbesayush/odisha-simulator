@@ -2,6 +2,15 @@
 
 An offline-capable 3D browser game set in a condensed, fictional version of Odisha. Explore from Bhubaneswar to the Chilika wetlands on foot, by scooter, in a touring car, or as a passenger on the Ama Bus. The world features six replayable stories, five illustrated landmark discoveries, local pedestrians, a day–night cycle and a cyclone shelter mission with rain.
 
+## Coastal driving update
+
+[Play on Vercel](https://odisha-survival.vercel.app/) or [open GitHub Pages](https://forbesayush.github.io/odisha-simulator/play/). Progress is stored separately on each site.
+
+- Select **Puri Sand Sprint** at the start. Ride through the orange gates in order. The clock starts when you move. Finishing earns ₹180 and saves your personal best. Press **R** during the sprint to retry, or leave the sprint from the Journal.
+- In Free Roam, open the Journal to choose the compact hatchback or SUV and one of six paint colours. Press **4** while stopped to drive, or **2** to ride the 110 cc scooter. The Blender models are original, unbranded designs inspired by Indian vehicles.
+- Stop within 18 metres of each of the eight Odia and English tourism boards to collect stamps. The first seven pay ₹25 each and the last pays ₹250. Look for officers near the signalised crossings.
+- Switch on sound for the Hindi and Odia street calls and chapter greetings. The 36 local speech clips use [eSpeak NG](https://github.com/espeak-ng/espeak-ng). They are synthetic. The build packages Noto Sans Oriya and its font credits in the assets directory.
+
 ## Play locally
 
 Run `node serve.mjs` from the repository root and open <http://127.0.0.1:4173/> in a browser with WebGL 2. Node.js 20 or later is sufficient. Alternatively, serve `_game/` through any static HTTP server. The game assets and engine are included.
@@ -14,7 +23,11 @@ Run `node serve.mjs` from the repository root and open <http://127.0.0.1:4173/> 
 | V or Travel | Cycle between car, scooter, motorbike, and walking while stopped |
 | E, Enter, or Space during dialogue | Advance a line or light the lantern when prompted |
 | Escape during dialogue | Skip to the next playable moment. Lighting the lantern requires confirmation. |
-| C | Cycle camera |
+| C | Cycle chase, instrument view, overhead and free camera |
+| Drag, scroll or pinch | Orbit the player and change camera distance |
+| I J K L and U O | Move the free camera horizontally and vertically |
+| B, Z, X, G | Horn, left indicator, right indicator, high beams |
+| P | Save a JPEG of the scene without the interface |
 | R | Recover to the road |
 
 Android browsers with a touch screen show on-screen movement, interaction, and camera controls. Use the Journal to start or replay a story or to track a landmark. The selected language (English, Odia, or Hindi), story progress, discoveries, and travel state save in the browser. This is a stylized indie-sized world with compressed geography and simplified handling.
@@ -31,7 +44,7 @@ Run `node ci/check-roads.mjs` with Node 22.15+ or 24 to check collisions, repair
 
 ## Build the Rust engine and Blender art
 
-From the repository root, with Rust and Blender installed:
+For the complete package use the [build workflow](.github/workflows/odisha-build.yml). It installs the voice engine and font, runs `python3 art/voices.py`, copies the typeface and its licence, and enables Blender and WebAssembly by default. To rebuild just the models and engine locally, install Rust, Blender, NumPy and the tools used by the asset download scripts. Run the following from the repository root.
 
 ```powershell
 rustup target add wasm32-unknown-unknown

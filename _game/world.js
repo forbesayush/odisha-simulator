@@ -94,7 +94,9 @@ function surfaceMaterial(color,options={},pack){
    float shoreNoise=sin(groundXZ.y*.11+sin(groundXZ.x*.17))*4.;
    float coastline=max(smoothstep(492.,518.,groundXZ.x+shoreNoise),
     smoothstep(376.,405.,groundXZ.y+shoreNoise)*smoothstep(-377.,-356.,groundXZ.x));
-   diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(coastMap,groundXZ/3.).rgb*vec3(1.14,1.03,.89),coastline);
+   vec3 beachSand=texture2D(coastMap,groundXZ/3.).rgb;
+   vec3 golden=vec3(.34,.226,.103)+beachSand*vec3(.98,.82,.63);
+   diffuseColor.rgb=mix(diffuseColor.rgb,golden,coastline);
    `:''}
    float sandMask = smoothstep(505.,527.,groundXZ.x);
    float swash = smoothstep(543.,552.,groundXZ.x+sin(groundXZ.y*.44)*.6);

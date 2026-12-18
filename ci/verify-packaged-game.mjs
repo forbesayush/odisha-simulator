@@ -251,7 +251,7 @@ try{
   }
   async function thumbnail(name){
    const {width,height}=await evaluate('({width:innerWidth,height:innerHeight})');
-   const {data}=await call('Page.captureScreenshot',{format:'jpeg',quality:55,clip:{x:0,y:0,width,height,scale:Math.min(1,490/Math.max(width,height))}});
+   const {data}=await call('Page.captureScreenshot',{format:'jpeg',quality:55,clip:{x:0,y:0,width,height,scale:Math.min(1,790/Math.max(width,height))}});
    for(let i=0;i<data.length;i+=3000)console.log('FRAME_'+name+' '+data.slice(i,i+3000));
   }
   for(let i=0;i<6;i++){
@@ -362,7 +362,11 @@ try{
   await call('Emulation.setDeviceMetricsOverride',{width:900,height:580,deviceScaleFactor:1,mobile:false});
   await simulate(600);await thumbnail('coast');
   await key('rawKeyDown','KeyW','w');
-  for(let i=0;i<16&&!(await saveState()).bestSand;i++)await simulate(1750);
+  // saveState dispatches visibilitychange, which deliberately releases the throttle.
+  for(let i=0;i<16;i++){
+   await simulate(1750);
+   if(await evaluate("JSON.parse(localStorage.getItem('odisha-roads-of-home-v1'))?.bestSand>0"))break;
+  }
   await key('keyUp','KeyW','w');
   const finishRace=await saveState();
   assert.ok(finishRace.bestSand>0,'Sand gates incomplete at '+finishRace.car);

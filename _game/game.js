@@ -84,8 +84,9 @@ function refreshGarage(){
 function raceStart(){
  if(!ready)return;
  mode='scooter';view=0;riding=false;craft=null;tracked=null;story=null;held.clear();
+ hour=9.25;storm=0;indicator=0;
  trial={index:0,elapsed:0,running:false};vehicle=carState(540,54,0);
- resetCamera=true;begin();note(label(ui.beachHelp));
+ resetCamera=true;begin();save();note(label(ui.beachHelp));
 }
 function raceStep(dt,p){
  if(!trial)return;
@@ -263,7 +264,7 @@ function refreshObjective(){
   $('chapter').textContent=label(ui.craftTitle);
   $('goal').textContent=label(craftStop()?.instruction||ui.craftFinish);
  }
- $('vehicle').textContent=label(riding?ui.riding:ui[mode]);
+ $('vehicle').textContent=label(riding?ui.riding:mode==='car'?(style==='ghats-suv'?ui.suv:ui.hatch):ui[mode]);
  $('switchCharacter').textContent=label(ui[character]);
  $('travel').disabled=!playing||riding||!!bazaar?.nearby(vehicle);
  $('speed').parentElement.classList.toggle('walking',mode==='walk'&&!riding);
@@ -328,7 +329,7 @@ function changeMode(next=travelModes[(travelModes.indexOf(mode)+1)%travelModes.l
  if(next===mode||trade.open)return;
  if(bazaar.nearby(vehicle)){alertSupplies(ui.walkIn);return;}
  if(Math.abs(vehicle.speed)>1.3){modeWarning=2;return;}
- mode=next;
+ mode=next;indicator=0;
  vehicle=carState(vehicle.x,vehicle.z,vehicle.yaw);
  held.clear();view=0;refreshObjective();save();
 }
@@ -773,7 +774,7 @@ function render(now){
   while(accumulator>=FIXED){
 
    if(active&&!riding){
-    trip+=Math.abs(vehicle.speed)*FIXED;
+    if(mode!=='walk')trip+=Math.abs(vehicle.speed)*FIXED;
     lastVehicle=vehicle;
     previousVehicle={x:vehicle.x,z:vehicle.z,yaw:vehicle.yaw,wheel:vehicle.wheel};
     const input={up:go(),down:backwards(),brake:held.has('Space'),steer:steer()};
@@ -799,6 +800,7 @@ function render(now){
   }
  }
  Object.assign(visualVehicle,vehicle);
+ visualVehicle.blink=time%1<.5?indicator:0;
  if(active&&lastVehicle===vehicle&&previousVehicle){
   const blend=accumulator/FIXED;
   visualVehicle.x=T.MathUtils.lerp(previousVehicle.x,vehicle.x,blend);
@@ -839,7 +841,7 @@ function render(now){
   const speedOffset=reduceMotion?0:Math.min(2.8,Math.abs(vehicle.speed)*.08);
   const gap=attached?(onFoot?-.24:-.42):riding?16:high?15:onFoot?5.3:8.6+speedOffset;
   const height=attached?(riding?3.1:1.73):high?13.5:riding?6:onFoot?2.7:3.6;
-  camGoal.copy(where).addScaledVector(forward,-gap).addScaledVector(right,attached?-.34:0);
+  camGoal.copy(where).addScaledVector(forward,-gap).addScaledVector(right,attached&&mode==='car'&&!riding?.34:0);
   camGoal.y=height;
   targetLook.copy(where).addScaledVector(forward,attached?34:high?12:onFoot?3.5:11);
   targetLook.y=attached?2.02:1.3;

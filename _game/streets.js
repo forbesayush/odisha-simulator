@@ -92,11 +92,14 @@ export function streetLife(scene,obstacles){
    if(!model)return;
    group.add(model.model);rig.model=model;
    const head=model.model.getObjectByName('head');
-   // Accessories use body coordinates. The hand signal follows the uniformed officer.
-   part(group,cap,paint,0,1.793,-.007);
-   part(group,box,navy,0,1.768,.088,.193,.021,.119);
+   const hat=part(group,cap,paint,0,1.793,-.007);
+   const visor=part(group,box,navy,0,1.768,.088,.193,.021,.119);
+   if(head){head.attach(hat);head.attach(visor);}
    part(group,new T.CylinderGeometry(.186,.182,.052,20),navy,0,.926,0,1,1,.73);
-   const baton=part(group,new T.CylinderGeometry(.027,.028,.42,10),flash,-.29,1.43,.39);
+   const hand=model.model.getObjectByName('forearm_L');
+   const baton=part(group,new T.CylinderGeometry(.021,.023,.41,10),flash,-.29,.866,.177);
+   baton.rotation.x=Math.PI/2;
+   if(hand)hand.attach(baton);
    rig.baton=baton;
    if(police.every(v=>v.model))document.documentElement.dataset.officers=String(police.length);
   });
@@ -113,7 +116,7 @@ export function streetLife(scene,obstacles){
    if(!model||!group.visible)continue;
    const stop=traffic.phase(i)===2;
    model.gesture(time,stop,false,1);
-   cop.baton.visible=stop;cop.baton.rotation.x=.4+.15*Math.sin(time*2.6);
+   cop.baton.visible=stop;
   }
   const phase=index>=0?traffic.phase(index):-1;
   if(drive&&phase===2&&red!==index){call('crossing');red=index;}

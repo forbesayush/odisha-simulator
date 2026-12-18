@@ -60,6 +60,17 @@ function wheel(group,x,z,radius){
  }
  return {pivot,spin,z};
 }
+function indicators(parent,x,y,front,rear,w){
+ const lights=[];
+ for(const side of [-1,1]){
+  const lamp=new T.MeshBasicMaterial({color:0xffad22,toneMapped:false});
+  for(const z of [front,rear]){
+   const bulb=box(parent,lamp,-side*x,y,z,w,w*.42,.034);
+   bulb.visible=false;lights.push({bulb,side});
+  }
+ }
+ return signal=>{for(const {bulb,side} of lights)bulb.visible=signal===side;};
+}
 export function makeCar(scene){
  const root=new T.Group(),shell=new T.Group();root.add(shell);scene.add(root);
  const shade=shadow(scene,0,0,3.6,6.4);
@@ -77,6 +88,7 @@ export function makeCar(scene){
  const oldBody=fallback.children.slice();
  const plate=label('OD 02 AC 1086',.73,.185);
  plate.position.set(0,.59,-2.248);plate.rotation.y=Math.PI; shell.add(plate);
+ const blink=indicators(shell,.749,.706,2.202,-2.218,.117);
  const brakes=[];
  for(const sign of [-1,1]){
   const brake=taillight.clone();
@@ -133,6 +145,7 @@ export function makeCar(scene){
   update(car,dt,visible=true){
    shade.visible=visible;
    if(!visible)return;
+   blink(car.blink);
    dents.visible=car.damage>12;
    for(const light of brakes)light.emissiveIntensity=car.braking>.2?5:.54;
    shell.scale.z=1-(car.damage||0)*.00085;
@@ -315,6 +328,8 @@ export function makeTraveler(scene){
   bikeBody.forEach(part=>{part.visible=false;});
   bike.add(model);
  });
+ const bikeLamps=indicators(bike,.134,.84,.837,-.882,.073);
+ const scooterLamps=indicators(scooter,.132,.64,.621,-.84,.066);
  const riderRig=new T.Group();root.add(riderRig);
  const riders={mousa:traveler(riderRig,true,'mousa'),mousi:traveler(riderRig,true,'mousi')};
  const walker=new T.Group();root.add(walker);
@@ -377,6 +392,7 @@ export function makeTraveler(scene){
    if(!walking){
     const ridingBike=mode==='bike';
     const chassis=ridingBike?bike:scooter;
+    (ridingBike?bikeLamps:scooterLamps)(state.blink);
     const steerWheel=ridingBike?bikeFront:front;
     const rearWheel=ridingBike?bikeBack:back;
     const lean=ridingBike?.41:.31;
