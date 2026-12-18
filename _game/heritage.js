@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {label,blenderAsset} from './world.js';
+import {label,blenderAsset,imported} from './world.js';
 import {human} from './stride.js';
 import {tr} from './stories.js';
 import {temples} from './exploration.js';
@@ -28,17 +28,22 @@ export function setupCourts(scene,reserved){
   const floats=[];
   groups.push({group,floats});
   const plate=label(t.name.or+' · '+t.name.en,6.8,1.13);
-  plate.position.set(0,4.96,11.94);group.add(plate);
+  plate.position.set(0,3.42,10.74);group.add(plate);
+  const rail=new T.MeshStandardMaterial({color:0x543622});
+  for(const x of [-3.1,3.1]){
+   const post=new T.Mesh(new T.CylinderGeometry(.075,.09,3.8,8),rail);
+   post.position.set(x,1.9,10.61);group.add(post);
+  }
   const tag=label(s.host+' · '+s.item.or,3.76,.64);
   tag.position.set(9,2.64,18.44);group.add(tag);
-  const stage=(name,x,z)=>blenderAsset(name).then(model=>{
+  const stage=(name,x,z)=>(x?blenderAsset(name):imported('shrine'+({mukteswar:0,lingaraj:1,rajarani:2}[name]??i),name)).then(model=>{
    if(!model){
     const big=!x;
     model=new T.Mesh(big?new T.CylinderGeometry(2,6,14,8):new T.BoxGeometry(3.4,1,.87),
      new T.MeshStandardMaterial({color:big?0xac6846:0x257475}));
     model.position.y=big?7:.5;
    }else document.documentElement.dataset.courts=String(++count);
-   model.position.x=x;model.position.z=z;group.add(model);
+   model.position.x=x;model.position.z=model.userData.edition?2:z;group.add(model);
   });
   stage(t.id,0,0);stage(s.shop,9,17);
   human(t.rig).then(rig=>{

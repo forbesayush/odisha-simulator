@@ -1,0 +1,17 @@
+# Roads of Home • Model credits
+
+The following [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) models were adapted for the browser. Changes include geometry reduction, material conversion, scaling, texture resizing, wheel pivots and new character skinning. The temples are artistic interpretations.
+
+- [Mahindra - Thar Roxx](https://sketchfab.com/3d-models/mahindra-thar-roxx-f85210fe98774b7fab1199d8ee151ead) by ansari_studios (https://sketchfab.com/ansari_studios)
+- [OLA Electric Activa](https://sketchfab.com/3d-models/ola-electric-activa-e1f193f3097344df851db30d07332257) by nijjar creative (https://sketchfab.com/nijjarcreative)
+- [Indian Man](https://sketchfab.com/3d-models/indian-man-aa1cb70d9c4f4573a3ff7ae0a5bf82dd) by Pixel_Monster (https://sketchfab.com/ar.jethin)
+- [indian woman in traditional saree outfit](https://sketchfab.com/3d-models/indian-woman-in-traditional-saree-outfit-895a6682c82245058f408da36a80cb75) by abhiaimer (https://sketchfab.com/abhiaimer)
+- [Indian Temples](https://sketchfab.com/3d-models/indian-temples-12b72dbe488f4800a080d352c724247f) by yanix (https://sketchfab.com/yanix)
+
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) by Innerscene Corp. Adapted with lighter geometry, materials, steering and animated wheels.
+
+- [City bus](https://www.innerscene.com/tools/library/3d-parts/low-floor-city-bus-9e7ce899)
+- [Road motorcycle](https://www.innerscene.com/tools/library/3d-parts/road-motorcycle-f2519759)
+- [Urban motor scooter](https://www.innerscene.com/tools/library/3d-parts/urban-motor-scooter-9dd945f9)
+
+Meshes packed with meshoptimizer. See the [decoder license](../../vendor/meshopt-LICENSE.md).

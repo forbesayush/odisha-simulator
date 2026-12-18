@@ -427,6 +427,24 @@ function zones(scene,obstacles,stall){
  return k;
 }
 const loader=new GLTFLoader();
+const collection=new Set();
+let decoder;
+export async function imported(key,fallback){
+ if(location.protocol!=='file:'){
+  try{
+   decoder??=import('./vendor/meshopt.js').then(async({MeshoptDecoder})=>{
+    await MeshoptDecoder.ready;
+    return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+   });
+   const {scene}=await (await decoder).loadAsync('./assets/collection/'+key+'.glb');
+   scene.userData.edition=key;
+   collection.add(key);
+   document.documentElement.dataset.collection=String(collection.size);
+   return scene;
+  }catch(error){console.warn('Model unavailable',key,error);}
+ }
+ return fallback?blenderAsset(fallback):null;
+}
 const assets={palm:'./assets/palm.glb',oak:'./assets/oak.glb',car:'./assets/sedan.glb'};
 export async function asset(key){
  try{return (await loader.loadAsync(assets[key])).scene;}
