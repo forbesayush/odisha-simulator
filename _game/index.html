@@ -10,6 +10,7 @@
 <meta property="og:type" content="website">
 <title>Odisha • Roads of Home</title>
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./interface.css">
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}
 </script>
@@ -20,7 +21,8 @@
   <div class="wordmark"><span aria-hidden="true">◉</span> ODISHA <small data-t="edition">ROADS OF HOME</small></div>
   <nav>
     <button id="travel" data-t="transport" aria-keyshortcuts="V" aria-label="Travel mode" disabled>Travel</button>
-    <button id="journalToggle" data-t="journal">Journal</button>
+    <button id="skyButton" aria-haspopup="dialog" aria-keyshortcuts="T"><span class="weatherIcon" aria-hidden="true"></span><span id="currentSky"></span></button>
+    <button id="journalToggle" aria-keyshortcuts="M Escape" data-t="journal">Journal</button>
     <button id="sound" data-t="soundOff" aria-pressed="false">Sound off</button>
     <label class="sr" for="language" data-t="language">Language</label>
     <select id="language"><option value="or">ଓଡ଼ିଆ</option><option value="hi">हिन्दी</option><option value="en">English</option></select>
@@ -34,15 +36,17 @@
     <label class="character-picker"><span data-t="character">Character</span>
       <select id="character"><option value="mousa" data-t="mousa">Mousa</option><option value="mousi" data-t="mousi">Mousi</option></select>
     </label>
+    <div class="launch">
     <button class="primary" id="start" data-t="loading" disabled>Preparing the world…</button>
     <button class="subtle" id="explore" data-t="free" disabled>Free drive</button>
     <button class="subtle" id="sandRun" data-t="beachRace" disabled>Puri Sand Sprint</button>
     <button class="subtle" id="craftRun" data-t="craftRun" disabled>Craft Courier</button>
+    </div>
     <p class="error" id="error" role="alert" hidden></p>
   </section>
   <section id="hud" hidden>
     <canvas id="dashboard" hidden></canvas>
-    <div id="quick"><button id="cameraMode" aria-label="Camera">C</button><button id="honk" aria-label="Horn">♫</button><button id="snap" aria-label="Photo">▣</button></div>
+    <div id="quick"><button id="cameraMode" aria-label="Camera">C</button><button id="honk" aria-label="Horn"></button><button id="snap" aria-label="Photo"></button><button id="focusView" aria-keyshortcuts="Q" aria-pressed="false"></button></div>
     <div id="strip" hidden role="status"></div>
     <div class="objective card"><p id="chapter" class="eyebrow"></p><h2 id="mission"></h2><p id="goal"></p><p id="distance"></p></div>
     <button id="wallet" class="card" type="button"></button>
@@ -72,34 +76,63 @@
       <nav><button id="skip" data-t="skip">Skip</button><button id="autoScene">Auto</button><button id="next">Continue</button></nav>
     </div>
   </aside>
-  <dialog id="journal"><div class="journalhead"><h2 data-t="journal">Journal</h2><button id="close" data-t="close">Close</button></div><section id="templeTrail">
+  <dialog id="journal" aria-labelledby="pageTitle">
+   <div class="journalhead"><div><span class="eyebrow">ODISHA</span><h2 id="pageTitle"></h2></div><button id="close" data-t="close" autofocus>Close</button></div>
+   <nav id="sections">
+    <button data-page="trips" data-t="trips"></button>
+    <button data-page="destinations" data-t="destinations"></button>
+    <button data-page="garage" data-t="garage"></button>
+    <button data-page="conditions" data-t="forecast"></button>
+    <button data-page="bindings" data-t="bindings"></button>
+    <button data-page="radio" data-t="radio"></button>
+   </nav>
+   <div id="pages">
+   <section id="trips"><section id="templeTrail">
     <h3 data-t="trail"></h3>
     <p data-t="trailInfo"></p>
     <div id="templeVisits" class="garageRow"></div>
     <div class="garageRow"><button id="silk" data-t="errands"></button><button id="leaveActivity" data-t="cancelTrip"></button></div>
     <small id="trailState"></small>
-   </section><section id="conditions">
+   </section><div id="outings"><h3 data-t="free">Free Roam</h3><div class="garageRow">
+    <button id="fishing" data-t="fishing"></button><button id="paddies" data-t="paddies"></button><button id="busTrip" data-t="busTrip"></button>
+   </div></div>
+   <h3 data-t="stories"></h3><div id="stories"></div></section>
+   <section id="conditions" hidden>
+   <div class="skyReport"><span class="weatherIcon" aria-hidden="true"></span><div><strong id="nowSky"></strong><small id="nextSky"></small></div></div>
+   <div id="presets"></div>
    <label><span data-t="forecast">Weather</span><select id="forecast">
     <option data-t="cycleSky" value="auto"></option><option data-t="blueSky" value="clear"></option><option data-t="fogSky" value="mist"></option><option data-t="rainSky" value="rain"></option><option data-t="stormSky" value="thunder"></option>
    </select></label>
+   <label class="safety"><input type="checkbox" id="flashes"><span data-t="lightning"></span></label>
+   <h3 data-t="setTime"></h3>
+   <div class="four"><button data-hour="6.5" data-t="dawn"></button><button data-hour="12" data-t="day"></button><button data-hour="17.8" data-t="dusk"></button><button data-hour="22" data-t="night"></button></div>
+   <p data-t="previewHelp"></p>
+   </section>
+   <section id="bindings" hidden>
+    <div class="garageRow"><button id="toggleFocus" data-t="focusMode"></button><button id="fullscreen" data-t="fullscreen"></button><button id="resetKeys" data-t="resetKeys"></button></div>
+    <p id="bindHelp" aria-live="polite"></p><div id="controlGrid"></div>
+   </section>
+   <section id="radio" hidden>
    <label><span data-t="voices">Voices</span><select id="voices">
     <option data-t="natural" value="device"></option><option data-t="field" value="field"></option><option data-t="legacy" value="classic"></option>
    </select></label>
-   <label class="safety"><input type="checkbox" id="flashes"><span data-t="lightning">Lightning</span></label>
    <p data-t="voiceHint"></p>
-   <div id="outings"><h3 data-t="free">Free Roam</h3><div class="garageRow">
-    <button id="fishing" data-t="fishing"></button><button id="paddies" data-t="paddies"></button><button id="busTrip" data-t="busTrip"></button>
-   </div></div>
    <h3 data-t="bulletins"></h3>
    <div class="garageRow"><button id="odiaNews">News18 Odia · ଓଡ଼ିଆ</button><button id="hindiNews">DD News · हिन्दी</button></div>
    <p data-t="streamHint"></p>
-  </section><section id="garage"><h3 data-t="garage">Garage</h3>
+  </section><section id="garage" hidden>
+   <h3 data-t="transport"></h3><div class="four" id="chooseRide">
+    <button data-ride="walk" data-t="walk"></button><button data-ride="scooter" data-t="scooter"></button><button data-ride="bike" data-t="bike"></button><button data-ride="car" data-t="car"></button>
+   </div><h3 data-t="garage">Garage</h3>
     <button id="quitSprint" hidden data-t="quit"></button><div class="garageRow"><button data-body="touring-car" data-t="hatch">City hatch</button><button data-body="ghats-suv" data-t="suv">Thar Roxx</button></div>
     <div class="garageRow" id="paints"></div>
     <div class="garageRow"><button data-scooter="ola">OLA Electric</button><button data-scooter="urban">Urban Scooty</button></div>
     <a href="./assets/collection/CREDITS.md" target="_blank" rel="noopener" style="color:inherit">3D model credits ↗</a><p data-t="lookHelp"></p>
+  </section><section id="destinations" hidden>
+    <h3 data-t="district"></h3><div id="addresses"></div>
+    <div class="landmarkhead"><h3 data-t="landmarks"></h3><span id="landmarkCount"></span></div><div id="landmarks"></div>
     <h3 data-t="passport">Odisha passport</h3><div id="passport"></div><p id="bestSand"></p></section>
-  <h3 data-t="district"></h3><div id="addresses"></div><h3 data-t="stories">Stories</h3><div id="stories"></div><div class="landmarkhead"><h3 data-t="landmarks">Landmarks</h3><span id="landmarkCount"></span></div><div id="landmarks"></div></dialog>
+   </div></dialog>
   <aside id="television" hidden>
     <div><a target="_blank" rel="noopener" id="watch"></a><button id="stopNews" data-t="close">Close</button></div>
     <div id="broadcast"></div>

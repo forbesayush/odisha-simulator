@@ -76,12 +76,29 @@ function surfaceMaterial(color,options={},pack){
  material.onBeforeCompile=shader=>{
   if(pack==='asphalt_02'){
    shader.uniforms.wetRoad=wetRoad;
-   shader.fragmentShader='uniform float wetRoad;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+   shader.fragmentShader=`uniform float wetRoad;
+   float asphaltHash(vec2 v){
+    vec3 p=fract(vec3(v.xyx)*vec3(.1031,.103,.0973));
+    p+=dot(p,p.yzx+33.33);
+    return fract((p.x+p.y)*p.z);
+   }
+   float asphaltNoise(vec2 p){
+    vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    return mix(mix(asphaltHash(a),asphaltHash(a+vec2(1,0)),f.x),
+               mix(asphaltHash(a+vec2(0,1)),asphaltHash(a+vec2(1)),f.x),f.y);
+   }
+   `+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
     #include <roughnessmap_fragment>
-    float dampPatch=smoothstep(-.8,.85,sin(groundXZ.x*.83)+cos(groundXZ.y*.39+sin(groundXZ.x*.58)));
+    float coverage=asphaltNoise(groundXZ*.55)*.58+asphaltNoise(groundXZ*1.27)*.27+asphaltNoise(groundXZ*4.15)*.15;
+    float dampPatch=smoothstep(.28,.83,coverage);
     roughnessFactor=mix(roughnessFactor,.19,wetRoad*(.6+.4*dampPatch));
     diffuseColor.rgb*=1.-wetRoad*(.2+.29*dampPatch);
     diffuseColor.rgb+=wetRoad*dampPatch*vec3(.019,.037,.054);
+    // Grazing angles pick up more skylight across flooded patches.
+    float grazing=1.-clamp(abs(cameraPosition.y)/max(length(vViewPosition),.001),0.,1.);
+    float shallow=smoothstep(.46,.90,dampPatch)*wetRoad*wetRoad;
+    roughnessFactor=mix(roughnessFactor,.115,shallow);
+    diffuseColor.rgb+=vec3(.032,.056,.082)*shallow*(.5+grazing);
    `);
   }
   if(coast)shader.uniforms.coastMap={value:coast};
@@ -285,7 +302,9 @@ function sky(scene){
  }
  void main(){
  vec3 n=normalize(direction);
- vec3 c=mix(vec3(.93,.65,.37),vec3(.17,.47,.62),smoothstep(-.12,.63,n.y));
+ float highSun=smoothstep(.03,.62,sunDirection.y);
+ vec3 horizon=mix(vec3(.95,.56,.30),vec3(.64,.81,.91),highSun);
+ vec3 c=mix(horizon,vec3(.07,.31,.58),smoothstep(-.05,.63,n.y));
  float sun=max(dot(n,sunDirection),0.);
  c+=vec3(.45,.23,.08)*pow(sun,9.)+vec3(1.,.78,.38)*smoothstep(.9989,.9993,sun);
  vec2 uv=n.xz/(.12+max(n.y,0.))*1.78+vec2(time*.014,time*.003);
@@ -296,6 +315,7 @@ function sky(scene){
  float stars=step(.997,fract(sin(dot(floor(n.xz*720.),vec2(127.1,311.7)))*43758.5453));
  night+=stars*vec3(.52,.61,.8)*smoothstep(.16,.45,n.y);
  c=mix(night,c,day);
+ c=mix(c,vec3(.48,.58,.65)*(.16+.84*day),weather*.33);
  c=mix(c,vec3(.14,.19,.247)*(.34+.66*day),weather*.55);
  c+=vec3(.5,.62,.94)*flash*(.24+cover*.7);
  gl_FragColor=vec4(c,1.);

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import './check-weather.mjs';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
@@ -182,7 +183,21 @@ try{
   assert.ok(await retry(()=>evaluate("['thunder','rain','crowd','surf'].every(k=>document.documentElement.dataset[k]==='field')")),'Field recordings did not decode');
   assert.ok(await evaluate("!document.documentElement.dataset.voice"),'Unexpected synthesized greeting');
   const weatherMode=mode=>evaluate(`document.getElementById('journalToggle').click();document.getElementById('forecast').value='${mode}';document.getElementById('forecast').dispatchEvent(new Event('change'));document.getElementById('close').click()`);
-  await weatherMode('thunder');
+  await evaluate("document.getElementById('skyButton').click()");
+  assert.equal(await evaluate("document.getElementById('journal').dataset.page"),'conditions');
+  const paused=await saveState();
+  for(const mode of ['mist','rain','clear','auto','thunder']){
+   await evaluate(`document.querySelector('#presets [data-sky="${mode}"]').click()`);
+   const preview=await saveState();
+   assert.equal(preview.weather.mode,mode);
+   assert.equal(preview.weather.elapsed,paused.weather.elapsed);
+   assert.equal(preview.hour,paused.hour);
+   if(mode!=='auto')assert.equal(await evaluate('document.documentElement.dataset.sky'),mode);
+   if(mode==='rain'||mode==='thunder')assert.ok(preview.weather.rain>.5);
+   if(mode==='clear')assert.equal(preview.weather.rain,0);
+  }
+  await evaluate("document.getElementById('close').click()");
+  console.log('All weather presets apply while the journal pauses gameplay.');
   await simulate(3800);await thumbnail('storm');
   assert.equal(await evaluate("document.documentElement.dataset.sky"),'thunder');
   assert.equal(await evaluate("document.documentElement.dataset.clap"),'scheduled');

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {interfacePanel,interfaceCopy} from './interface.js';
 import {monsoon} from './monsoon.js';
 import {grass} from './grass.js';
 import {instruments,freeLook} from './cockpit.js';
@@ -46,7 +47,7 @@ let meadows,voiceMode=['classic','field','device'].includes(loaded.voiceMode)?lo
 let lightning=loaded.lightning!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('forecast').value=climate.mode;$('voices').value=voiceMode;$('flashes').checked=lightning;
 $('flashes').disabled=matchMedia('(prefers-reduced-motion: reduce)').matches;
-$('forecast').onchange=e=>{climate.mode=e.target.value;save();};
+$('forecast').onchange=e=>{season.select(e.target.value,story?.id==='shelter');syncSky();save();};
 $('flashes').onchange=e=>{lightning=e.target.checked;save();};
 $('voices').onchange=e=>{voiceMode=e.target.value;audioFX.configure(voiceMode,lang);save();};
 function stopNews(){
@@ -86,7 +87,7 @@ const optionsText={
  voices:tr('Voices','आवाज़ें','ସ୍ୱର'),natural:tr('Device voices','डिवाइस की आवाज़','ଡିଭାଇସ୍ ସ୍ୱର'),
  field:tr('Ambience only','सिर्फ़ वातावरण','କେବଳ ପରିବେଶ'),
  legacy:tr('Classic synthesis','पुरानी आवाज़','ପୁରୁଣା ସ୍ୱର'),
- voiceHint:tr('Turn on Sound to hear the world. Device speech uses an installed Odia or Hindi voice when available. The cyclone chapter has its own storm.','आवाज़ चालू करें। उपलब्ध होने पर फ़ोन की हिंदी या ओड़िया आवाज़ चलेगी। चक्रवात अध्याय में तूफ़ान रहेगा।','ଶବ୍ଦ ଚାଲୁ କରନ୍ତୁ। ଫୋନରେ ଥିଲେ ଓଡ଼ିଆ କିମ୍ବା ହିନ୍ଦୀ ସ୍ୱର ଶୁଣିବେ। ବାତ୍ୟା ଅଧ୍ୟାୟରେ ଝଡ଼ ରହିବ।'),
+ voiceHint:tr('Turn on Sound to hear the world. Device speech uses an installed Odia or Hindi voice when available. Dynamic weather brings a storm in the cyclone chapter.','आवाज़ चालू करें। उपलब्ध होने पर फ़ोन की हिंदी या ओड़िया आवाज़ चलेगी। चक्रवात अध्याय में तूफ़ान रहेगा।','ଶବ୍ଦ ଚାଲୁ କରନ୍ତୁ। ଫୋନରେ ଥିଲେ ଓଡ଼ିଆ କିମ୍ବା ହିନ୍ଦୀ ସ୍ୱର ଶୁଣିବେ। ବାତ୍ୟା ଅଧ୍ୟାୟରେ ଝଡ଼ ରହିବ।'),
  bulletins:tr('Odisha news archive','ओडिशा समाचार संग्रह','ଓଡ଼ିଶା ଖବର ସଂଗ୍ରହ'),
  streamHint:tr('Press Play in YouTube to hear an archived report. Internet required. Close the player to stop.','पुरानी रिपोर्ट सुनने के लिए YouTube में प्ले दबाएँ। इंटरनेट ज़रूरी है।','ପୁରୁଣା ଖବର ପାଇଁ YouTube ରେ ପ୍ଲେ ଦବାନ୍ତୁ। ଇଣ୍ଟରନେଟ୍ ଆବଶ୍ୟକ।'),
  beachRace:tr('Puri Sand Sprint','पुरी की रेत पर रेस','ପୁରୀ ବାଲି ଦୌଡ଼'),
@@ -101,7 +102,7 @@ const optionsText={
  quit:tr('Leave sand sprint','रेस छोड़ें','ଦୌଡ଼ ଛାଡ଼ନ୍ତୁ'),
  stopLight:tr('Traffic police · Stop at red','ट्रैफिक पुलिस · लाल बत्ती पर रुकें','ଟ୍ରାଫିକ ପୋଲିସ · ନାଲି ବତିରେ ଅଟକନ୍ତୁ')
 };
-Object.assign(ui,optionsText,trailWords);
+Object.assign(ui,optionsText,trailWords,interfaceCopy);
 const trail=restoreTrail(loaded.trail);
 let courts;
 const silkStop=()=>stalls[trail.index];
@@ -195,7 +196,7 @@ function raceStart(){
  if(!ready)return;
  clearTasks();mode='scooter';view=0;riding=false;craft=null;tracked=null;story=null;held.clear();
  hour=9.25;indicator=0;
- if(climate.mode==='auto'){climate.elapsed=0;climate.wet=0;climate.rain=0;climate.cloud=.08;climate.flash=climate.mist=0;}
+ // Keep the player's weather and forecast progress when starting a race.
  trial={index:0,elapsed:0,running:false};vehicle=carState(540,54,0);
  resetCamera=true;begin();save();note(label(ui.beachHelp));
 }
@@ -257,7 +258,7 @@ function extras(dt,p,room,active){
  }
  shore(p,vehicle.yaw,active&&!riding?mode:null,vehicle.speed,trial,time,camera.position);
  drawDash(driving&&view===1,vehicle,time,hour,mode,trip,indicator,signal,highBeam||hour<6||hour>=18);
- $('cameraMode').textContent=['C · 3D','C · POV','C · ↑','C · 360°'][view];
+ $('cameraMode').textContent=panel.key('C')+' · '+['3D','POV','↑','360°'][view];
  $('quick').hidden=!!room;
  if(time>stripEnd)$('strip').hidden=true;
  if(sound)audioFX.ambient(active,p,room?storm*.16:storm,mode==='walk'&&!riding,Math.abs(vehicle.speed),onSand(p.x,p.z),driving&&indicator!==0,bus.root.position.distanceToSquared(p)<17**2,!$('television').hidden);
@@ -286,7 +287,7 @@ function rest(){
 }
 function openDirectory(){
  if(!playing||cut||trade.open||journal.open)return;
- held.clear();renderJournal();journal.showModal();
+ openMenu('destinations');
 }
 $('wallet').onclick=openDirectory;
 const survival=restoreSurvival(loaded.survival);
@@ -354,6 +355,7 @@ const save=()=>{
  if(!finitePose(vehicle))return;
  try{localStorage.setItem(storageKey,JSON.stringify({
   scene:cut?{id:cut.s.id,kind:cut.kind,line:cut.line}:pendingScene,autoScene,
+  ...panel.settings(),
   weather:{mode:climate.mode,elapsed:climate.elapsed,wet:climate.wet,rain:climate.rain,cloud:climate.cloud,mist:climate.mist},lightning,voiceMode,
   style,scooterStyle,paint,trail,craft,trial,stamps:[...stamps],bestSand,trip,
   account,lang,complete:[...complete],story:story?.id,step,car:[vehicle.x,vehicle.z,vehicle.yaw],mode,hour,
@@ -362,6 +364,14 @@ const save=()=>{
  }));}
  catch{ /* The game can run with browser storage disabled. */ }
 };
+function openMenu(id='trips'){
+ if(cut||trade.open||$('discovery').open||journal.open)return;
+ held.clear();renderJournal();journal.showModal();panel.page(id);
+}
+const panel=interfacePanel({label,ui,loaded,save,open:openMenu,climate,story:()=>story?.id,
+ ride:()=>playing&&!trial&&!riding&&!bazaar?.nearby(vehicle)?mode:null,
+ changeRide:changeMode,clock:()=>hour,setHour:value=>{hour=value;}});
+const syncSky=panel.syncSky;
 function localize(){
  audioFX.configure(voiceMode,lang);
  document.documentElement.lang=lang;
@@ -381,7 +391,7 @@ function localize(){
  for(const [code,key] of Object.entries({ArrowLeft:'steerLeft',ArrowRight:'steerRight',Space:'brake',ArrowDown:'reverse',ArrowUp:'accelerate'})){
   document.querySelector('[data-key="'+code+'"]').setAttribute('aria-label',label(ui[key]));
  }
- refreshObjective();renderJournal();refreshCut();refreshDiscovery();
+ refreshObjective();renderJournal();refreshCut();refreshDiscovery();panel.localize();
 }
 function refreshObjective(){
  const index=stories.indexOf(story);
@@ -409,7 +419,9 @@ function refreshObjective(){
  $('travel').disabled=!playing||riding||!!bazaar?.nearby(vehicle);
  $('speed').parentElement.classList.toggle('walking',mode==='walk'&&!riding);
  for(const [code,key] of Object.entries({Space:mode==='walk'?'sprint':'brake',ArrowDown:mode==='walk'?'back':'reverse',ArrowUp:mode==='walk'?'forward':'accelerate'})){
-  document.querySelector('[data-key="'+code+'"]').setAttribute('aria-label',label(ui[key]));
+  const button=document.querySelector('[data-key="'+code+'"]');
+  button.setAttribute('aria-label',label(ui[key]));
+  if(code==='Space')button.textContent=label(ui[key]);
  }
 }
 function renderJournal(){
@@ -714,8 +726,10 @@ async function toggleSound(){
  }catch{sound=false;audioFX.setEnabled(false);updateSoundButton();}
 }
 const travelKeys={Digit1:'walk',Digit2:'scooter',Digit3:'bike',Digit4:'car'};
-const controls=new Set(['ShiftLeft','ShiftRight','KeyB','KeyZ','KeyX','KeyG','KeyP','KeyI','KeyJ','KeyK','KeyL','KeyU','KeyO','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyC','KeyR','KeyV','KeyH','KeyF',...Object.keys(travelKeys)]);
+const controls=new Set(['KeyQ','ShiftLeft','ShiftRight','KeyB','KeyZ','KeyX','KeyG','KeyP','KeyI','KeyJ','KeyK','KeyL','KeyU','KeyO','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyC','KeyR','KeyV','KeyH','KeyF',...Object.keys(travelKeys)]);
 window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ if(panel.captureKey(e))return;
  if(!$('television').hidden&&e.code==='Escape'){stopNews();return;}
  if(cut){
   if(['KeyE','Enter','Space','Escape'].includes(e.code)){
@@ -724,39 +738,56 @@ window.addEventListener('keydown',e=>{
   }
   return;
  }
- if(e.target.closest?.('button,select,input,dialog')){
-  if(e.code==='Escape')held.clear();
+ const code=panel.mapCode(e.code);
+ if(journal.open){
+  if(code==='Escape'&&!e.target.closest?.('select')){
+   e.preventDefault();if(!e.repeat)journal.close();return;
+  }
+  if(!e.repeat&&!e.target.closest?.('select,input')&&(code==='KeyM'||code==='KeyT')){
+   e.preventDefault();
+   if(code==='KeyT'&&journal.dataset.page!=='conditions')panel.page('conditions');
+   else journal.close();
+  }
   return;
  }
- if(e.ctrlKey||e.metaKey||e.altKey||!survivalActive()||!controls.has(e.code))return;
+ if(!trade.open&&!$('discovery').open&&!e.target.closest?.('select,input,dialog')&&
+   (code==='KeyM'||code==='KeyT'||code==='Escape'&&playing)){
+  e.preventDefault();if(!e.repeat)openMenu(code==='KeyT'?'conditions':'trips');return;
+ }
+ if(e.target.closest?.('button,select,input,dialog')){
+  if(code==='Escape')held.clear();
+  return;
+ }
+ if(!survivalActive()||!controls.has(code))return;
  e.preventDefault();
  if(!e.repeat){
-  if(e.code==='KeyE')interact();
-  if(e.code==='KeyC')cameraMode();
-  if(e.code==='KeyB')horn();
-  if(e.code==='KeyP')capture();
-  if(e.code==='KeyG'){highBeam=!highBeam;note(highBeam?'☀ ON':'☀ AUTO');}
-  if(e.code==='KeyZ'||e.code==='KeyX'){
-   const side=e.code==='KeyZ'?-1:1;indicator=indicator===side?0:side;
+  if(code==='KeyQ')panel.toggleFocus();
+  if(code==='KeyE')interact();
+  if(code==='KeyC')cameraMode();
+  if(code==='KeyB')horn();
+  if(code==='KeyP')capture();
+  if(code==='KeyG'){highBeam=!highBeam;note(highBeam?'☀ ON':'☀ AUTO');}
+  if(code==='KeyZ'||code==='KeyX'){
+   const side=code==='KeyZ'?-1:1;indicator=indicator===side?0:side;
    note(indicator===0?'—':indicator<0?'◀':'▶');
   }
-  if(['KeyI','KeyJ','KeyK','KeyL','KeyU','KeyO'].includes(e.code)&&view!==3)cameraMode(3);
-  if(e.code==='KeyV')changeMode();
-  if(travelKeys[e.code])changeMode(travelKeys[e.code]);
-  if(e.code==='KeyH')switchCharacter();
-  if(e.code==='KeyF')gather();
-  if(e.code==='KeyR'&&!riding)recover();
+  if(['KeyI','KeyJ','KeyK','KeyL','KeyU','KeyO'].includes(code)&&view!==3)cameraMode(3);
+  if(code==='KeyV')changeMode();
+  if(travelKeys[code])changeMode(travelKeys[code]);
+  if(code==='KeyH')switchCharacter();
+  if(code==='KeyF')gather();
+  if(code==='KeyR'&&!riding)recover();
  }
- if(!cut&&!trade.open&&!$('discovery').open&&!e.repeat)held.set(e.code,true);
+ if(!cut&&!journal.open&&!trade.open&&!$('discovery').open&&!e.repeat)held.set(code,true);
 });
-window.addEventListener('keyup',e=>held.delete(e.code));
+window.addEventListener('keyup',e=>held.delete(panel.mapCode(e.code)));
 window.addEventListener('blur',()=>held.clear());
  window.addEventListener('pagehide',()=>{if(playing)save();});
 document.addEventListener('visibilitychange',()=>{held.clear();if(playing)save();});
 document.querySelectorAll('[data-key]').forEach(el=>{
  const code=el.dataset.key;
- el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);held.set(code,true);});
- for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,()=>held.delete(code));
+ el.addEventListener('pointerdown',e=>{e.preventDefault();if(!survivalActive())return;el.setPointerCapture(e.pointerId);held.set(code,true);el.classList.add('pressed');});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,()=>{held.delete(code);el.classList.remove('pressed');});
 });
 for(const id of ['touchCam','touchRecover','touchInteract'])$(id).addEventListener('click',()=>$(id).blur());
 $('touchInteract').onclick=interact;
@@ -774,9 +805,9 @@ for(const [id,fn] of [['cameraMode',()=>cameraMode()],['honk',horn],['snap',capt
 }]])$(id).onclick=()=>{fn();$(id).blur();};
 $('touchRecover').onclick=()=>{if(!riding)recover();};
 langEl.onchange=()=>{lang=langEl.value;localize();save();langEl.blur();};
-$('journalToggle').onclick=()=>{held.clear();renderJournal();journal.showModal();};
+$('journalToggle').onclick=()=>openMenu();
 $('close').onclick=()=>journal.close();
-journal.addEventListener('close',()=>{$('journalToggle').blur();$('wallet').blur();});
+journal.addEventListener('close',()=>{$('journalToggle').blur();$('wallet').blur();$('skyButton').blur();held.clear();});
 $('sound').onclick=()=>{toggleSound();$('sound').blur();};
 $('next').onclick=()=>advanceCut();
 $('skip').onclick=()=>advanceCut(true);
@@ -949,21 +980,23 @@ function hud(p,yaw,target,zone){
  }
  nearby.hidden=!hint;nearby.textContent=hint;drawMap(p,yaw,target,route);
 }
-let last=0,time=0,uiTimer=0,saveTimer=0,accumulator=0,storm=0,modeWarning=0;
+let weatherTime=0,last=0,time=0,uiTimer=0,saveTimer=0,accumulator=0,storm=0,modeWarning=0;
 const FIXED=1/90;
 const visualVehicle={};
 let previousVehicle=null,lastVehicle=null;
 const angleLerp=(a,b,alpha)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*alpha;
 let telemetryFormatter;
 function render(now){
- const dt=Math.min(.20,Math.max(.001,(now-(last||now))/1000));last=now;
+ const frameSeconds=Math.max(.001,(now-(last||now))/1000);
+ const dt=Math.min(.20,frameSeconds);last=now;
  tickCut(dt);
  const active=survivalActive();
  if(active||cut||!playing)time+=dt;
+ if(!document.hidden)weatherTime+=Math.min(.20,frameSeconds);
  const indoor=playing&&!riding&&mode==='walk'&&!!bazaar.nearby(vehicle);
- season.update(dt,active,story?.id==='shelter',indoor,reduceMotion||!lightning,audioFX.thunder);
+ season.update(Math.min(1,frameSeconds),active,story?.id==='shelter',indoor,reduceMotion||!lightning,audioFX.thunder);
  storm=climate.rain;
- if(document.documentElement.dataset.sky!==climate.sky)document.documentElement.dataset.sky=climate.sky;
+ syncSky();
  if(active&&craftStop())craft.elapsed+=dt;
  if(active)hour=(hour+dt/35)%24;
  modeWarning=Math.max(0,modeWarning-dt);
@@ -1033,7 +1066,7 @@ function render(now){
  if(active&&finalSlow&&target&&where.distanceTo(target)<48&&!threshold(vehicle.speed,finalSlow))slowWarning=2.3;
  else if(active)slowWarning=Math.max(0,slowWarning-dt);
  if(!playing){
-  const angle=.52+(reduceMotion?0:Math.sin(time*.18)*.24);
+   const angle=.52+(reduceMotion?0:Math.sin(time*.18)*.24);
   const focus=point(.338,-38);
   targetLook.copy(focus).add(new T.Vector3(0,6.4,0));
   camGoal.set(focus.x-Math.cos(angle)*43,15.8,focus.z-Math.sin(angle)*43);
@@ -1091,7 +1124,7 @@ function render(now){
  if(active)tickSurvival(dt,mode==='walk'&&!riding&&vehicle.running&&vehicle.speed>0);
  for(const item of resources)item.mesh.visible=!cut&&item.readyAt<Date.now();
 
- weather({climate,indoor,highBeam,world,sun,hemi,camera,time,hour:cut?.kind==='finale'?18.12:playing?hour:7.3,storm,position:where,forward,headlights:playing&&!cut&&mode!=='walk'&&!riding});
+ weather({climate,indoor,highBeam,world,sun,hemi,camera,time:weatherTime,hour:cut?.kind==='finale'?18.12:hour,storm,position:where,forward,headlights:playing&&!cut&&mode!=='walk'&&!riding});
 
  if(audio){
   const now=audio.ac.currentTime,gain=sound&&active&&(mode!=='walk'||riding)?(riding?.034:.024+vehicle.rpm/130000):0;
