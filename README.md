@@ -2,6 +2,10 @@
 
 An offline-capable 3D browser game set in a condensed, fictional version of Odisha. Explore from Bhubaneswar to the Chilika wetlands on foot, by scooter, in a touring car, or as a passenger on the Ama Bus. The world features six replayable stories, five illustrated landmark discoveries, local pedestrians, a day–night cycle and a cyclone shelter mission with rain.
 
+## Monsoon update
+
+Choose **Journal** to change weather, audio preferences, view archived news and visit the new destinations. See the [field recordings, fix log and test coverage](MONSOON.md). The full asset build now also uses FFmpeg and NumPy to prepare the recordings.
+
 ## Coastal driving update
 
 [Play on Vercel](https://odisha-survival.vercel.app/) or [open GitHub Pages](https://forbesayush.github.io/odisha-simulator/play/). Progress is stored separately on each site.
@@ -9,7 +13,7 @@ An offline-capable 3D browser game set in a condensed, fictional version of Odis
 - Select **Puri Sand Sprint** at the start. Ride through the orange gates in order. The clock starts when you move. Finishing earns ₹180 and saves your personal best. Press **R** during the sprint to retry, or leave the sprint from the Journal.
 - In Free Roam, open the Journal to choose the compact hatchback or SUV and one of six paint colours. Press **4** while stopped to drive, or **2** to ride the 110 cc scooter. The Blender models are original, unbranded designs inspired by Indian vehicles.
 - Stop within 18 metres of each of the eight Odia and English tourism boards to collect stamps. The first seven pay ₹25 each and the last pays ₹250. Look for officers near the signalised crossings.
-- Switch on sound for the Hindi and Odia street calls and chapter greetings. The 36 local speech clips use [eSpeak NG](https://github.com/espeak-ng/espeak-ng). They are synthetic. The build packages Noto Sans Oriya and its font credits in the assets directory.
+- Choose Classic synthesis for the original Hindi and Odia street calls and chapter greetings. The 36 local speech clips use [eSpeak NG](https://github.com/espeak-ng/espeak-ng). They are synthetic. The build packages Noto Sans Oriya and its font credits in the assets directory.
 
 ## Play locally
 
