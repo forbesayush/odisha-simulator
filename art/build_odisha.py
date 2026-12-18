@@ -12,6 +12,7 @@ from sun_hall import sun_hall, applique
 from gait import export_gaits
 from roads import architecture
 from fleet import fleet
+from heritage import districts, wildlife
 
 
 def material(name, color, roughness=0.78, metallic=0.0):
@@ -85,23 +86,6 @@ def motorbike():
     return model
 
 
-def quadruped(name, coat, stature, horns=False):
-    animal = root(name)
-    piece(animal, "Body", (0, 0, .84*stature), (.31, .63, .31*stature), coat, "round")
-    piece(animal, "Neck", (0, -.43, 1.06*stature), (.15, .21, .25*stature), coat, "round")
-    piece(animal, "Head", (0, -.62, 1.18*stature), (.16, .25, .15*stature), coat, "round")
-    piece(animal, "Tail", (0, .64, .84*stature), (.055, .07, .24), coat, "round", (.51, 0, 0))
-    for side in (-1, 1):
-        for y in (-.36, .36):
-            piece(animal, "Leg", (.19*side, y, .39*stature), (.073, .079, .38*stature), coat, "round")
-            piece(animal, "Hoof", (.19*side, y, .068), (.075, .084, .067), dark, "round")
-        piece(animal, "Ear", (.16*side, -.57, 1.30*stature), (.125, .051, .045), coat, "round")
-        piece(animal, "Eye", (.117*side, -.748, 1.20*stature), (.024, .024, .024), dark, "round")
-        if horns:
-            piece(animal, "Horn", (.11*side, -.55, 1.42*stature), (.049, .049, .17), brass, "cone", (0, .22*side, 0))
-    return animal
-
-
 def sign():
     board = root("Road Sign")
     piece(board, "Board", (0, 0, 2.9), (2.2, .065, .47), teal)
@@ -148,9 +132,6 @@ objects = {
     "mousa": create_human("Mousa", turmeric, indigo, skin, dark, brass, False),
     "mousi": create_human("Mousi", berry, indigo, skin, dark, brass, True),
     "motorbike": motorbike(),
-    "cow": quadruped("Cow", cream, 1.18, True),
-    "deer": quadruped("Spotted Deer", hide, 1.04, True),
-    "dog": quadruped("Village Dog", hide, .58),
     "wayfinding-sign": sign(),
     "sun-hall": sun_hall(material),
     "pipili-red": applique(material, False),
@@ -167,12 +148,16 @@ cast = [
 for key, name, color, female in cast:
     shirt = material(name + " cotton", color)
     objects[key] = create_human(name, shirt, indigo, skin, dark, brass, female)
+objects.update(districts(root,material))
+objects.update(wildlife(root,material))
 objects.update(fleet(root,piece,material))
 objects["officer"]=create_human("Officer",material("Crossing uniform",(.9,.885,.79)),indigo,skin,dark,brass,False)
 objects.update(architecture(material))
 for index, (key, obj) in enumerate(objects.items()):
     export_object(obj, output / f"{key}.glb")
-    if key == "sun-hall":
+    if key in ("mukteswar","lingaraj","rajarani"):
+        obj.location=(("mukteswar","lingaraj","rajarani").index(key)*22,30,0)
+    elif key == "sun-hall":
         obj.location = (0, -22, 0)
     elif key in ("provisions", "homestead", "workshop", "tiled-roof"):
         obj.location = (index*12, -15, 0)
