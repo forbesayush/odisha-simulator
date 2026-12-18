@@ -189,6 +189,7 @@ try{
   assert.equal(bindings.W,'S');assert.equal(bindings.S,'W');
   await evaluate("document.getElementById('resetKeys').click();document.getElementById('close').click()");
   assert.equal((await saveState()).bindings.W,'W');
+  console.log('Verified the journal key swap and reset.');
   await evaluate("document.getElementById('skyButton').click()");
   assert.equal(await evaluate("document.getElementById('journal').dataset.page"),'conditions');
   const paused=await saveState();

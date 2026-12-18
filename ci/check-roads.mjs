@@ -92,7 +92,10 @@ state.mode='clear';
 for(let i=0;i<40;i++)cycle.update(.1,true,false,false,false,()=>{});
 assert.ok(state.wet>.4&&state.rain<.1);
 cycle.update(.1,true,true,false,false,()=>{});
-assert.equal(state.sky,'thunder');
+assert.equal(state.sky,'clear','A manual override stays active in the shelter chapter');
+cycle.select('auto',true);
+cycle.update(.1,true,true,false,false,()=>{});
+assert.equal(state.sky,'thunder','Dynamic weather follows the cyclone chapter');
 assert.equal(monsoon({mode:'invalid',elapsed:-4}).state.elapsed,0);
 console.log('Passed dynamic weather, pause, shelter, reduced lightning and residual wetness.');
 }
