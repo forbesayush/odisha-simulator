@@ -134,7 +134,7 @@ console.log('Passed dynamic weather, pause, shelter, reduced lightning and resid
  assert.equal(transact(stalls[0],money,stock,trail),false);
  assert.equal(money.cash,100);
  for(const [i,s] of stalls.entries()){
-  const spawn={x:s.x,z:s.z+3.5};
+  const spawn={x:s.x-2.45,z:s.z+3.58};
   assert.equal(sellerAt(spawn),s);assert.equal(courtBlocked(spawn.x,spawn.z,1),false);
   assert.ok(courtBlocked(s.x,s.z,.27));
   assert.equal(silk(s,money,trail),true);assert.equal(silk(s,money,trail),false);

@@ -23,7 +23,7 @@ export function setupCourts(scene,reserved){
  for(const [i,t] of temples.entries()){
   const s=stalls[i],group=new T.Group();
   group.position.set(t.x,.02,t.z);scene.add(group);
-  reserved.push({x:t.x,z:t.z+3,r:10.9,interior:true},
+  reserved.push({x:t.x,z:t.z+6,r:17,interior:true},
    {x:s.x,z:s.z,r:2.3,interior:true});
   const floats=[];
   groups.push({group,floats});

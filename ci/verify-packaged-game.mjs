@@ -408,7 +408,11 @@ try{
   for(const [i,name] of ['pitha','coconuts','flowers'].entries()){
    await evaluate("document.getElementById('journalToggle').click();document.querySelector('"+(i?'[data-stall='+name+']':'#silk')+"').click()");
    await simulate(410);
-   if(i===0)await thumbnail('temple');
+   if(i===0){
+    await thumbnail('temple');
+    assert.equal(await evaluate("document.getElementById('region').textContent"),'Mukteswar');
+    assert.ok(!(await evaluate("document.getElementById('goal').textContent")).includes('switch to walking'));
+   }
    await key('rawKeyDown','KeyE','e');await key('keyUp','KeyE','e');
    assert.ok(await evaluate("document.getElementById('trade').open"),'Seller '+name);
    await choose(name);
