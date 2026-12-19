@@ -57,7 +57,7 @@ export function instruments(canvas){
   dial(159,s.rpm/1000,8,'× 1000',8);
   const speed=Math.round(Math.abs(s.speed)*3.6);
   text(speed,0,134,50);text('km/h',0,152,11,mint);
-  text(s.gear<0?'R':s.gear?'D'+s.gear:'N',0,86,21,gold);
+  text(s.gear<0?'R':s.gear?mode==='scooter'?'D':'D'+s.gear:'N',0,86,21,gold);
   text(String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.floor(hour%1*60)).padStart(2,'0'),-42,183,13);
   text((km/1000).toFixed(1)+' km',37,183,13);
   const health=100-(s.damage||0);

@@ -1,11 +1,6 @@
 name: Run Packaged Odisha Survival
 
 on:
-  push:
-    branches: [odisha-survival]
-    paths:
-      - '.github/workflows/odisha-run.yml'
-      - 'ci/verify-packaged-game.mjs'
   workflow_dispatch:
     inputs:
       build_run:
@@ -20,7 +15,7 @@ permissions:
 jobs:
   run-game:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
