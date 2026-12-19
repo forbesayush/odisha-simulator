@@ -543,11 +543,16 @@ try{
   await thumbnail('nightBike');
   await evaluate("document.getElementById('journalToggle').click();document.getElementById('hindiTrack').click();document.querySelector('[data-id=wick] button').click()");
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.voice==='court-wick-0-hi'")),'Hindi temple intro');
-  await key('rawKeyDown','KeyW','w');await simulate(5100);await key('keyUp','KeyW','w');await simulate(300);
-  const climbed=await saveState();
+  let climbed=await saveState();
+  for(let i=0;i<10&&climbed.car[1]>-139.55;i++){
+   await key('rawKeyDown','KeyW','w');await simulate(i===0?2900:480);await key('keyUp','KeyW','w');await simulate(140);
+   climbed=await saveState();
+  }
   assert.equal(await evaluate('document.documentElement.dataset.hall'),'mukteswar');
   assert.ok(climbed.car[1]<-138.5,'stairs not climbed '+climbed.car);
   await thumbnail('mandapa');
+  await press('KeyE','e');
+  assert.equal((await saveState()).journey.stage,1,'Interact at the lamp inside the hall');
   console.log('Recovered a damaged save and tested night riding through reverse and braking.');
   console.log('Silk delivery, three purchases, a saved checkpoint, six market models and twenty rigged animals verified');
   for(const id of ['odiaNews','hindiNews']){

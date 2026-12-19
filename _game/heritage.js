@@ -28,9 +28,10 @@ export function setupCourts(scene,reserved){
   reserved.push({x:t.x,z:t.z+6,r:17,interior:true},
    {x:s.x,z:s.z,r:2.3,interior:true});
   const floats=[];
-  groups.push({group,floats,update:hall(group,i)});
+  const update=hall(group,i);
   const plate=label(t.name.or+' · '+t.name.en,6.8,1.13);
   plate.position.set(0,4.49,11.57);group.add(plate);
+  groups.push({group,floats,update,plate});
   const rail=new T.MeshStandardMaterial({color:0x543622});
   for(const x of [-3.8,3.8]){
    const post=new T.Mesh(new T.CylinderGeometry(.075,.09,3.8,8),rail);
@@ -57,9 +58,10 @@ export function setupCourts(scene,reserved){
  }
  return (p,time,open,journey)=>{
   trees(p);
-  for(const [i,{group,floats,update}] of groups.entries()){
+  for(const [i,{group,floats,update,plate}] of groups.entries()){
    const d=group.position.distanceToSquared(p);
    group.visible=d<360**2;
+   plate.visible=p.z-group.position.z>16.8||Math.abs(p.x-group.position.x)>8;
    if(d<95**2){
     const t=tales[i],active=journey?.id===t.id;
     update(time,active?stations[t.order[journey.stage]]:null,active?t.order.slice(0,journey.stage):journey?.done.includes(t.id)?t.order:[]);

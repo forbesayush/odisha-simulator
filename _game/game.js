@@ -1376,7 +1376,7 @@ function render(now){
  if(courtSpot&&view!==1){
   const {u,v,y,stairs}=courtSpot;
   const blend=T.MathUtils.smoothstep(v,10.5,14.9);
-  camGoal.set(where.x-.7*u,3.7+y-.74*blend,where.z+4.3+blend);
+  camGoal.set(where.x-.7*u,3.12+y-.32*blend,where.z+4.3+blend);
   targetLook.set(where.x-.15*u,y+1,where.z-1.1);
  }
  if(room){

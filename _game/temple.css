@@ -38,3 +38,9 @@
 
 #pages #tripTabs button[aria-pressed=true]:not(#paints button){color:#0f2d2d;background:#81e3c8}
 @media(min-width:761px){#taleSpeech{bottom:3.7rem}}
+
+@media(min-width:761px) and (hover:hover){
+ #taleSpeech{bottom:.8rem;width:min(44vw,570px)}
+ #hud:has(#taleSpeech:not([hidden])) .keys{display:none}
+ body:has(#taleSpeech:not([hidden])) #nearby{bottom:7.6rem;top:auto}
+}
