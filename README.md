@@ -89,12 +89,12 @@ The main road carries two-way traffic. Watch for pedestrian crossings and signal
 
 - The faces use the [MakeHuman HM08 mesh and morphs](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data) under CC0. The game rigs, hair treatment, clothing, Market Lane buildings and interior layouts are original.
 - The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. CMU takes 02_01 and 02_03 were adapted for in-place movement from [Bruce Hahne’s BVH conversion](https://github.com/una-dinosauria/cmu-mocap/tree/09a07f54f3bbb58797325f009282d0b2048a2871/data/002). See [CMU usage terms](https://mocap.cs.cmu.edu/). The motion data may not be resold separately.
-- Traffic models from [Kenney Car Kit](https://kenney.nl/assets/car-kit), CC0, use the same pinned mirror as the scenery below. See `art/cars.lock`.
+- Road traffic uses the Blender fleet in `art/fleet.py`. The current rideable vehicles and bus are documented in `_game/assets/collection/CREDITS.md`.
 
 The 27 CC0 models from Kenney's [Food](https://kenney.nl/assets/food-kit), [Watercraft](https://kenney.nl/assets/watercraft-kit), [Nature](https://kenney.nl/assets/nature-kit), [Fantasy Town](https://kenney.nl/assets/fantasy-town-kit) and [City Roads](https://kenney.nl/assets/city-kit-roads) packs are fetched at build time from a [pinned mirror](https://github.com/Papyszoo/CC0-Public-Domain-Models/tree/77343cac874f06b73d16ad0063339df7c9ca254c/packs). The build checks Git blob hashes against `art/kenney.lock` and groups the meshes into an editable Blender collection. Use Bash, Git and curl for the download step. Browsers load the exported collection from the game host. The stepped hall and two appliqué canopy designs in `art/sun_hall.py` are original artistic interpretations.
 
 - Procedural scenery, surfaces, scooter, avatar, bus and effects are original game assets. Landmarks are artistic interpretations inspired by [Odisha Tourism](https://odishatourism.gov.in/en/east-odisha).
-- Kenney, CC0 1.0. [Car Kit](https://kenney.nl/assets/car-kit) sedan model from [shorepine/kenney](https://github.com/shorepine/kenney). [Nature Kit](https://kenney.nl/assets/nature-kit) palm and oak models from [syuhei176/ai-game-assets](https://github.com/syuhei176/ai-game-assets).
+- Kenney, CC0 1.0. [Nature Kit](https://kenney.nl/assets/nature-kit) palm and oak models from [syuhei176/ai-game-assets](https://github.com/syuhei176/ai-game-assets).
 - [Three.js r170](https://github.com/mrdoob/three.js/tree/r170), MIT. See `_game/vendor/LICENSE`.
 - [Instrument Serif](https://github.com/google/fonts/tree/main/ofl/instrumentserif), SIL Open Font License 1.1. See `_game/assets/OFL-InstrumentSerif.txt`.
 

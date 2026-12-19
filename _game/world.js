@@ -483,7 +483,7 @@ export async function imported(key,fallback){
  }
  return fallback?blenderAsset(fallback):null;
 }
-const assets={palm:'./assets/palm.glb',oak:'./assets/oak.glb',car:'./assets/sedan.glb'};
+const assets={palm:'./assets/palm.glb',oak:'./assets/oak.glb'};
 export async function asset(key){
  try{return (await loader.loadAsync(assets[key])).scene;}
  catch{return null;}
