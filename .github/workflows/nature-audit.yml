@@ -1,0 +1,29 @@
+name: Inspect nature models
+on:
+  push:
+    branches: [odisha-survival]
+    paths: ['.github/workflows/nature-audit.yml']
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect model metadata
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request as req,struct,hashlib
+          def fetch(url):
+           return req.urlopen(url,timeout=30).read()
+          def tree(repo,ref):
+           return json.loads(fetch('https://api.github.com/repos/'+repo+'/git/trees/'+ref+'?recursive=1'))['tree']
+          repo='Papyszoo/CC0-Public-Domain-Models'
+          ref='77343cac874f06b73d16ad0063339df7c9ca254c'
+          for r,rev in [(repo,ref),('trebeljahr/quaternius-showcase','main')]:
+           try:
+            entries=tree(r,rev)
+            print('INFO',r,len(entries))
+            for el in entries:
+             path=el['path']
+             if path.endswith('.glb') and any(a in path.lower().split('/')[-1] for a in ['cow','deer','dog','chicken','rooster','goat','duck','palm','banyan','mango','banana','acacia','tree_0','bamboo','tree_1','jungle','tree1','tree2','tree3','monkey','peacock']) and not 'kenney' in path: print('MODEL',path,el['size'],el['sha'])
+           except Exception as e:print('ERROR',e)
+          PY
