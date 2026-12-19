@@ -11,30 +11,105 @@ jobs:
       - name: Inspect model metadata
         run: |
           python3 - <<'PY'
-          import json,urllib.request as req,struct,hashlib
-          def fetch(url):
-           return req.urlopen(url,timeout=30).read()
-          def tree(repo,ref):
-           return json.loads(fetch('https://api.github.com/repos/'+repo+'/git/trees/'+ref+'?recursive=1'))['tree']
-          repo='Papyszoo/CC0-Public-Domain-Models'
-          ref='77343cac874f06b73d16ad0063339df7c9ca254c'
-          import concurrent.futures
-          r='trebeljahr/quaternius-showcase'
-          sha=json.loads(fetch('https://api.github.com/repos/'+r+'/commits/main'))['sha']
-          print('REF',sha)
-          entries=tree(r,sha)
-          def details(el):
-           path=el['path']
-           name=path.split('/')[-1][:-4]
-           if not path.endswith('.glb') or not any(a in path for a in ['/animals_pack/','/nature_pack/','/farm_animals','/farm_animal','/stylized_nature','/animal_pack/']):return
-           print('ITEM',path,el['size'],el['sha'])
-           if not any(a in name.lower() for a in ['cow','deer','dog','pug','shiba','corgi','husky','hen','duck','horse','cat','palm','common','oak','birch','willow','maple','tree_1','tree_2','tree_3','tree_4','tree_5','tree_6','tree_7','tree_8','tree_9','tree_10']):return
-           if el['size']>3500000:return
-           data=fetch('https://raw.githubusercontent.com/'+r+'/'+sha+'/'+path.replace(' ','%20'))
-           info=json.loads(data[20:20+struct.unpack('<I',data[12:16])[0]])
-           print('META',name,info.get('extensionsRequired'),[a['name'] for a in info.get('animations',[])],len(info.get('images',[])),[(m.get('name'),m.get('pbrMetallicRoughness',{}).get('baseColorFactor')) for m in info.get('materials',[])][:5])
-           if 'skins' in info:
-            print('BONES',name,[(n.get('name'),n.get('translation'),n.get('rotation')) for n in info['nodes'] if any(a in n.get('name','').lower() for a in ['head','tail','armature','root'])][:5])
-          with concurrent.futures.ThreadPoolExecutor(6) as ex:list(ex.map(details,entries))
+          """Fetch pinned CC0 Quaternius models. No third-party runtime requests."""
+          import json
+          import struct
+          import subprocess
+          import tempfile
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          
+          BASE = 'https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/'
+          DEST = Path('_game/assets/nature')
+          LOCK = Path('nature.lock')
+          LOCK.write_text('''04ea9fa6880c94dfa58e2790e96cc80df7bfe664 public/glb/animals_pack/Cow.glb
+          0c1a5a5d55ec13ca7899dd3a57256724cd9fca4e public/glb/animals_pack/Deer.glb
+          021a72f7b781bf7a0e62a6000966c253970e5897 public/glb/animals_pack/ShibaInu.glb
+          8f8e87107de3a257cff99566693aa545fe41cbd7 public/glb/animals_pack/Bull.glb
+          18927223c253a8ac497a442c1a419d3c287fb84c public/glb/animals_pack/Stag.glb
+          c93b598005fd4a6163f12782eeb31b10b6e4bc48 public/glb/animals_pack/Horse.glb
+          dbaf70ae56b33190b611087f52ef61bcc62d6e9e public/glb/nature_pack/PalmTree_1.glb
+          3d3aae4ebdd42ce5a3b95187bced33deef78acfa public/glb/nature_pack/PalmTree_2.glb
+          8841c59ef2751207eee3792a5a851dace6f602f4 public/glb/nature_pack/PalmTree_3.glb
+          72dde62346675942307fb84ab1d9e56b7eacc86d public/glb/nature_pack/PalmTree_4.glb
+          1ec431431a6b9ce4ffcefb5460426457f573eafc public/glb/nature_pack/CommonTree_1.glb
+          866154043d0d7fd5d8ed69f2cc28567376b74ec6 public/glb/nature_pack/CommonTree_3.glb
+          023445f346cc895ef79500fa343e20aa7f0b01d5 public/glb/nature_pack/CommonTree_5.glb
+          d7736ada2de0ffa968f93a48c308127db21aa499 public/glb/nature_pack/Willow_2.glb
+          c11f4c3862de5bdae504017af08abf8df8a6b518 public/glb/nature_pack/Willow_4.glb
+          ''')
+          
+          
+          def prepare(blob, animated):
+              magic, version, length, size, kind = struct.unpack_from('<4sIII4s', blob)
+              assert (magic, version, length, kind) == (b'glTF', 2, len(blob), b'JSON')
+              doc = json.loads(blob[20:20+size])
+              assert len(doc['buffers']) == 1 and 'uri' not in doc['buffers'][0]
+              assert not doc.get('images') and not doc.get('extensionsRequired')
+              if not animated:
+                  return blob
+          
+              # Repack the binary buffer without the combat and jump animations.
+              clips = {clip['name'].split('|')[-1]: clip for clip in doc['animations']}
+              doc['animations'] = [clips[k] for k in ('Walk', 'Idle', 'Eating')]
+              assert doc['skins'] and {'Head', 'Tail1'} <= {n.get('name') for n in doc['nodes']}
+              refs = []
+              for mesh in doc['meshes']:
+                  for part in mesh['primitives']:
+                      assert not part.get('targets')
+                      refs.extend((part['attributes'], key) for key in part['attributes'])
+                      if 'indices' in part:
+                          refs.append((part, 'indices'))
+              refs.extend((skin, 'inverseBindMatrices') for skin in doc['skins'])
+              for clip in doc['animations']:
+                  for sampler in clip['samplers']:
+                      refs.extend([(sampler, 'input'), (sampler, 'output')])
+              used = sorted({item[key] for item, key in refs})
+              index = {old: new for new, old in enumerate(used)}
+              for item, key in refs:
+                  item[key] = index[item[key]]
+              doc['accessors'] = [doc['accessors'][i] for i in used]
+              assert not any('sparse' in a for a in doc['accessors'])
+              views, remap = [], {}
+              binary = bytearray()
+              for a in doc['accessors']:
+                  i = a['bufferView']
+                  if i not in remap:
+                      view = doc['bufferViews'][i]
+                      pos = 28 + size + view.get('byteOffset', 0)
+                      view['byteOffset'] = len(binary)
+                      binary.extend(blob[pos:pos+view['byteLength']])
+                      binary.extend(bytes(-len(binary) % 4))
+                      remap[i] = len(views)
+                      views.append(view)
+                  a['bufferView'] = remap[i]
+              doc['bufferViews'] = views
+              doc['buffers'][0]['byteLength'] = len(binary)
+              meta = json.dumps(doc, separators=(',', ':')).encode()
+              meta += b' ' * (-len(meta) % 4)
+              header = struct.pack('<4sIII4s', magic, 2, 28+len(meta)+len(binary), len(meta), kind)
+              return header + meta + struct.pack('<I4s', len(binary), b'BIN\0') + binary
+          
+          
+          def install(line):
+              digest, path = line.split()
+              with tempfile.TemporaryDirectory() as temp:
+                  source = Path(temp) / Path(path).name
+                  subprocess.run(['curl', '-fsSL', '--retry', '3', '--max-time', '40',
+                                  BASE + path, '-o', str(source)], check=True)
+                  if subprocess.check_output(['git', 'hash-object', source], text=True).strip() != digest:
+                      raise ValueError('Wrong source hash for ' + path)
+                  out = prepare(source.read_bytes(), '/animals_pack/' in path)
+                  (DEST / source.name).write_bytes(out)
+                  print('Verified', source.name, len(out))
+                  return len(out)
+          
+          
+          if __name__ == '__main__':
+              DEST.mkdir(parents=True, exist_ok=True)
+              with ThreadPoolExecutor(4) as pool:
+                  total = sum(pool.map(install, LOCK.read_text().splitlines()))
+              print('Nature bytes', total)
+              assert total < 3_000_000
           
           PY
