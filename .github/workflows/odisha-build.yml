@@ -30,6 +30,7 @@ jobs:
         run: |
           bash art/fetch-scenery.sh
           bash art/people.sh
+          python3 art/nature.py
       - name: Export Blender models
         run: |
           sudo apt-get update

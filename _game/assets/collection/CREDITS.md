@@ -25,3 +25,10 @@ Kenney released these models under [CC0 1.0](https://creativecommons.org/publicd
 - [City Kit Suburban](https://kenney.nl/assets/city-kit-suburban) supplies the smaller homes.
 
 The build verifies the exact GLB files from the [pinned public-domain mirror](https://github.com/Papyszoo/CC0-Public-Domain-Models/tree/77343cac874f06b73d16ad0063339df7c9ca254c/packs) against art/districts.lock. The game scales, shades and instances the models at runtime.
+
+## Wildlife and tree canopies
+
+- [Ultimate Animated Animal Pack](https://quaternius.com/packs/ultimateanimatedanimals.html) by Quaternius. Cow, Bull, Horse, Deer, Stag and Shiba Inu. The web build keeps walking and one resting or feeding action per rig.
+- [Ultimate Nature Pack](https://quaternius.com/packs/ultimatenature.html) by Quaternius. Four palms, three broadleaf trees and two willows, with runtime vertex shading and wind animation.
+
+Both packs are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The build verifies the [GLB conversions](https://github.com/trebeljahr/quaternius-showcase/tree/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb) against art/nature.lock and serves them locally. These are stylized game models.

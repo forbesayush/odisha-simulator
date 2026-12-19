@@ -3,6 +3,11 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 const shade=['tree_detailed','tree_detailed_dark','tree_oak','tree_oak_dark','tree_plateau','tree_tall'];
 const palms=['tree_palm_detailed_short','tree_palm_detailed_tall','tree_palm_bend'];
+// Retain the light Kenney meshes as fallbacks, sharing their placement plan.
+const canopy=new Map([...shade.slice(0,5),...palms,'tree_palm_fan'].map((key,i)=>[key,[
+ 'CommonTree_1','CommonTree_3','CommonTree_5','Willow_3','Willow_4',
+ 'PalmTree_4','PalmTree_1','PalmTree_2','PalmTree_3'
+][i]]));
 const low=['plant_bush_detailed','plant_bush_small','plant_flat_tall','flower_purple_b','flower_red_b','grass_large','rock_small_a'];
 const blocks=['building_a','building_d','building_f','building_h','building_j','building_k'];
 const homes=['building_type_a','building_type_d'];
@@ -21,7 +26,8 @@ function vegetation(model){
   if(!g.attributes.normal)g.computeVertexNormals();
   const c=child.material.color.clone();
   // Bring Kenney's cool palette closer to the ochre ground and sunlit grass.
-  if(/leaf|grass/i.test(child.material.name)){
+  if(/green/i.test(child.material.name))c.set(/dark/i.test(child.material.name)?0x456536:0x749544);
+  else if(/leaf|grass/i.test(child.material.name)){
    c.set(/dark/i.test(child.material.name)?0x365a30:/grass/i.test(child.material.name)?0x829d44:0x628638);
   }else if(/woodBark/i.test(child.material.name))c.set(0x705039);
   const {position,normal}=g.attributes;
@@ -173,10 +179,26 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
   }
  }
 
+ // Woodland fringes leave the centre of each grazing area open.
+ for(const [cx,cz,rx,rz,count] of [[-172,218,16,13,19],[-349,102,26,13,16],[-260,372,23,16,12]]){
+  for(let i=0;i<count;i++){
+   const a=i*tau/count,site={x:cx+Math.sin(a)*rx,z:cz+Math.cos(a)*rz};
+   if(!clear(site,2.7)||Math.abs(site.x-cx)<6&&site.z<cz)continue;
+   add(pick(shade.slice(0,5)),site,7+rand()*5);
+   reserved.push({...site,r:2.1});
+  }
+ }
+ // A staggered palm line landward of the Puri beach sprint and fishing boats.
+ for(let i=0;i<24;i++){
+  const site={x:505+rand()*6,z:48+i*11.3};
+  if(!clear(site,3.3))continue;
+  add('tree_palm_fan',site,8+rand()*5);
+  reserved.push({...site,r:2.4});
+ }
  const clock={value:0},wind={value:0},foliage=canopyMaterial(clock,wind),shadeMaterial=makeShade();
  const batches=[],shadows=[],loader=new GLTFLoader(),small=matchMedia('(pointer:coarse)').matches;
  const anchor=new T.Vector3(Infinity,0,0);
- let ready=0,trees=0,houses=0,understory=0;
+ let ready=0,imports=0,trees=0,houses=0,understory=0;
  function batch(geometry,material,items,range){
   const mesh=new T.InstancedMesh(geometry,material,items.length);
   mesh.count=0;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -186,12 +208,32 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
  const transform=(x,y,z,a,s)=>new T.Matrix4().compose(
   new T.Vector3(x,y,z),new T.Quaternion().setFromAxisAngle(up,a),new T.Vector3(s,s,s));
  async function install([key,items]){
-  const {scene:model} =await loader.loadAsync('./assets/districts/'+key+'.glb');
+  let model;
+  if(canopy.has(key)){
+   try{
+    model=(await loader.loadAsync('./assets/nature/'+canopy.get(key)+'.glb')).scene;
+    data.canopyModels=String(++imports);
+   }catch(error){console.warn('Using backup tree',key,error);}
+  }
+  if(!model)model=(await loader.loadAsync('./assets/districts/'+(key==='tree_palm_fan'?palms[0]:key)+'.glb')).scene;
   model.updateMatrixWorld(true);
   const bounds=new T.Box3().setFromObject(model),center=bounds.getCenter(new T.Vector3()),span=bounds.getSize(new T.Vector3());
   const house=key.startsWith('building'),tree=key.startsWith('tree'),palm=key.startsWith('tree_palm');
   const unit=house?Math.max(span.x,span.z):span.y;
   if(!Number.isFinite(unit)||unit<=0)throw Error('Invalid bounds');
+  // Align the root of each trunk with the collision circle, even on a leaning palm.
+  if(tree){
+   const foot=new T.Box3(),p=new T.Vector3();
+   model.traverse(m=>{
+    if(!m.isMesh)return;
+    const a=m.geometry.attributes.position;
+    for(let i=0;i<a.count;i++){
+     p.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);
+     if(p.y<bounds.min.y+unit*.035)foot.expandByPoint(p);
+    }
+   });
+   if(!foot.isEmpty())foot.getCenter(center);
+  }
   const normalize=new T.Matrix4().makeScale(1/unit,1/unit,1/unit)
    .multiply(new T.Matrix4().makeTranslation(-center.x,-bounds.min.y,-center.z));
   for(const item of items){
@@ -211,9 +253,7 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
    if(tree)trees+=items.length;else understory+=items.length;
   }
   if(house||tree)for(const {x,z,size} of items){
-   // Only add collision after successful loads. Leave the bent palms soft
-   // because their trunk is offset from the centre of the crown.
-   if(key!=='tree_palm_bend')obstacles.push({x,z,r:house?size*.47:palm ? .22:.36});
+   obstacles.push({x,z,r:house?size*.47:palm ? .22:.36});
    shadows.push({x,z,matrix:transform(x,-.063,z,0,size*(house?1.52:palm ? .54:.86))});
   }
   Object.assign(data,{districts:++ready,trees,houses,understory});
