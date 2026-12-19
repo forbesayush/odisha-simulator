@@ -1,3 +1,6 @@
+import {record} from './conch.js';
+import {chapter} from './conch-ui.js';
+import {score} from './mix.js';
 import {footing} from './court.js';
 import {shrineCopy,tales,progress,finishStep,stations} from './tales.js';
 import * as T from 'three';
@@ -26,7 +29,7 @@ import {restoreSurvival,survivalMeter} from './survival-rules.js';
 import {craftStart,craftStops,craftCopy} from './craft-run.js';
 import {createStoryEncounters,finaleAt,storyCopy} from './story-encounters.js';
 import {director,sceneFor,resumeScene,cinemaText,lightingPrompt} from './cinema.js';
-Object.assign(ui,shrineCopy,rideText,cinemaText,words,copy,survivalCopy,craftCopy,storyCopy,{error:tr(
+Object.assign(ui,{nightLabel:tr("The Last Conch  ·  Puri horror","अंतिम शंख  ·  पुरी की डरावनी रात","ଶେଷ ଶଙ୍ଖ  ·  ପୁରୀର ଭୂତ କାହାଣୀ")},shrineCopy,rideText,cinemaText,words,copy,survivalCopy,craftCopy,storyCopy,{error:tr(
  'The 3D world could not load. Reload in a browser with WebGL enabled.',
  '3D दुनिया लोड नहीं हुई। WebGL चालू करके फिर खोलें।',
  '୩ଡି ଦୁନିଆ ଲୋଡ୍ ହେଲା ନାହିଁ। WebGL ଚାଲୁ କରି ପୁଣି ଖୋଲନ୍ତୁ।'
@@ -46,6 +49,7 @@ const read=()=>{
  catch{return {};}
 };
 const loaded=read();
+const nightRecord=record(loaded.nightRecord);
 setLevels(loaded.mix);
 const season=monsoon(loaded.weather),climate=season.state;
 let meadows,voiceMode=['classic','field','device'].includes(loaded.voiceMode)?loaded.voiceMode:'classic';
@@ -133,8 +137,8 @@ function sections(view){
 for(const b of $('tripTabs').children)b.onclick=()=>sections(b.dataset.view);
 function templeMenu(){
  $('hindiTrack').checked=journey.hindi;
- $('journeyCount').textContent=label(ui.progressText)+'  '+(journey.done.length+complete.size)+' / 9';
- $('journeyMeter').value=journey.done.length+complete.size;
+ $('journeyCount').textContent=label(ui.progressText)+'  '+(journey.done.length+complete.size+Number(nightRecord.awards.includes("dawn")))+' / 10';
+ $('journeyMeter').value=journey.done.length+complete.size+Number(nightRecord.awards.includes("dawn"));
  $('taleList').replaceChildren(...tales.map((t,i)=>{
   const article=document.createElement('article'),captions=document.createElement('div');
   const small=document.createElement('small'),title=document.createElement('strong');
@@ -511,7 +515,7 @@ const save=()=>{
   scene:cut?{id:cut.s.id,kind:cut.kind,line:cut.line}:pendingScene,autoScene,
   ...panel.settings(),ride:ride.settings(),speechSpeed,big,mix:levels,soundEnabled:audio?sound:loaded.soundEnabled,
   weather:{mode:climate.mode,elapsed:climate.elapsed,wet:climate.wet,rain:climate.rain,cloud:climate.cloud,mist:climate.mist},lightning,voiceMode,
-  style,scooterStyle,paint,trail,journey,craft,trial,stamps:[...stamps],bestSand,trip,
+  nightRecord,style,scooterStyle,paint,trail,journey,craft,trial,stamps:[...stamps],bestSand,trip,
   account,lang,complete:[...complete],story:story?.id,step,car:[vehicle.x,vehicle.z,vehicle.yaw],mode,hour,
   discovered:[...discovered],tracked:tracked?.id,character,survival,finaleComplete,courierBest,
   supplies:Object.fromEntries(resources.map(item=>[item.id,item.readyAt]))
@@ -665,7 +669,7 @@ function switchCharacter(){
  setCharacter(character==='mousa'?'mousi':'mousa');
 }
 function survivalActive(){
- return playing&&!cut&&!trade.open&&!journal.open&&!$('discovery').open&&!document.hidden;
+ return !night.active&&playing&&!cut&&!trade.open&&!journal.open&&!$('discovery').open&&!document.hidden;
 }
 function alertSupplies(text){
  supplyMessage=text;supplyMessageUntil=Date.now()+2800;
@@ -1237,9 +1241,36 @@ const visualVehicle={};
 let previousVehicle=null,lastVehicle=null;
 const angleLerp=(a,b,alpha)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*alpha;
 let telemetryFormatter;
+const night=chapter(nightRecord,{
+ text:label,hero:()=>character,reduced:reduceMotion,save,
+ audio:()=>sound?audio?.ac:null,stop:audioFX.stopVoice,
+ speak:(id,line)=>{
+  const code=journey.hindi?'hi':lang;
+  if(sound)audioFX.say('conch-'+id+'-'+code,true,line,code);
+ },
+ close:()=>{
+  document.body.classList.remove('nightActive');releaseControls();resetCamera=true;save();
+  if(!playing)$('nightStart').focus({preventScroll:true});
+ }
+});
+$('nightStart').onclick=$('nightTrip').onclick=()=>{
+ if(!ready||cut||night.active)return;
+ if(journal.open)journal.close();
+ stopNews();releaseControls();audioFX.stopVoice();document.activeElement?.blur();
+ if(!audio&&loaded.soundEnabled!==false)toggleSound();
+ night.open();document.body.classList.add('nightActive');
+};
 function render(now){
  const frameSeconds=Math.max(.001,(now-(last||now))/1000);
  const dt=document.hidden?0:Math.min(.20,frameSeconds);last=now;
+ if(night.active){
+  if(sound){
+   audioFX.ambient(false,where,0,false,0,false,false,false);
+   driveMix({cars:traffic.cars,bus,listener:where,camera,mode,scooterStyle,vehicle,riding,active:false,sand:false,wet:0,inside:true,hour,news:true,storm:0,chapter:'shelter'});
+   score('shelter',audioFX.speaking()?.04:.13);
+  }
+  night.frame(renderer,dt);requestAnimationFrame(render);return;
+ }
  tickCut(dt);
  const active=survivalActive();
  if(active||cut||!playing)time+=dt;
@@ -1463,7 +1494,7 @@ try{
   if(Number.isFinite(readyAt))item.readyAt=Math.min(readyAt,Date.now()+75000);
  }
  resize();window.addEventListener('resize',resize);
- ready=true;$('sandRun').disabled=false;$('start').disabled=false;$('explore').disabled=false;$('craftRun').disabled=false;localize();
+ ready=true;$('nightStart').disabled=false;$('sandRun').disabled=false;$('start').disabled=false;$('explore').disabled=false;$('craftRun').disabled=false;localize();
  document.documentElement.dataset.game='ready';
  requestAnimationFrame(render);
 }catch(error){console.error(error);fail();}

@@ -152,8 +152,9 @@ try{
 
   const stems=[...chapterIds.flatMap(id=>['open','reply-mousa','reply-mousi','end','handoff'].map(k=>id+'-'+k)),'shore-last','finale-0','finale-1','finale-2'];
   for(const id of ['wick','echo','thread'])for(let k=0;k<4;k++)stems.push('court-'+id+'-'+k);
+  for(const k of ['intro','signal','west','east','ring','rescue','safe','home','alone','caught'])stems.push('conch-'+k);
   const speechFiles=stems.flatMap(key=>['or','en','hi'].map(code=>key+'-'+code));
-  assert.equal(speechFiles.length,138);
+  assert.equal(speechFiles.length,168);
   for(const voice of ['market','crossing','coast','kitchen',...speechFiles]){
    const sound=await fetch(new URL('assets/voices/'+voice+'.wav',game));
    assert.equal(sound.status,200,voice);
@@ -567,6 +568,21 @@ try{
    assert.ok(link.startsWith('https://www.youtube-nocookie.com/embed/'));
   }
   console.log('Verified outings and the two opt-in player controls.');
+  const prior=await saveState();
+  await evaluate("document.getElementById('nightStart').click()");
+  const nightButton=key=>evaluate("document.querySelector('#conch [data-do="+key+"]').click()");
+  await nightButton('diff0');
+  await nightButton('play');
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.voice==='conch-intro-hi'")),'Hindi Puri intro');
+  await evaluate("document.querySelector('#conch [data-do=skip]')?.click()");
+  await simulate(460);await thumbnail('nightMarket');
+  await nightButton('view');await nightButton('map');await nightButton('pause');await nightButton('back');
+  const returned=await saveState();
+  assert.equal(returned.nightRecord.run.difficulty,0);
+  assert.equal(returned.journey.stage,prior.journey.stage);
+  assert.equal(returned.character,prior.character);
+  assert.equal(returned.mode,prior.mode);
+  console.log('Verified night market, Hindi prologue and return to the temple story.');
   console.log('Walked into three buildings, bought dalma, delivered lunch and rested without losing the ending.');
  }
  if(verifyArt){

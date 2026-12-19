@@ -1,0 +1,148 @@
+// Coordinates are metres along a fictional waterfront lane. Negative Z leads to safety.
+export const places=[
+ ['radio',0,49],['west',-6,40],['east',6,31],['bell',0,21],['rescue',-6,12],['gate',0,1],
+ ['note1',6,51],['note2',-6,29],['note3',6,16],
+ ['cell1',6,43],['cell2',-6,23],['cell3',5,8],
+ ['hide1',-8,46],['hide2',8,25],['hide3',-8,17]
+];
+export const point=id=>places.find(a=>a[0]===id);
+export const blocks=[[-3.7,45,1.45,.72],[3.9,36,1.7,.86],[-3.8,33,1.36,.83],[4,25,1.35,.8],[-3.6,17,1.4,.79],[3.8,12,1.35,.84]];
+export const distance=(p,[,x,z])=>Math.hypot(p.x-x,p.z-z);
+const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
+export const melody=[1,3,2];
+const newRun=difficulty=>({difficulty,lights:0,radio:false,bell:false,rescue:false,items:[],seconds:0,caught:0,pulses:0,marker:null});
+export function record(raw){
+ const r=raw?.run;
+ const valid=r&&[0,1,2].includes(r.difficulty)&&Number.isInteger(r.lights)&&r.lights>=0&&r.lights<=3&&
+  [r.radio,r.bell,r.rescue].every(v=>typeof v==='boolean')&&(!r.lights||r.radio)&&(!r.bell||r.lights===3)&&(!r.rescue||r.bell)&&
+  [r.seconds,r.caught,r.pulses].every(n=>Number.isFinite(n)&&n>=0)&&Array.isArray(r.items)&&r.items.every(id=>typeof id==='string'&&/^(note|cell)[1-3]$/.test(id))&&
+  (!r.marker||['radio','west','east','bell','rescue'].includes(r.marker));
+ return {run:valid?r:null,best:[0,1,2].map(i=>Number.isFinite(raw?.best?.[i])&&raw.best[i]>0?raw.best[i]:0),
+  awards:Array.isArray(raw?.awards)?raw.awards.filter(a=>badges.includes(a)):[],
+  hints:raw?.hints!==false,quiet:!!raw?.quiet,contrast:!!raw?.contrast,large:!!raw?.large};
+}
+export const badges=['dawn','keeper','archivist','unseen','swift','silence','midnight'];
+export function spawn(book,difficulty=1){
+ const r=book.run??=newRun(difficulty);
+ const [,x,z]=point(r.marker)||['start',0,56];
+ return {r,x,z,yaw:Math.PI,speed:0,phase:0,running:false,breath:100,charge:100,fear:0,
+  shadow:{x:x>=0?-4:4,z:z+10},hidden:false,lamp:true,decoy:0,attract:null,grace:4,stun:0,
+  status:'play',index:0,channel:892,exhausted:false,ward:false,chase:0,noise:0};
+}
+export function targets(r){
+ if(!r.radio)return ['radio'];
+ if(r.lights!==3)return ['west','east'].filter((id,i)=>!(r.lights&(i+1)));
+ if(!r.bell)return ['bell'];
+ return ['gate'];
+}
+export function goal(p){
+ return targets(p.r).map(point).sort((a,b)=>distance(p,a)-distance(p,b))[0];
+}
+export const collected=r=>r.items.filter(s=>s.startsWith('note')).length;
+export function nearby(p){
+ const r=p.r;
+ return places.filter(([id])=>targets(r).includes(id)||id==='rescue'&&r.bell&&!r.rescue||
+  /^(note|cell|hide)/.test(id)&&!r.items.includes(id)).find(a=>distance(p,a)<(a[0]==='gate'?3.1:2.35));
+}
+export const protectedAt=p=>p.z<=5.4||p.r.lights&1&&distance(p,point('west'))<3.35||p.r.lights&2&&distance(p,point('east'))<3.35;
+export function checkpoint(p,id){
+ const r=p.r;r.marker=id;
+ if(id==='radio')r.radio=true;
+ if(id==='west')r.lights|=1;
+ if(id==='east')r.lights|=2;
+ if(id==='bell')r.bell=true;
+ if(id==='rescue')r.rescue=true;
+ p.status='play';p.grace=3;p.charge=100;p.fear=0;
+}
+export function action(p){
+ if(p.hidden){p.hidden=false;p.grace=1.8;return 'leave';}
+ const [id]=nearby(p)||[];
+ if(!id)return 'guide';
+ if(id==='radio'||id==='bell'){p.status=id;p.index=0;return id;}
+ if(id==='gate'){p.status='won';return 'won';}
+ if(id.startsWith('hide')){p.hidden=true;p.lamp=false;return 'hidden';}
+ if(id.startsWith('cell')){p.charge=100;p.breath=100;p.fear=Math.max(0,p.fear-45);p.r.items.push(id);return 'cell';}
+ if(id.startsWith('note')){p.r.items.push(id);return id;}
+ checkpoint(p,id);return id;
+}
+export function puzzle(p,key){
+ if(p.status==='radio'){
+  if(key===2){
+   if(p.channel!==895)return 'static';
+   checkpoint(p,'radio');return 'signal';
+  }
+  p.channel=limit(p.channel+(key===1?-1:1),890,899);return 'tune';
+ }
+ if(p.status==='bell'){
+  if(melody[p.index]!==key){p.index=0;return 'wrong';}
+  if(++p.index<3)return 'note';
+  checkpoint(p,'bell');return 'ring';
+ }
+}
+export function tool(p,id){
+ if(p.hidden||p.status!=='play')return;
+ if(id==='lamp'){if(p.charge>2)p.lamp=!p.lamp;return p.lamp?'on':'off';}
+ if(id==='pulse'){
+  if(p.charge<32)return 'empty';
+  p.charge-=32;p.stun=4;p.r.pulses++;p.fear=Math.max(0,p.fear-25);return 'pulse';
+ }
+ if(id==='lure'){
+  if(p.decoy)return 'wait';
+  p.decoy=14;p.attract={x:p.x<0?8:-8,z:p.z+4};return 'lure';
+ }
+}
+export function finish(book){
+ const r=book.run;if(!r)return 0;
+ const mark=(s)=>{if(!book.awards.includes(s))book.awards.push(s);};
+ let cash=0;
+ if(!book.awards.includes('dawn'))cash=350;
+ mark('dawn');
+ if(r.rescue){if(!book.awards.includes('keeper'))cash+=100;mark('keeper');}
+ if(collected(r)===3)mark('archivist');
+ if(r.difficulty&&r.caught===0)mark('unseen');
+ if(r.seconds<80)mark('swift');
+ if(!r.pulses&&r.difficulty)mark('silence');
+ if(r.difficulty===2)mark('midnight');
+ const best=book.best[r.difficulty];
+ if(!best||best>r.seconds)book.best[r.difficulty]=r.seconds;
+ book.run=null;return cash;
+}
+export function tick(p,dt,input){
+ if(p.status!=='play'||!dt)return;
+ const {r,shadow:s}=p;
+ const dx=p.hidden?0:input.x,dz=p.hidden?0:input.z,len=Math.hypot(dx,dz);
+ r.seconds+=dt;
+ for(const id of ['decoy','grace','stun'])p[id]=Math.max(0,p[id]-dt);
+ if(p.breath>25)p.exhausted=false;
+ p.running=!!(len&&input.run&&!input.sneak&&!p.exhausted);
+ p.breath=limit(p.breath+(p.running?-17:p.hidden?39:13)*dt,0,100);
+ if(p.breath===0)p.exhausted=true;
+ const v=(input.sneak?1.55:p.running?6.3:3.55)*Math.min(1,len);
+ const open=(x,z)=>!blocks.some(([a,b,w,h])=>Math.abs(x-a)<w+.35&&Math.abs(z-b)<h+.35);
+ const x=p.x,z=p.z;
+ if(len){
+  const dir=Math.atan2(dx,dz)-p.yaw;
+  p.yaw+=Math.atan2(Math.sin(dir),Math.cos(dir))*(1-Math.exp(-17*dt));
+  const nx=limit(x+v*dt*dx/len,-9,9),nz=limit(z+v*dt*dz/len,r.bell?.6:6.5,58);
+  if(open(nx,z))p.x=nx;if(open(p.x,nz))p.z=nz;
+ }
+ const moved=Math.hypot(p.x-x,p.z-z);
+ p.speed+=(moved/dt-p.speed)*(1-Math.exp(-17*dt));p.phase+=moved*(p.running?2:3);
+ p.noise=p.hidden?0:!moved?.06:input.sneak?.12:p.running?1:.54;
+ p.ward=!!protectedAt(p);
+ p.charge=limit(p.charge+(p.ward||p.hidden?20:p.lamp?-1.45:5.2)*dt,0,100);
+ if(!p.charge)p.lamp=false;
+ if(!r.radio||!r.difficulty)return;
+ const range=Math.hypot(s.x-p.x,s.z-p.z);
+ const retreat=p.ward||p.hidden||p.stun>0;
+ const following=p.decoy<=9;
+ const hunting=range<5+p.noise*12+(p.lamp?4:0)||r.bell;
+ const target=retreat?{x:0,z:65}:!following?p.attract:hunting?p:{x:Math.sin(r.seconds*.49)*7,z:p.z+8};
+ const vx=target.x-s.x,vz=target.z-s.z;
+ const speed=retreat?4.1:!following?5.4:(r.difficulty===2?3.32:2.18)+(r.bell?1.17:0);
+ const scale=Math.min(1,speed*dt/Math.max(.001,Math.hypot(vx,vz)));
+ if(!p.grace||retreat){s.x+=vx*scale;s.z=limit(s.z+vz*scale,6.8,p.z+16);}
+ if(p.grace||retreat||!following){p.chase=0;}else p.chase=limit(1-range/11,0,1);
+ p.fear=limit(p.fear+(p.chase>.58?28*p.chase:p.ward||p.hidden?-39:-8)*dt,0,100);
+ if(p.fear===100||p.chase>.91){p.status='caught';r.caught++;}
+}
