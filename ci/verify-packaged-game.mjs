@@ -136,7 +136,7 @@ try{
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.stride==='captured' && document.documentElement.dataset.market==='ready' && document.documentElement.dataset.traffic==='30'")),'Buildings, hosts, traffic or captured strides unavailable');
   assert.ok(await retry(()=>evaluate(`(()=>{
    const d=document.documentElement.dataset;
-   return d.districts==='25' && Number(d.trees)>180 && Number(d.houses)>18 && Number(d.understory)>500;
+   return d.districts==='26' && d.canopyModels==='9' && d.herdModels==='6' && Number(d.trees)>180 && Number(d.houses)>18 && Number(d.understory)>500;
   })()`)),'District models or roadside placements missing');
   assert.equal(await evaluate('document.documentElement.dataset.coachbuilt'),'24');
   for(const name of ['metro-taxi','ghats-suv','coast-mpv','touring-car']){
@@ -161,8 +161,8 @@ try{
    assert.equal(responses.get(url),200,filename);
   }
  }
- for(const filename of ['cow','deer','dog']){
-  const url=new URL('assets/blender/'+filename+'.glb',game).href;
+ for(const filename of ['Cow','Bull','Deer','Stag','Horse','ShibaInu','CommonTree_1','CommonTree_3','CommonTree_5','PalmTree_1','PalmTree_2','PalmTree_3','PalmTree_4','Willow_3','Willow_4']){
+  const url=new URL('assets/nature/'+filename+'.glb',game).href;
   assert.ok(await retry(()=>responses.get(url)===200),'The game did not load '+filename);
  }
  assert.equal(responses.get(new URL('survival_core.wasm',game).href),200);
@@ -458,13 +458,17 @@ try{
   assert.equal(finishRace.account.cash,marketSave.account.cash+180);
   assert.equal(finishRace.finaleComplete,true);
   console.log('Sand sprint time',finishRace.bestSand);
-  for(const key of ['paddies','fishing','busTrip']){
+  for(const key of ['deerGrove','pasture','paddies','fishing','busTrip']){
    await evaluate("document.getElementById('journalToggle').click();document.getElementById('"+key+"').click()");
    await simulate(520);await thumbnail(key);
    const outing=await saveState();assert.equal(outing.mode,'walk');assert.equal(outing.finaleComplete,true);
+   if(key==='deerGrove'||key==='pasture'){
+    const [x,z]=key==='deerGrove'?[-172,199]:[-349,91];
+    assert.ok(Math.hypot(outing.car[0]-x,outing.car[1]-z)<6,'Outing failed '+key);
+   }
    if(key==='paddies')assert.equal(await evaluate("document.getElementById('region').textContent"),'Rice fields');
   }
-  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.courts==='6'&&document.documentElement.dataset.herd==='12'")),'Missing courtyards or wildlife joints');
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.courts==='6'&&document.documentElement.dataset.herd==='20'")),'Missing courtyards or wildlife joints');
   const orderCash=(await saveState()).account.cash;
   for(const [i,name] of ['pitha','coconuts','flowers'].entries()){
    await evaluate("document.getElementById('journalToggle').click();document.querySelector('"+(i?'[data-stall='+name+']':'#silk')+"').click()");
@@ -515,7 +519,7 @@ try{
   assert.ok(rendered.result.value>16,'Night motorbike world rendered flat');
   await thumbnail('nightBike');
   console.log('Recovered a damaged save and tested night riding through reverse and braking.');
-  console.log('Silk delivery, three purchases, a saved checkpoint, six market models and twelve moving animals verified');
+  console.log('Silk delivery, three purchases, a saved checkpoint, six market models and twenty rigged animals verified');
   for(const id of ['odiaNews','hindiNews']){
    const link=await evaluate(`(()=>{
     document.getElementById('journalToggle').click();
