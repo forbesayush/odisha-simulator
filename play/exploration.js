@@ -80,21 +80,33 @@ const clamp = (x, limit) => Math.max(-limit, Math.min(limit, x));
 
 export function walk(state, input, dt, blocked) {
  if(!(dt>0))return;
+ const across=-(input.steer||0),along=Number(!!input.down)-Number(!!input.up);
+ const directional=input.relative&&!!(across||along);
  const turn=1-Math.exp(-(input.steer?16:28)*dt);
  state.turnRate+=((input.steer||0)*(Math.abs(state.speed)>walkSpeed?2.62:3.52)-state.turnRate)*turn;
- state.yaw+=state.turnRate*dt;
- const requested = (Number(!!input.up)-Number(!!input.down))*(input.down&&!input.up?walkSpeed*.6:input.brake?runSpeed:walkSpeed);
- state.speed+=clamp(requested-state.speed,(requested*state.speed<0?40:requested?23:34)*dt);
+ if(input.relative){
+  state.turnRate=0;
+  if(directional){
+   const delta=Math.atan2(across,along)-state.yaw;
+   state.yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*17));
+  }
+ }else state.yaw+=state.turnRate*dt;
+ const travel=input.stairs?1.86:input.hall?2.45:input.precise?1.85:input.brake?runSpeed:walkSpeed;
+ const requested = input.relative?(directional?travel:0):(Number(!!input.up)-Number(!!input.down))*(input.down&&!input.up?Math.min(travel,walkSpeed*.6):travel);
+ state.speed+=clamp(requested-state.speed,(input.stairs||input.hall?36:requested*state.speed<0?40:requested?19:31)*dt);
  const oldX=state.x,oldZ=state.z;
- const x = state.x + Math.sin(state.yaw) * state.speed * dt;
- const z = state.z + Math.cos(state.yaw) * state.speed * dt;
+ const angle=directional?Math.atan2(across,along):state.yaw;
+ const x = state.x + Math.sin(angle) * state.speed * dt;
+ const z = state.z + Math.cos(angle) * state.speed * dt;
  if (!blocked(x, state.z)) state.x = x;
  if (!blocked(state.x, z)) state.z = z;
  const distance=Math.hypot(state.x-oldX,state.z-oldZ);
  const speed=distance/dt;
  if(speed<.0001)state.speed=0;
  state.gaitSpeed=(state.gaitSpeed||0)+(speed-(state.gaitSpeed||0))*(1-Math.exp(-dt*18));
- const stride=1.64+Math.min(2.55,speed*.29);
+ state.turnLean=(state.turnLean||0)+((state.turnRate*.023*Math.min(1,speed/3))-(state.turnLean||0))*(1-Math.exp(-dt*9));
+ state.climbing=(state.climbing||0)+((input.stairs&&speed>.1?1:0)-(state.climbing||0))*(1-Math.exp(-dt*13));
+ const stride=input.stairs?1.2:1.39+Math.min(2.9,speed*.316);
  state.wheel=(state.wheel+Math.sign(state.speed)*distance*2*Math.PI/stride)%(2*Math.PI);
 }
 

@@ -6,14 +6,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171e18">
-<meta name="description" content="Play Roads of Home free in your browser. Ride the temple trail, deliver silk, race across Puri sand and explore Odisha through six stories.">
+<meta name="description" content="Play Roads of Home free in your browser. Ride the temple trail, deliver silk, race across Puri sand and explore Odisha through nine stories.">
 <meta property="og:title" content="Roads of Home · Odisha">
-<meta property="og:description" content="Two travelers. Three temple markets. Six stories. Explore Odisha by car, bike, Scooty or Ama Bus in this free 3D browser game.">
+<meta property="og:description" content="Two travelers. Three temple markets. Nine stories. Explore Odisha by car, bike, Scooty or Ama Bus in this free 3D browser game.">
 <meta property="og:type" content="website">
 <title>Odisha • Roads of Home</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./interface.css">
 <link rel="stylesheet" href="./ride.css">
+<link rel="stylesheet" href="./temple.css">
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}
 </script>
@@ -35,7 +36,7 @@
   <section class="intro" id="intro">
     <p class="eyebrow routeLabel" data-t="introLabel">An open-world driving adventure</p>
     <h1 id="title">Roads<br>of <em>Home.</em></h1>
-    <p class="lead" data-t="introBody">Follow the road from Bhubaneswar’s market lanes to the tides of Chilika. Six stories are waiting along the way.</p>
+    <p class="lead" data-t="introBody">Follow the road from Bhubaneswar’s market lanes to the tides of Chilika. Nine stories are waiting along the way.</p>
     <label class="character-picker"><span data-t="character">Character</span>
       <select id="character"><option value="mousa" data-t="mousa">Mousa</option><option value="mousi" data-t="mousi">Mousi</option></select>
     </label>
@@ -49,6 +50,7 @@
     <p class="error" id="error" role="alert" hidden></p>
   </section>
   <section id="hud" hidden>
+    <div id="taleSpeech" hidden><span id="taleLine" aria-live="polite"></span><button id="taleReplay"></button></div>
     <canvas id="dashboard" hidden></canvas>
     <div id="quick"><button id="cameraMode" aria-label="Camera">C</button><button id="honk" aria-label="Horn"></button><button id="snap" aria-label="Photo"></button><button id="focusView" aria-keyshortcuts="Q" aria-pressed="false"></button></div>
     <div id="strip" hidden role="status"></div>
@@ -108,16 +110,22 @@
     <button data-page="radio" data-t="radio"></button>
    </nav>
    <div id="pages">
-   <section id="trips"><section id="templeTrail">
+   <section id="trips">
+    <div id="journeyHeader"><span id="journeyCount"></span><progress id="journeyMeter" max="9" value="0" aria-label="Stories"></progress></div>
+    <div id="tripTabs"><button data-view="shrines" data-t="shrines"></button><button data-view="chapters" data-t="chapters"></button><button data-view="roam" data-t="outingsTab"></button></div>
+    <section id="shrines"><label class="voiceChoice"><input type="checkbox" id="hindiTrack"><span data-t="hindiTrack"></span> · हिन्दी</label>
+     <div id="taleList"></div><p data-t="hallInfo"></p>
+    </section>
+    <section id="roam" hidden><section id="templeTrail">
     <h3 data-t="trail"></h3>
     <p data-t="trailInfo"></p>
     <div id="templeVisits" class="garageRow"></div>
-    <div class="garageRow"><button id="silk" data-t="errands"></button><button id="leaveActivity" data-t="cancelTrip"></button></div>
+    <div class="garageRow"><button id="silk" data-t="errands"></button></div>
     <small id="trailState"></small>
    </section><div id="outings"><h3 data-t="free">Free Roam</h3><div class="garageRow">
     <button id="fishing" data-t="fishing"></button><button id="paddies" data-t="paddies"></button><button id="deerGrove" data-t="deerGrove"></button><button id="pasture" data-t="pasture"></button><button id="busTrip" data-t="busTrip"></button>
    </div></div>
-   <h3 data-t="stories"></h3><div id="stories"></div></section>
+   </section><section id="chapters" hidden><div id="stories"></div></section><button id="leaveActivity" data-t="cancelTrip"></button></section>
    <section id="conditions" hidden>
    <div class="skyReport"><span class="weatherIcon" aria-hidden="true"></span><div><strong id="nowSky"></strong><small id="nextSky"></small></div></div>
    <div id="presets"></div>

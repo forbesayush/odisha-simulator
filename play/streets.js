@@ -49,7 +49,7 @@ function art(ctx,[,odia,name,motto,base,gold],i){
 export function streetLife(scene,obstacles){
  const boards=[],police=[];
  const steel=new T.MeshStandardMaterial({color:0x373738}),paint=new T.MeshStandardMaterial({color:0xefe0bd});
- const orange=new T.MeshStandardMaterial({color:0xff6a18}),navy=new T.MeshStandardMaterial({color:0x132b42});
+ const orange=new T.MeshStandardMaterial({color:0xff6a18});
  const box=new T.BoxGeometry();
  function part(parent,g,m,x,y,z,w=1,h=1,d=1){
   const a=new T.Mesh(g,m);a.position.set(x,y,z);a.scale.set(w,h,d);parent.add(a);return a;
@@ -76,7 +76,7 @@ export function streetLife(scene,obstacles){
   }
   boards.push(root);
  }
- const cone=new T.ConeGeometry(.21,.67,12),cap=new T.CylinderGeometry(.112,.101,.067,20);
+ const cone=new T.ConeGeometry(.21,.67,12);
  const flash=new T.MeshBasicMaterial({color:0xff4537});
  for(const i of [0,1,2,3,4,5,6,7]){
   const at=crossings[i]-4/length;
@@ -88,18 +88,11 @@ export function streetLife(scene,obstacles){
    part(group,box,steel,0,.07,z,.42,.065,.42);
    part(group,new T.CylinderGeometry(.073,.111,.11,12),paint,0,.438,z);
   }
-  human('officer').then(model=>{
+  human('traffic-officer').then(model=>{
    if(!model)return;
    group.add(model.model);rig.model=model;
-   const head=model.model.getObjectByName('head');
-   const hat=part(group,cap,paint,0,1.793,-.007);
-   const visor=part(group,box,navy,0,1.768,.088,.193,.021,.119);
-   if(head){head.attach(hat);head.attach(visor);}
-   part(group,new T.CylinderGeometry(.186,.182,.052,20),navy,0,.926,0,1,1,.73);
-   const hand=model.model.getObjectByName('forearm_L');
-   const baton=part(group,new T.CylinderGeometry(.021,.023,.41,10),flash,-.29,.866,.177);
-   baton.rotation.x=Math.PI/2;
-   if(hand)hand.attach(baton);
+   const hand=model.model.getObjectByName('wrist_L');
+   const baton=part(hand,new T.CylinderGeometry(.018,.02,.34,14),flash,.01,-.205,.045);
    rig.baton=baton;
    if(police.every(v=>v.model))document.documentElement.dataset.officers=String(police.length);
   });
@@ -115,7 +108,7 @@ export function streetLife(scene,obstacles){
    if(d<closest){closest=d;index=i;}
    if(!model||!group.visible)continue;
    const stop=traffic.phase(i)===2;
-   model.gesture(time,stop,false,1);
+   model.direct(time+i*.38,stop);
    cop.baton.visible=stop;
   }
   const phase=index>=0?traffic.phase(index):-1;
