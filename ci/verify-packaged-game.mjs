@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import './check-weather.mjs';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
@@ -99,7 +100,7 @@ try{
   const timeout=setTimeout(()=>{
    pending.delete(next);
    fail(new Error('Chromium timed out: '+method));
-  },15000);
+  },method==='Runtime.evaluate'&&params.awaitPromise?45000:15000);
   pending.set(next,message=>{
    clearTimeout(timeout);
    if(message.error)fail(new Error(JSON.stringify(message.error)));
@@ -132,17 +133,17 @@ try{
  'The game did not initialize WebGL and activate its Rust engine');
  if(verifyArt){
   assert.ok(await retry(()=>evaluate("window.sceneryDraws>0")),'Scenery did not load and render');
-  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.stride==='captured' && document.documentElement.dataset.market==='ready' && document.documentElement.dataset.traffic==='20'")),'Buildings, hosts, traffic or captured strides unavailable');
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.stride==='captured' && document.documentElement.dataset.market==='ready' && document.documentElement.dataset.traffic==='30'")),'Buildings, hosts, traffic or captured strides unavailable');
   assert.ok(await retry(()=>evaluate(`(()=>{
    const d=document.documentElement.dataset;
    return d.districts==='25' && Number(d.trees)>180 && Number(d.houses)>18 && Number(d.understory)>500;
   })()`)),'District models or roadside placements missing');
-  assert.equal(await evaluate('document.documentElement.dataset.coachbuilt'),'16');
+  assert.equal(await evaluate('document.documentElement.dataset.coachbuilt'),'24');
   for(const name of ['metro-taxi','ghats-suv','coast-mpv','touring-car']){
    assert.equal(responses.get(new URL('assets/blender/'+name+'.glb',game).href),200);
   }
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.fleet==='ready'&&document.documentElement.dataset.officers==='8'&&document.documentElement.dataset.scooty==='ola'&&document.documentElement.dataset.collection==='10'&&document.documentElement.dataset.odia==='ready'")),'Missing coast models or Odia typeface');
-  for(const voice of ['market','crossing','coast','kitchen','first-open-hi','first-open-or']){
+  for(const voice of ['market','crossing','coast','kitchen','first-open-hi','first-open-or','first-reply-mousi-en','cloth-handoff-hi','shore-last-or','finale-2-en']){
    const sound=await fetch(new URL('assets/voices/'+voice+'.wav',game));
    assert.equal(sound.status,200,voice);
    const bytes=Buffer.from(await sound.arrayBuffer());
@@ -176,13 +177,45 @@ try{
   const saveState=()=>evaluate(`document.dispatchEvent(new Event('visibilitychange'));
    JSON.parse(localStorage.getItem('odisha-roads-of-home-v1'))`);
   const key=(type,code,value)=>call('Input.dispatchKeyEvent',{type,code,key:value});
-  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.coach==='ready' && document.documentElement.dataset.autos==='4' && Number(document.documentElement.dataset.blades)>2000")),'Missing bus, rickshaws or meadow geometry');
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.coach==='ready' && document.documentElement.dataset.autos==='6' && Number(document.documentElement.dataset.blades)>2000")),'Missing bus, rickshaws or meadow geometry');
   assert.ok(await evaluate("!document.querySelector('#broadcast iframe')"),'Video player should start empty');
   await evaluate("document.getElementById('sound').click()");
   assert.ok(await retry(()=>evaluate("['thunder','rain','crowd','surf'].every(k=>document.documentElement.dataset[k]==='field')")),'Field recordings did not decode');
+  const mixList=await (await fetch(new URL('assets/sound/manifest.json',game))).json();
+  assert.equal(Object.keys(mixList).length,32);
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.score==='home'")),'Free roam music did not decode');
+  await evaluate(`document.getElementById('journalToggle').click();
+    document.querySelector('#sections [data-page=radio]').click();
+    const slider=document.getElementById('volume-music');
+    slider.value=51;slider.dispatchEvent(new Event('input'));slider.dispatchEvent(new Event('change'))`);
+  assert.equal((await saveState()).mix.music,51);
+  await thumbnail('mixer');
+  await evaluate("document.getElementById('resetMix').click();document.getElementById('close').click()");
+  assert.equal((await saveState()).mix.music,44);
   assert.ok(await evaluate("!document.documentElement.dataset.voice"),'Unexpected synthesized greeting');
   const weatherMode=mode=>evaluate(`document.getElementById('journalToggle').click();document.getElementById('forecast').value='${mode}';document.getElementById('forecast').dispatchEvent(new Event('change'));document.getElementById('close').click()`);
-  await weatherMode('thunder');
+  await evaluate("document.getElementById('journalToggle').click();document.querySelector('#sections [data-page=bindings]').click();document.querySelector('[data-bind=W]').click()");
+  await key('rawKeyDown','KeyS','s');await key('keyUp','KeyS','s');
+  const bindings=(await saveState()).bindings;
+  assert.equal(bindings.W,'S');assert.equal(bindings.S,'W');
+  await evaluate("document.getElementById('resetKeys').click();document.getElementById('close').click()");
+  assert.equal((await saveState()).bindings.W,'W');
+  console.log('Verified the journal key swap and reset.');
+  await evaluate("document.getElementById('skyButton').click()");
+  assert.equal(await evaluate("document.getElementById('journal').dataset.page"),'conditions');
+  const paused=await saveState();
+  for(const mode of ['mist','rain','clear','auto','thunder']){
+   await evaluate(`document.querySelector('#presets [data-sky="${mode}"]').click()`);
+   const preview=await saveState();
+   assert.equal(preview.weather.mode,mode);
+   assert.equal(preview.weather.elapsed,paused.weather.elapsed);
+   assert.equal(preview.hour,paused.hour);
+   if(mode!=='auto')assert.equal(await evaluate('document.documentElement.dataset.sky'),mode);
+   if(mode==='rain'||mode==='thunder')assert.ok(preview.weather.rain>.5);
+   if(mode==='clear')assert.equal(preview.weather.rain,0);
+  }
+  await evaluate("document.getElementById('close').click()");
+  console.log('All weather presets apply while the journal pauses gameplay.');
   await simulate(3800);await thumbnail('storm');
   assert.equal(await evaluate("document.documentElement.dataset.sky"),'thunder');
   assert.equal(await evaluate("document.documentElement.dataset.clap"),'scheduled');
@@ -294,10 +327,16 @@ try{
   for(let i=0;i<6;i++){
    await evaluate(`document.getElementById('journalToggle').click();document.querySelectorAll('#stories article button')[${i}].click()`);
    await shot('open',0);
-   if(i===0)await thumbnail('opening');
+   if(i===0){
+    await evaluate("document.getElementById('voices').value='classic';document.getElementById('voices').dispatchEvent(new Event('change'));document.getElementById('sceneSound').click()");
+    assert.ok(await retry(()=>evaluate("document.documentElement.dataset.voice==='first-open-en' && document.documentElement.dataset.score==='first'")),'Opening dialogue or theme missing');
+    await thumbnail('opening');
+   }
    await press('KeyE','e');await shot('open',1);
    assert.equal(await evaluate("document.getElementById('speaker').textContent"),'Mousi');
    if(i===0){
+    assert.ok(await retry(()=>evaluate("document.documentElement.dataset.voice==='first-reply-mousi-en'")),'Reply missing');
+    await evaluate("document.getElementById('sceneSound').click()");
     await call('Page.reload');
     assert.ok(await retry(()=>evaluate("document.documentElement?.dataset.game==='ready' && !document.getElementById('start').disabled && !document.getElementById('intro').hidden")));
     await evaluate("document.getElementById('start').click()");

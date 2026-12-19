@@ -1,0 +1,275 @@
+/* Keep the road visible behind the controls. */
+:root{--panel:#0b1d21f2;--paper:#f8f5e9;--dim:#c0d1ca;--gold:#ffbd66;--edge:#cfe9e128;--teal:#81e1ce}
+button,select{background:#0d2326e8;border-color:var(--edge);border-radius:10px;font-size:.91rem;font-weight:550;transition:border-color .14s}
+button:hover,select:hover{background:#214244;border-color:#a8d6bf77}
+button:active,.touch button.pressed{background:var(--gold);color:#122125}
+button:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+button:disabled{cursor:default}
+.bar{padding:1rem 1.25rem;background:linear-gradient(#081518cc,transparent)}
+.wordmark span{font-size:1.35rem}
+.bar nav{align-items:center}
+.bar button,.bar select{min-height:41px;border-radius:24px}
+#skyButton{display:flex;align-items:center;gap:.45rem;color:var(--gold)}
+.weatherIcon{display:inline-flex;align-items:center}
+#quick svg,#skyButton svg,#conditions svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#journalToggle{background:#ecf0df;color:#112427;font-weight:730}
+#journalToggle:hover{background:var(--gold)}
+body:has(#intro:not([hidden])) #travel{display:none}
+.intro{background:linear-gradient(90deg,#07191efc,#081b20e0 28%,#07191e33 77%,transparent);justify-content:safe center}
+.intro h1{font-size:clamp(4.5rem,min(13vw,17vh),10rem)}
+.intro .lead{font-size:1.02rem;text-wrap:pretty}
+.launch{display:grid;width:min(100%,27rem);grid-template-columns:1fr 1fr;gap:.56rem}
+.launch button{margin:0;min-height:49px;padding:.68rem .48rem;font-size:.94rem}
+.launch .primary{background:var(--gold);color:#191e1b;font-weight:800}
+.launch .primary:hover{background:#ffda9b}
+.launch #explore{background:#285459}
+.launch #explore:hover{background:#377271}
+.launch #craftRun,.launch #sandRun{color:var(--paper);font-size:.83rem}
+.character-picker{width:min(100%,27rem);justify-content:space-between;border-block:1px solid var(--edge);padding:.48rem 0;margin-bottom:1.1rem}
+.character-picker select{min-width:45%;color:var(--teal)}
+.card{background:linear-gradient(115deg,#0c1f23f2,#10282bd9);border-color:var(--edge);border-radius:13px;box-shadow:0 6px 20px #04101633}
+.objective{border-left:3px solid var(--gold);width:min(305px,39vw);padding:.72rem .9rem}
+.objective p:not(.eyebrow){font-size:.86rem;color:#e1eae3}
+.objective #distance{color:var(--teal)}
+.map{padding:.56rem;width:215px}
+.speed{gap:.62rem}
+#speed{font-weight:730;letter-spacing:-.04em}
+#gear,#clock{color:var(--teal)}
+.keys{color:var(--dim);font-size:.76rem}
+.survival{width:248px}
+.survival div{margin-top:.2rem}
+#quick{border:1px solid var(--edge);background:#0b1c21de;border-radius:24px;gap:.05rem;padding:2px}
+#quick button{display:grid;place-items:center;padding:.4rem .62rem;min-width:40px;background:transparent;border:none;color:#f5f2de}
+#quick button:hover,#quick button[aria-pressed=true]{background:#325258;color:var(--gold)}
+#quick svg{height:18px;width:18px}
+#strip{z-index:2;pointer-events:none}
+.minimal #hud :is(.survival,.keys,#wallet),.minimal #hud .objective:has(#mission[hidden]):has(#distance:empty){display:none}
+.minimal .speed{background:#0b1c21cb}
+.minimal .map{width:min(175px,31vw)}
+/* Journal navigation stays in view as the page scrolls. */
+#journal{width:min(790px,94vw);height:min(610px,90dvh);max-height:none;padding:0;overflow:hidden;border-radius:20px;border-color:#b0cbc340;background:linear-gradient(135deg,#142f32,#0b1c20 63%);box-shadow:0 30px 100px #06101480}
+#journal[open]{display:grid;grid-template:82px minmax(0,1fr) / 158px minmax(0,1fr)}
+#journal::backdrop{background:#030f16a6;backdrop-filter:blur(4px)}
+.journalhead{grid-column:1/-1;border-bottom:1px solid var(--edge);padding:1rem 1.3rem}
+.journalhead .eyebrow{font-size:.64rem;letter-spacing:.25em}
+.journalhead h2{font-size:1.37rem;font-weight:720;line-height:1.24}
+#close{border-radius:24px;padding-inline:1.2rem}
+#sections{display:flex;flex-direction:column;gap:.35rem;padding:1rem .7rem;border-right:1px solid var(--edge);overflow:auto}
+#sections button{text-align:left;background:transparent;border-color:transparent;color:var(--dim);padding:.72rem .87rem}
+#sections button:hover,#pages button:hover{background:#ffffff15}
+#sections button[aria-pressed=true],#pages button[aria-pressed=true]:not(#paints button){color:#102428;background:var(--gold);border-color:transparent;font-weight:750;outline:none}
+#pages{padding:1rem 1.25rem 1.6rem;overflow:auto;overscroll-behavior:contain;scrollbar-color:#547373 transparent;scrollbar-width:thin}
+#pages h3{color:var(--paper);font-size:1rem;letter-spacing:.01em;margin:1.15rem 0 .62rem}
+#pages section>h3:first-child{margin-top:0}
+#pages p,#pages small{color:var(--dim);line-height:1.55;font-size:.86rem}
+#pages button{min-height:42px}
+#pages .story{border-color:var(--edge);background:#ffffff06}
+#pages #paints button{min-height:33px}
+#garage a{display:inline-block;margin:1.2rem 0 .35rem;font-size:.82rem}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:.44rem}
+.four button{padding:.42rem .2rem;font-size:.85rem}
+#journal[data-page=conditions]{width:min(455px,94vw);margin:auto 2vw auto auto;height:min(600px,94dvh)}
+#journal[data-page=conditions]::backdrop{background:linear-gradient(90deg,transparent,#07171c45);backdrop-filter:none}
+#journal[data-page=conditions][open]{grid-template:70px auto minmax(0,1fr) / minmax(0,1fr)}
+#journal[data-page=conditions] #sections{display:grid;grid-template-columns:repeat(6,1fr);padding:.48rem .52rem;gap:2px;border:0;border-bottom:1px solid var(--edge)}
+#journal[data-page=conditions] #sections button{padding:.36rem .1rem;font-size:.75rem;text-align:center;min-height:35px}
+#conditions{padding:0;border-bottom:none}
+#conditions label:has(#forecast){display:none}
+.skyReport{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem}
+.skyReport strong,.skyReport small{display:block}
+#conditions .skyReport svg{width:36px;height:36px;color:var(--teal)}
+#presets{display:grid;grid-template-columns:repeat(6,1fr);gap:.45rem}
+#presets button{grid-column:span 2;display:flex;gap:.45rem;align-items:center;justify-content:center;font-size:.8rem;padding:.48rem .25rem}
+#presets button:nth-child(n+4){grid-column:span 3}
+#conditions label.safety{margin:1rem 0;font-size:.86rem}
+#conditions p{margin-top:1.1rem}
+#radio label,#controlGrid>*{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+#radio select{max-width:60%}
+#controlGrid{display:grid;grid-template-columns:1fr 1fr;gap:.3rem 1.2rem}
+#controlGrid>*{font-size:.86rem;border-bottom:1px solid var(--edge);padding:.22rem 0;min-height:46px}
+#controlGrid button,#controlGrid kbd{font:650 .88rem system-ui;color:var(--teal);min-width:45px;white-space:nowrap}
+#bindings #bindHelp,#radio p{margin:.9rem 0}
+@media(max-width:1060px){
+ .wordmark small{display:none}
+ #currentSky{display:none}
+ .bar{padding:.65rem .85rem}
+ .bar nav{gap:.32rem}
+ #skyButton{padding:.5rem}
+ #skyButton svg{width:20px}
+}
+@media(max-width:980px){
+ #quick button{min-width:36px;min-height:35px;padding:.36rem}
+ .map{width:190px}
+ .cockpit #quick{top:auto;bottom:42%}
+}
+@media(max-width:700px){
+ .wordmark{display:none}.bar{padding:.55rem .6rem}
+ .bar nav{width:100%;justify-content:flex-end;gap:.25rem}
+ .bar nav button,.bar select{padding:.42rem .5rem;min-height:38px;font-size:.76rem}
+ .bar #skyButton{margin-right:auto}
+ .intro{padding:4rem 1.3rem 1.2rem;background:linear-gradient(90deg,#07191ef5,#07191e66)}
+ .intro .lead{font-size:.9rem}
+ .objective{width:60vw;top:3.6rem;left:.6rem}
+ .objective p:not(.eyebrow){font-size:.8rem}
+ .map{width:min(130px,31vw);top:3.6rem}
+ .survival{width:min(225px,58vw);font-size:.67rem}
+ .survival button{padding:.22rem .3rem}
+ #journal[open]{grid-template:66px auto minmax(0,1fr) / minmax(0,1fr)}
+ #journal .journalhead{padding:.55rem .95rem}
+ #journal .journalhead h2{font-size:1.13rem}
+ #journal #sections,#journal[data-page=conditions] #sections{display:grid;grid-template-columns:repeat(3,1fr);border:0;border-bottom:1px solid var(--edge);padding:.42rem .6rem;gap:2px}
+ #journal #sections button,#journal[data-page=conditions] #sections button{padding:.3rem .15rem;min-height:34px;font-size:.8rem;text-align:center}
+ #journal[data-page=conditions]{width:100%;margin:auto 0 0;height:min(568px,75dvh);border-radius:19px 19px 0 0}
+ #pages{padding:.8rem .9rem 2rem}
+ #controlGrid{grid-template-columns:1fr}
+ #pages .story{font-size:.87rem}
+ .four button{font-size:.76rem}
+}
+@media(pointer:coarse){
+ .touch{user-select:none;-webkit-user-select:none;gap:.11rem}
+ .touch div{gap:3px}
+ .touch button{font-size:1rem;border-radius:16px;padding:.25rem .35rem;min-height:clamp(48px,8vh,64px);min-width:clamp(40px,6vw,64px);background:#0d2326ee}
+ .touch [data-key=Space]{font-size:.78rem}
+ .touch [data-key=ArrowUp]{background:#136055}
+ .touch button.pressed{background:#ffbd66;color:#18232b}
+ .speed{bottom:5rem}
+}
+@media(max-width:700px) and (min-height:521px){
+ #quick{right:.5rem;bottom:5.1rem}
+ #quick button{min-width:30px;padding:.24rem}
+ #quick svg{width:16px;height:16px}
+ .touch{inset-inline:.36rem}
+ .touch button{min-width:clamp(33px,10.5vw,50px);padding:.15rem .22rem;min-height:50px}
+ .touch button[data-key=Space]{font-size:.66rem}
+ .touch div:nth-child(2) button{font-size:.78rem}
+ .speed{bottom:4.55rem;max-width:52vw;gap:.28rem}
+ .speed #speed{font-size:1.4rem}
+ .speed #driveStats{font-size:.75rem}
+ #quick{max-width:42vw}
+ #quick button{min-width:29px}
+ #switchCharacter{min-height:35px}
+ #quick #cameraMode{font-size:.66rem;padding:.2rem}
+ .speed:not(.walking) #vehicle{display:none}
+}
+@media(max-height:520px){
+ .intro{padding:4rem 1.4rem 1rem}
+ .intro h1{font-size:2.8rem;line-height:.95;margin:.6rem 0}
+ .intro h1 br{display:none}
+ .intro h1 em{margin-left:.2rem}
+ .intro .lead{font-size:.81rem;margin-bottom:.5rem}
+ .intro .launch button{min-height:39px}
+ .intro .character-picker{margin-bottom:.5rem;padding:.25rem 0}
+ .map,.keys{display:none}
+ #journal[open],#journal[data-page=conditions][open]{grid-template:55px minmax(0,1fr) / 114px minmax(0,1fr)}
+ #journal #sections,#journal[data-page=conditions] #sections{display:flex;flex-direction:column;gap:.16rem;padding:.35rem;border-right:1px solid var(--edge)}
+ #journal #sections button,#journal[data-page=conditions] #sections button{padding:.3rem;min-height:35px;font-size:.78rem;text-align:center}
+ .journalhead{padding:.4rem 1rem}
+ .journalhead h2{font-size:1rem}
+ .bar{padding:.35rem .65rem}
+ .bar nav button,.bar select{min-height:36px}
+ #journal[data-page=conditions]{width:min(72vw,495px);height:96dvh}
+ #pages{padding:.75rem}
+ .objective{top:3.3rem}
+ .objective p:not(.eyebrow){font-size:.75rem}
+ #quick,.cockpit #quick{top:6.85rem;right:.5rem;bottom:auto}
+ .speed{bottom:4.25rem}
+ .survival{bottom:4.3rem;right:.55rem;left:auto;width:200px;font-size:.62rem}
+ .survival button{min-height:27px;font-size:.67rem;padding:.14rem .29rem}
+}
+@media(max-width:374px){
+ .bar nav button,.bar select{font-size:.68rem;padding:.32rem .39rem}
+ #quick button{min-width:29px}
+}
+@media(prefers-reduced-motion:reduce){button,select{transition:none}}
+
+#journal[data-page=conditions] #sections button[aria-pressed=true]{color:#142327}
+body:has(#journal[open][data-page=conditions]) :is(#hud,.bar,.intro){visibility:hidden}
+@media(max-width:700px){
+ #journal[data-page=conditions]{max-width:100vw}
+}
+@media(max-height:520px){
+ .intro h1 br{display:block}
+ .intro h1{font-size:2rem}
+ .intro .lead{display:none}
+}
+@media(max-width:700px) and (min-height:521px){
+ .survival{bottom:8.15rem;width:min(169px,42vw);padding:.35rem;gap:.16rem}
+ .survival label{grid-template-columns:4.35em 1fr 2.6em}
+ .survival div{gap:2px}
+ .survival button{font-size:.65rem;padding:.15rem .25rem}
+ .survival div button:last-child{flex-grow:1}
+}
+
+@media(max-width:374px){
+ .speed{max-width:48vw;gap:.24rem}
+ #speed{font-size:1.3rem}
+ #driveStats{font-size:.74rem}
+}
+@media(min-width:701px) and (max-width:980px) and (min-height:521px){
+ #quick,.cockpit #quick{top:9.75rem;right:1rem;bottom:auto}
+}
+
+/* Road atlas menu and sound desk */
+.routeLabel{display:flex;align-items:center;gap:.8rem;line-height:1.5}
+.routeLabel:before{content:"";width:42px;height:2px;background:var(--gold)}
+.intro{background:linear-gradient(90deg,#071820fa 0%,#071820de 24%,#08191d55 62%,#08191d00 90%),linear-gradient(0deg,#06171888,transparent 30%)}
+.intro .character-picker{display:flex;gap:.75rem;border-top:none;padding:0 0 .82rem;margin-bottom:.9rem}
+.intro .character-picker select{border-radius:30px;padding-inline:1rem;min-width:132px}
+.launch{gap:.62rem}
+.launch button{border-radius:13px;display:flex;align-items:center;justify-content:space-between;gap:.5rem;text-align:left;padding:.8rem 1rem}
+.launch button:after,.introLinks button:after{content:"↗";font-family:system-ui,sans-serif;font-size:1.04rem;font-weight:400;opacity:.77}
+.launch .primary:after{content:"→";font-size:1.4rem}
+.launch #explore{background:#c0ecdc;color:#102f2c;font-weight:750}
+.launch #explore:hover{background:#93e1c9}
+.launch .subtle:not(#explore){background:#173137c9;border:1px solid #edf9ff35}
+.launch .subtle:not(#explore):hover{background:#305259}
+.introLinks,.mixButtons,.mixerHead{display:flex;align-items:center;gap:.7rem}
+.introLinks button{background:transparent;border:0;display:flex;align-items:center;gap:.5rem;color:var(--dim);font-size:.82rem;padding:.6rem .2rem}
+.introLinks button:hover{color:var(--gold)}
+.introLinks{margin-top:.7rem;gap:1.4rem}
+#journal{border-color:#8ab7bb55;background:linear-gradient(135deg,#15373a 0%,#0d252b 38%,#091c22)}
+#journal:before{position:absolute;right:0;left:0;top:0;height:4px;content:"";background:repeating-linear-gradient(120deg,#dc9052 0 5px,#eebe84 5px 8px,#244743 8px 12px,#8fcec0 12px 18px,#244743 18px 24px)}
+#journal .journalhead{background:#0b1d2133}
+#journal #sections{background:#0b1d213b}
+#journal #sections button{font-weight:600}
+#journal #pages button:disabled{cursor:default}
+#sections button[aria-pressed=true]{box-shadow:0 3px 12px #0002}
+.mixerHead{justify-content:space-between;margin:.15rem 0 1rem;padding:.95rem;border:1px solid var(--edge);border-radius:14px;background:linear-gradient(115deg,#204844,#103337)}
+#pages .mixerHead h3{margin:0 0 .2rem;color:#aff1de}
+#mixPower,#sceneSound{white-space:nowrap;border-radius:24px;flex-shrink:0}
+#sceneSound{margin-left:auto}
+#mixPower[aria-pressed=true],#sound[aria-pressed=true],#sceneSound[aria-pressed=true]{color:#102d29;background:var(--teal)}
+#radio #mixer label{display:grid;grid-template-columns:minmax(108px,1.1fr) minmax(80px,2fr) 3rem;gap:1rem;padding:.22rem .3rem;font-size:.87rem;min-height:42px;align-items:center}
+#mixer output{font-variant-numeric:tabular-nums;text-align:right;color:var(--teal);font-size:.82rem}
+#mixer input{cursor:pointer;width:100%;margin:0;height:30px;appearance:none;background:transparent;accent-color:var(--teal)}
+#mixer input:focus-visible{outline:2px solid var(--gold);border-radius:7px}
+#mixer input::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(to right,var(--teal) var(--level),#375053 var(--level))}
+#mixer input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;margin-top:-5px;background:#faffef;box-shadow:0 0 0 3px #7be1ce2b}
+#mixer input::-moz-range-track{background:#375053;height:5px}
+#mixer input::-moz-range-progress{background:var(--teal);height:5px}
+#radio #mixer label:first-child{border-bottom:1px solid var(--edge);padding-bottom:.5rem;margin-bottom:.42rem;font-weight:700}
+.mixButtons{margin:.78rem 0 1rem}
+#testMix:before{content:"▶";color:var(--gold);margin-right:.45rem;font-size:.78em}
+#resetMix{background:transparent;color:var(--dim)}
+.archive{border-top:1px solid var(--edge);padding:1rem 0;color:var(--dim);font-size:.85rem}
+.archive summary{cursor:pointer}
+@media(min-width:701px) and (min-height:521px){
+ #journal:not([data-page=conditions]) #sections button{display:flex;gap:.63rem;align-items:center}
+ #journal:not([data-page=conditions]) #sections button:before{content:"";width:6px;height:6px;transform:rotate(45deg);background:currentColor;opacity:.45}
+ .intro h1{font-size:clamp(4.3rem,min(12vw,15dvh),9.8rem)}
+}
+@media(max-width:700px){
+ .intro{background:linear-gradient(90deg,#061920f5,#0a202865),linear-gradient(0deg,#061920aa,transparent)}
+ .launch button{font-size:.82rem;padding:.6rem .65rem}
+ .launch button:after{font-size:.85rem}
+ #radio #mixer label{grid-template-columns:minmax(75px,1.2fr) minmax(70px,1.5fr) 2.55rem;gap:.44rem;font-size:.8rem}
+ .mixerHead{padding:.75rem}
+ .mixerHead button,.mixButtons button{font-size:.82rem}
+ .cut header{gap:.45rem}
+ #sceneSound{font-size:.72rem;padding:.34rem .55rem;min-height:33px}
+}
+@media(max-height:520px){
+ .intro .character-picker{margin:.28rem 0;padding:0 0 .38rem}
+ .introLinks{margin-top:.2rem}
+ .launch button{padding:.42rem .65rem}
+}

@@ -63,7 +63,8 @@ for(let i=0;i<30*650;i++){
  }
 }
 assert.deepEqual([...visited],stops);
-assert.equal(resumed.size,20);
+assert.equal(traffic.cars.length,30);
+assert.equal(resumed.size,traffic.cars.length);
 console.log('Passed vehicle impacts, repairs and a 650-second traffic simulation with all bus stops.');
 
 {
@@ -92,7 +93,10 @@ state.mode='clear';
 for(let i=0;i<40;i++)cycle.update(.1,true,false,false,false,()=>{});
 assert.ok(state.wet>.4&&state.rain<.1);
 cycle.update(.1,true,true,false,false,()=>{});
-assert.equal(state.sky,'thunder');
+assert.equal(state.sky,'clear','A manual override stays active in the shelter chapter');
+cycle.select('auto',true);
+cycle.update(.1,true,true,false,false,()=>{});
+assert.equal(state.sky,'thunder','Dynamic weather follows the cyclone chapter');
 assert.equal(monsoon({mode:'invalid',elapsed:-4}).state.elapsed,0);
 console.log('Passed dynamic weather, pause, shelter, reduced lightning and residual wetness.');
 }

@@ -31,10 +31,26 @@ def render(name,lines,female):
 (directory/'lines.json').write_text(json.dumps(calls,ensure_ascii=False),encoding='utf-8')
 for i,(key,lines) in enumerate(calls.items()):
     render(key,zip(('or','hi'),lines),i in [0,6,7,8,11])
-source=Path('_game/stories.js').read_bytes()+b'\nconsole.log(JSON.stringify(stories))'
-for i,chapter in enumerate(json.loads(subprocess.check_output(['node','--input-type=module'],input=source))):
-    for lang in ['hi','or']:
-        for part in ['open','end']:
-            render(chapter['id']+'-'+part+'-'+lang,[(lang,chapter[part][lang])],i in [1,3,4])
+source="""
+import {stories} from './_game/stories.js';
+import {replies,handoffs,lastBag,finaleLines,lanternLit} from './_game/dialogue.js';
+const clips={};
+for(const [i,s] of stories.entries()){
+  const female=[1,3,4].includes(i);
+  clips[s.id+'-open']=[s.open,female];
+  clips[s.id+'-end']=[s.end,female];
+  clips[s.id+'-handoff']=[handoffs[i],female];
+  clips[s.id+'-reply-mousa']=[replies[i],false];
+  clips[s.id+'-reply-mousi']=[replies[i],true];
+}
+clips['shore-last']=[lastBag,true];
+[...finaleLines,lanternLit].forEach((line,i)=>clips['finale-'+i]=[line,false]);
+console.log(JSON.stringify(clips));
+"""
+clips=json.loads(subprocess.check_output(['node','--input-type=module'],input=source.encode()))
+for key,(line,female) in clips.items():
+    for lang in ['hi','or','en']:
+        render(key+'-'+lang,[(lang,line[lang])],female)
+assert len(clips)==34
 Path('line.wav').unlink()
 print('Rendered',len(list(directory.glob('*.wav'))),'voice tracks')
