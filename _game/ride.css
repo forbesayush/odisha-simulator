@@ -1,0 +1,51 @@
+#sceneTools,#rideBar,#rideActions{display:flex;align-items:center;gap:5px;z-index:3;border:1px solid #c1eff53a;border-radius:22px;background:#0c2229ed;box-shadow:0 6px 22px #07171833}
+#sceneTools{grid-row:2;align-self:start;justify-self:center;margin-top:1vh;padding:4px;max-width:98vw;flex-wrap:wrap;justify-content:center}
+#sceneTools :is(select,button),#rideBar button{font-size:.81rem;min-height:36px;padding:.4rem .76rem;border-radius:18px;border:0;background:#254047;color:#fff}
+#sceneTools #listen,#rideBar button[aria-pressed=true],#rideMenu[aria-expanded=true]{background:#89e6d4;color:#09252b;font-weight:700}
+#sceneTools button:disabled{opacity:.5}
+#voiceStatus{color:#97ecda;font-size:.78rem;margin-top:.3rem}
+#voiceStatus:empty{display:none}
+#cut.big #dialogue{font-size:clamp(1.18rem,2.1vw,1.75rem);line-height:1.4}
+#cut.big #cutPanel>div{background:#07191af0;padding:.6rem .8rem;border-radius:8px}
+#rideSetup{border:1px solid var(--edge);background:#112e32;border-radius:16px;padding:14px;margin:.65rem 0}
+.rideChoices,#rideRecords{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:.65rem;margin:.85rem 0}
+#rideSetup label{display:flex;align-items:center;gap:9px;font-size:.88rem;margin:0;flex-wrap:wrap}
+#rideSetup select{width:auto;margin:0;padding:7px 12px}
+#rideSetup input{accent-color:#7be4cf;width:17px;margin:0}
+#rideSetup input[type=range]{width:80px}
+#rideSetup output{font-size:.84rem;color:#a6efda}
+#rideRecords{font-variant-numeric:tabular-nums;grid-template-columns:1fr 1fr;gap:6px}
+#rideRecords div{background:#0b2026;border-radius:11px;padding:10px;font-size:.78rem;color:#a3c6c8}
+#rideRecords strong{font-size:1rem;display:block;color:#fff6e4;margin-top:4px}
+#rideBar{position:absolute;top:9rem;left:50%;transform:translateX(-50%);padding:3px;font-size:.78rem;max-width:94%;font-variant-numeric:tabular-nums}
+#rideStatus:not(:empty){padding:0 9px 0 4px;white-space:nowrap;color:#a5f5da}
+#rideActions{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;padding:9px;width:min(320px,95vw);border-radius:18px}
+#rideActions button{min-height:42px}
+.minimal #rideBar:not(:has([aria-expanded=true])) #rideStatus{display:none}
+@media(max-width:1100px),(pointer:coarse){
+ #rideBar{top:auto;bottom:1rem;left:50%}
+ #rideActions{top:auto;bottom:calc(100% + 5px)}
+}
+@media(pointer:coarse),(max-width:700px){
+ #rideBar{bottom:8.4rem}
+ #rideBar button,#sceneTools :is(select,button){font-size:.75rem;padding:.36rem .57rem}
+ #rideBar #rideMenu{min-height:32px}
+ #sceneTools{gap:3px}
+}
+@media(max-width:600px){
+ #rideBar{bottom:8.3rem;left:auto;right:.5rem;transform:none}
+ #rideActions{left:auto;right:0;transform:none}
+ #rideStatus{font-size:.7rem;max-width:30vw;overflow:hidden;text-overflow:ellipsis}
+ #sceneTools :is(select,button){padding:.38rem .42rem}
+ .cut header{gap:.4rem;margin-inline:3vw}
+ .cut header button{white-space:nowrap}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #rideBar{bottom:4.35rem;left:50%;right:auto;transform:translateX(-50%)}
+ #rideActions{bottom:calc(100% + 3px);left:50%;right:auto;transform:translateX(-50%)}
+ #rideActions button{min-height:33px}
+ #rideStatus{max-width:15vw;overflow:hidden;text-overflow:ellipsis}
+ #sceneTools{margin:0;padding:2px}
+ #sceneTools :is(select,button){min-height:29px}
+ #cut.big #dialogue{font-size:1rem;max-height:20vh}
+}

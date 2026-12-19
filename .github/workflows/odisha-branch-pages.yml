@@ -9,7 +9,7 @@ on:
       build_run:
         description: Successful build run containing the browser game archive
         required: true
-        default: '50477836426'
+        default: '50480712648'
         type: string
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
           name: odisha-survival-browser
           path: ${{ runner.temp }}/odisha-release
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.build_run || '50477836426' }}
+          run-id: ${{ inputs.build_run || '50480712648' }}
           github-token: ${{ github.token }}
       - name: Stage the verified game for Pages
         env:
@@ -88,6 +88,8 @@ jobs:
           done < art/nature.lock
           test "$(find "$GAME_RELEASE/assets/nature" -name '*.glb' | wc -l)" -eq 15
           grep -q 'deerGrove' "$GAME_RELEASE/index.html"
+          for name in ride.js ride.css game.js driving.js actors.js soundscape.js assets/voices/first-open-en.wav; do test -s "$GAME_RELEASE/$name"; done
+          grep -q sceneLang "$GAME_RELEASE/index.html"
           mkdir -p play
           rsync -a --delete "$GAME_RELEASE/" play/
           git add -- play
@@ -102,12 +104,12 @@ jobs:
         if: ${{ hashFiles('index.html') != '' }}
         run: |
           set -euo pipefail
-          grep -q 'odisha-release" content="50477836426"' index.html || exit 0
+          grep -q 'odisha-release" content="50480712648"' index.html || exit 0
           site='https://forbesayush.github.io/odisha-simulator'
           for attempt in {1..24}; do
             if curl -fsSL --max-time 10 "$site/?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/odisha-home.html" \
               && grep -q 'url=play/' "$RUNNER_TEMP/odisha-home.html" \
-              && grep -q 'odisha-release" content="50477836426"' "$RUNNER_TEMP/odisha-home.html" \
+              && grep -q 'odisha-release" content="50480712648"' "$RUNNER_TEMP/odisha-home.html" \
               && curl -fsSL --max-time 10 "$site/play/?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/odisha-live.html" \
               && grep -q 'odisha-build.*rust-blender' "$RUNNER_TEMP/odisha-live.html" \
               && grep -q 'templeTrail' "$RUNNER_TEMP/odisha-live.html" \
@@ -116,6 +118,9 @@ jobs:
               && curl -fsSL --max-time 10 "$site/play/assets/collection/thar.glb?check=$GITHUB_RUN_ID" -o /dev/null \
               && curl -fsSL --max-time 10 "$site/play/districts.js?check=$GITHUB_RUN_ID" -o /dev/null \
               && curl -fsSL --max-time 10 "$site/play/assets/districts/tree_detailed.glb?check=$GITHUB_RUN_ID" -o /dev/null \
+              && grep -q 'sceneLang' "$RUNNER_TEMP/odisha-live.html" \
+              && curl -fsSL --max-time 10 "$site/play/ride.js?check=$GITHUB_RUN_ID" -o /dev/null \
+              && curl -fsSL --max-time 10 "$site/play/assets/voices/first-open-en.wav?check=$GITHUB_RUN_ID" -o /dev/null \
               && grep -q 'deerGrove' "$RUNNER_TEMP/odisha-live.html" \
               && curl -fsSL --max-time 10 "$site/play/assets/nature/Deer.glb?check=$GITHUB_RUN_ID" -o /dev/null \
               && curl -fsSL --max-time 10 "$site/play/assets/nature/PalmTree_1.glb?check=$GITHUB_RUN_ID" -o /dev/null \

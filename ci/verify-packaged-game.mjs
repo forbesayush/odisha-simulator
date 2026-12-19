@@ -14,6 +14,7 @@ assert.equal(project.subarray(0,7).toString(),'BLENDER');
 console.log('Extracted an editable Blender project.');
 
 const profile=await mkdtemp(join(tmpdir(),'odisha-chromium-'));
+const chapterIds=['first','cloth','sun','shore','lagoon','shelter'];
 const game='http://127.0.0.1:44173/';
 const server=spawn(process.execPath,[join(directory,'browser','serve.mjs')],{
  env:{...process.env,ODISHA_PORT:'44173'},stdio:'inherit',
@@ -143,10 +144,17 @@ try{
    assert.equal(responses.get(new URL('assets/blender/'+name+'.glb',game).href),200);
   }
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.fleet==='ready'&&document.documentElement.dataset.officers==='8'&&document.documentElement.dataset.scooty==='ola'&&document.documentElement.dataset.collection==='10'&&document.documentElement.dataset.odia==='ready'")),'Missing coast models or Odia typeface');
-  for(const voice of ['market','crossing','coast','kitchen','first-open-hi','first-open-or','first-reply-mousi-en','cloth-handoff-hi','shore-last-or','finale-2-en']){
+
+  const stems=[...chapterIds.flatMap(id=>['open','reply-mousa','reply-mousi','end','handoff'].map(k=>id+'-'+k)),'shore-last','finale-0','finale-1','finale-2'];
+  const speechFiles=stems.flatMap(key=>['or','en','hi'].map(code=>key+'-'+code));
+  assert.equal(speechFiles.length,102);
+  for(const voice of ['market','crossing','coast','kitchen',...speechFiles]){
    const sound=await fetch(new URL('assets/voices/'+voice+'.wav',game));
    assert.equal(sound.status,200,voice);
    const bytes=Buffer.from(await sound.arrayBuffer());
+   let peak=0;
+   for(let i=44;i+1<bytes.length;i+=2)peak=Math.max(peak,Math.abs(bytes.readInt16LE(i)));
+   assert.ok(peak>200,'silent '+voice);
    assert.ok(bytes.length>9000&&bytes.subarray(0,4).toString()==='RIFF',voice);
   }
   console.log('Rendered the world and loaded all traffic models, captured strides and market hosts.');
@@ -264,6 +272,9 @@ try{
    }
    if(mode==='scooter'){
     await simulate(400);await thumbnail('ola');
+    await key('rawKeyDown','BracketRight',']');await key('keyUp','BracketRight',']');
+    await simulate(300);await thumbnail('wheelView');
+    await key('rawKeyDown','BracketRight',']');await key('keyUp','BracketRight',']');
     for(const type of ['urban','ola']){
      await evaluate(`document.getElementById('journalToggle').click();document.querySelector('[data-scooter=${type}]').click();document.getElementById('close').click()`);
      await simulate(400);
@@ -327,6 +338,10 @@ try{
   for(let i=0;i<6;i++){
    await evaluate(`document.getElementById('journalToggle').click();document.querySelectorAll('#stories article button')[${i}].click()`);
    await shot('open',0);
+   if(i>0){
+    await evaluate("document.getElementById('listen').click()");
+    assert.ok(await retry(()=>evaluate("document.documentElement.dataset.voice==='"+chapterIds[i]+"-open-en'")),chapterIds[i]);
+   }
    if(i===0){
     await evaluate("document.getElementById('voices').value='classic';document.getElementById('voices').dispatchEvent(new Event('change'));document.getElementById('sceneSound').click()");
     assert.ok(await retry(()=>evaluate("document.documentElement.dataset.voice==='first-open-en' && document.documentElement.dataset.score==='first'")),'Opening dialogue or theme missing');
@@ -376,6 +391,8 @@ try{
    for(const [step,car] of chapter.stops.entries()){
     await arrive({lang:'en',mode:'walk',character:'mousi',story:chapter.id,step,car,complete:completed});
     await shot(step+1<chapter.stops.length?'handoff':'end',0);
+    const clip=chapter.id+'-'+(step+1===chapter.stops.length?'end':step===1?'last':'handoff')+'-en';
+    assert.ok(await retry(()=>evaluate("document.documentElement.dataset.voice==='"+clip+"'")),clip);
     const state=await saveState();
     if(step+1<chapter.stops.length)assert.equal(state.step,step+1,chapter.id+' handoff');
     else assert.ok(state.complete.includes(chapter.id),chapter.id+' ending');
@@ -533,6 +550,31 @@ try{
   }
   console.log('Verified outings and the two opt-in player controls.');
   console.log('Walked into three buildings, bought dalma, delivered lunch and rested without losing the ending.');
+ }
+ if(verifyArt){
+  const init=await call('Page.addScriptToEvaluateOnNewDocument',{source:"localStorage.clear();window.freshStory=true;"});
+  await call('Page.reload');
+  assert.ok(await retry(()=>evaluate("window.freshStory && document.documentElement?.dataset.game==='ready' && !document.getElementById('start').disabled")));
+  await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:init.identifier});
+  const meter=await call('Runtime.evaluate',{expression:`(async()=>{
+   const {channel}=await import('./mix.js');
+   document.getElementById('start').click();
+   const node=channel('dialogue'),analyser=node.context.createAnalyser();
+   node.connect(analyser);
+   const a=new Float32Array(4096);
+   window.heard=false;
+   const id=setInterval(()=>{
+    analyser.getFloatTimeDomainData(a);
+    if(a.some(v=>Math.abs(v)>.001)){window.heard=true;clearInterval(id);node.disconnect(analyser);}
+   },35);return true;
+  })()`,returnByValue:true,awaitPromise:true,userGesture:true});
+  assert.ok(!meter.exceptionDetails,meter.exceptionDetails?.exception?.description);
+  assert.ok(await retry(()=>evaluate("window.heard && document.documentElement.dataset.voice==='first-open-en'")),'silent dialogue');
+  for(const code of ['hi','or','en']){
+   await evaluate("document.getElementById('sceneLang').value='"+code+"';document.getElementById('sceneLang').dispatchEvent(new Event('change'))");
+   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.voice==='first-open-"+code+"'")),code);
+  }
+  console.log('Measured nonzero dialogue from fresh start and switched Hindi, Odia and English in scene.');
  }
  assert.deepEqual(thrown,[]);
  console.log('Chromium entered Free Roam, switched to Mousi, loaded Blender models, and ran with the Rust engine.');

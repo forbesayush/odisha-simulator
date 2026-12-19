@@ -5,12 +5,11 @@ on:
     branches: [odisha-survival]
     paths:
       - '.github/workflows/odisha-run.yml'
-      - 'ci/verify-packaged-game.mjs'
   workflow_dispatch:
     inputs:
       build_run:
         description: GitHub Actions build run containing both Odisha artifacts
-        default: '50477836426'
+        default: '50480712648'
         type: string
 
 permissions:
@@ -20,7 +19,7 @@ permissions:
 jobs:
   run-game:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,7 +31,7 @@ jobs:
           name: odisha-survival-browser
           path: extracted/browser
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.build_run || '50477836426' }}
+          run-id: ${{ inputs.build_run || '50480712648' }}
           github-token: ${{ github.token }}
       - name: Download and extract the Blender project
         uses: actions/download-artifact@v4
@@ -40,7 +39,7 @@ jobs:
           name: odisha-blender-project
           path: extracted/blender
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.build_run || '50477836426' }}
+          run-id: ${{ inputs.build_run || '50480712648' }}
           github-token: ${{ github.token }}
       - name: Run the extracted game in Chromium
         env:

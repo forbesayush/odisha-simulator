@@ -9,6 +9,7 @@ on:
       - 'engine/**'
       - '_game/**'
       - 'ci/verify-packaged-game.mjs'
+      - 'ci/check-rides.mjs'
   workflow_dispatch:
 
 permissions:
@@ -85,7 +86,7 @@ jobs:
   verify:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -105,4 +106,5 @@ jobs:
           ODISHA_ART_EDITION: '1'
         run: |
           node ci/check-roads.mjs
+          node ci/check-rides.mjs
           node ci/verify-packaged-game.mjs extracted
