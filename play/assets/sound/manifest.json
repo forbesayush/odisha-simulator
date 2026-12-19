@@ -1,0 +1,194 @@
+{
+  "home": {
+    "seconds": 46.829,
+    "channels": 2,
+    "loop": true,
+    "bytes": 270127
+  },
+  "first": {
+    "seconds": 40.851,
+    "channels": 2,
+    "loop": true,
+    "bytes": 243210
+  },
+  "cloth": {
+    "seconds": 37.282,
+    "channels": 2,
+    "loop": true,
+    "bytes": 224186
+  },
+  "sun": {
+    "seconds": 53.333,
+    "channels": 2,
+    "loop": true,
+    "bytes": 299665
+  },
+  "shore": {
+    "seconds": 42.667,
+    "channels": 2,
+    "loop": true,
+    "bytes": 251198
+  },
+  "lagoon": {
+    "seconds": 56.471,
+    "channels": 2,
+    "loop": true,
+    "bytes": 309683
+  },
+  "shelter": {
+    "seconds": 43.636,
+    "channels": 2,
+    "loop": true,
+    "bytes": 252864
+  },
+  "finale": {
+    "seconds": 49.231,
+    "channels": 2,
+    "loop": true,
+    "bytes": 284317
+  },
+  "car": {
+    "seconds": 4.0,
+    "channels": 1,
+    "loop": true,
+    "bytes": 14755
+  },
+  "auto": {
+    "seconds": 4.0,
+    "channels": 1,
+    "loop": true,
+    "bytes": 15173
+  },
+  "bike": {
+    "seconds": 4.0,
+    "channels": 1,
+    "loop": true,
+    "bytes": 15079
+  },
+  "bus": {
+    "seconds": 4.0,
+    "channels": 1,
+    "loop": true,
+    "bytes": 15165
+  },
+  "scooter": {
+    "seconds": 4.0,
+    "channels": 1,
+    "loop": true,
+    "bytes": 14873
+  },
+  "electric": {
+    "seconds": 4.0,
+    "channels": 1,
+    "loop": true,
+    "bytes": 15557
+  },
+  "road": {
+    "seconds": 4.0,
+    "channels": 1,
+    "loop": true,
+    "bytes": 26052
+  },
+  "gravel": {
+    "seconds": 4.0,
+    "channels": 1,
+    "loop": true,
+    "bytes": 27250
+  },
+  "spray": {
+    "seconds": 4.0,
+    "channels": 1,
+    "loop": true,
+    "bytes": 27186
+  },
+  "horn": {
+    "seconds": 0.52,
+    "channels": 1,
+    "loop": false,
+    "bytes": 5173
+  },
+  "toot": {
+    "seconds": 0.52,
+    "channels": 1,
+    "loop": false,
+    "bytes": 5401
+  },
+  "coach": {
+    "seconds": 0.52,
+    "channels": 1,
+    "loop": false,
+    "bytes": 4999
+  },
+  "air": {
+    "seconds": 1.35,
+    "channels": 1,
+    "loop": false,
+    "bytes": 11134
+  },
+  "impact": {
+    "seconds": 1.35,
+    "channels": 1,
+    "loop": false,
+    "bytes": 6748
+  },
+  "step": {
+    "seconds": 0.42,
+    "channels": 1,
+    "loop": false,
+    "bytes": 4631
+  },
+  "sand": {
+    "seconds": 0.42,
+    "channels": 1,
+    "loop": false,
+    "bytes": 5568
+  },
+  "splash": {
+    "seconds": 0.42,
+    "channels": 1,
+    "loop": false,
+    "bytes": 5784
+  },
+  "pick": {
+    "seconds": 3.8,
+    "channels": 1,
+    "loop": false,
+    "bytes": 13632
+  },
+  "arrive": {
+    "seconds": 3.8,
+    "channels": 1,
+    "loop": false,
+    "bytes": 15038
+  },
+  "menu": {
+    "seconds": 3.8,
+    "channels": 1,
+    "loop": false,
+    "bytes": 11362
+  },
+  "lantern": {
+    "seconds": 3.8,
+    "channels": 1,
+    "loop": false,
+    "bytes": 16697
+  },
+  "bell": {
+    "seconds": 6.0,
+    "channels": 1,
+    "loop": false,
+    "bytes": 16554
+  },
+  "birds": {
+    "seconds": 18.0,
+    "channels": 1,
+    "loop": true,
+    "bytes": 62686
+  },
+  "night": {
+    "seconds": 18.0,
+    "channels": 1,
+    "loop": true,
+    "bytes": 91109
+  }
+}

@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-const dayFog=new T.Color(0xc8ae8c),nightFog=new T.Color(0x29354e),rainFog=new T.Color(0x687871);
+const dayFog=new T.Color(0xb6ccd0),nightFog=new T.Color(0x29354e),rainFog=new T.Color(0x768c9c);
 const direction=new T.Vector3(),warm=new T.Color(0xffbd85),white=new T.Color(0xffecd3);
 const nightAmbient=new T.Color(0x799dc5);
 const density=.0015;
@@ -31,11 +31,11 @@ export function makeAtmosphere(scene,count){
   direction.set(Math.cos(orbit)*.76,altitude,.51).normalize();
   sun.position.copy(direction).multiplyScalar(130);
   sun.color.copy(warm).lerp(white,strength);
-  sun.intensity=(.04+2.3*strength)*(1-storm*.59);
+  sun.intensity=(.04+2.3*strength)*(1-storm*.64-climate.mist*.21);
   hemi.color.copy(nightAmbient).lerp(white,day);
   hemi.intensity=(.38+1.26*day)*(1-storm*.24);
-  scene.fog.color.copy(nightFog).lerp(dayFog,day).lerp(rainFog,storm*.68);
-  scene.fog.density=density+storm*.002+(1-day)*.00057+climate.mist*.0054;
+  scene.fog.color.copy(nightFog).lerp(dayFog,day).lerp(rainFog,storm*.85).lerp(haze,climate.mist*.34);
+  scene.fog.density=density+storm*.002+(1-day)*.00057+climate.mist*.0105;
   hemi.intensity+=climate.flash*1.85;
   scene.fog.color.lerp(haze,climate.flash*.37);
   const sky=world.sky.material.uniforms;
@@ -51,7 +51,7 @@ export function makeAtmosphere(scene,count){
   }
   splash.visible=rain.visible=storm>.06&&!indoor;
   if(!rain.visible)return;
-  material.opacity=storm*.52;
+  material.opacity=.16+storm*.54;
   splash.count=Math.floor(count*.24*storm);
   for(let j=0;j<splash.count;j++){
    const u=(time*2.16+seeds[j*3])%1;
@@ -63,9 +63,11 @@ export function makeAtmosphere(scene,count){
   rain.position.set(camera.position.x,camera.position.y,camera.position.z);
   for(let i=0,j=0;i<points.length;i+=6,j+=3){
    const phase=((seeds[j+1]*24-time*(16+seeds[j]*5))%24+24)%24;
-   const x=(seeds[j]-.5)*72+phase*(.04+climate.wind*.27),z=(seeds[j+2]-.5)*72,y=phase-8;
+   // A close layer stays legible through a windscreen and on small screens.
+   const span=j%9===0?25:52;
+   const x=(seeds[j]-.5)*span+(phase-8)*(.04+climate.wind*.27),z=(seeds[j+2]-.5)*span,y=phase-8;
    points[i]=x;points[i+1]=y;points[i+2]=z;
-   points[i+3]=x+.045+climate.wind*.27;points[i+4]=y+.97;points[i+5]=z+.07;
+   points[i+3]=x+.045+climate.wind*.27;points[i+4]=y+.55+.4*storm;points[i+5]=z+.07;
   }
   geometry.attributes.position.needsUpdate=true;
  };

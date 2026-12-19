@@ -1,3 +1,5 @@
+import {wire,channel,levels,sample} from './mix.js';
+const clamp01=v=>Math.min(1,Math.max(0,v));
 const clips=new Map(),beds={};
 let context,voice,last=0,lastBell=-5,lastStep=-1,language='en',mode='device';
 let output,lines={},speaker=null,rumble,thunderClip,noise,place='',enabled=false;
@@ -20,14 +22,14 @@ export function setEnabled(next){
 }
 export function connect(ac){
  if(context)return;
- context=ac;output=ac.createGain();output.gain.value=0;output.connect(ac.destination);
+ context=ac;output=ac.createGain();output.gain.value=0;wire(ac,output);
  noise=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);
  const samples=noise.getChannelData(0);
  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
  function bed(key,hz){
   const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
   src.buffer=noise;src.loop=true;filter.type='lowpass';filter.frequency.value=hz;gain.gain.value=0;
-  src.connect(filter).connect(gain).connect(output);src.start();beds[key]={gain:gain.gain,recorded:false};
+  src.connect(filter).connect(gain).connect(channel("ambience"));src.start();beds[key]={gain:gain.gain,recorded:false};
   if(key==='wind')return;
   field(key).then(b=>{
    const clip=ac.createBufferSource();clip.buffer=b;clip.loop=true;
@@ -52,61 +54,46 @@ export function thunder(delay){
  gain.gain.setValueAtTime(.001,t);
  gain.gain.exponentialRampToValueAtTime(thunderClip?.9:.68,t+.13);
  gain.gain.exponentialRampToValueAtTime(.001,t+(thunderClip?8:2.5));
- src.connect(eq).connect(gain).connect(output);activeClaps.add(src);
+ src.connect(eq).connect(gain).connect(channel('ambience'));activeClaps.add(src);
  src.onended=()=>activeClaps.delete(src);src.start(t);
  document.documentElement.dataset.clap='scheduled';
 }
-function step(grit){
- const a=context,src=a.createBufferSource(),filter=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;
- src.buffer=noise;filter.type='lowpass';filter.frequency.value=grit?1100:390;
- g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+(grit?.26:.14));
- src.connect(filter).connect(g).connect(output);src.start(t,Math.random()*1.8,.28);
-}
-function tone(hz,end,duration,volume,type='sine',delay=0){
- if(!context)return;
- const a=context,osc=a.createOscillator(),g=a.createGain(),t=a.currentTime+delay;
- osc.type=type;osc.frequency.setValueAtTime(hz,t);osc.frequency.exponentialRampToValueAtTime(end,t+duration);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.012);
- g.gain.exponentialRampToValueAtTime(.0001,t+duration);
- osc.connect(g).connect(output);osc.start(t);osc.stop(t+duration+.01);
-}
 export function effect(id){
- if(!context)return;
- if(id==='horn'){tone(382,380,.4,.1,'square');tone(485,482,.45,.085,'triangle');}
- if(id==='crash'){tone(150,34,.42,.19,'sawtooth');tone(78,22,.45,.24);}
- if(id==='stamp'){tone(610,610,.23,.12);tone(918,918,.36,.12,'sine',.1);}
- if(id==='tick')tone(1080,235,.07,.042);
+ if(!enabled||!context||document.hidden)return;
+ const key=({crash:'impact',tick:'menu',stamp:'pick'})[id]||id;
+ sample(key,key==='menu'?.105:key==='impact'?.83:.56,key==='menu'?1.52:1);
 }
+export const speaking=()=>!!(voice||speaker);
 let generation=0;
 export function stopVoice(){
  generation++;if(speaker){window.speechSynthesis?.cancel();speaker=null;}
  if(voice){voice.stop();voice=null;}
 }
 export async function say(key,force=false,dialogue=null){
- if(!enabled||document.hidden||mode==='field')return;
+ if(!enabled||document.hidden||mode==='field'||!levels.master||!levels.dialogue)return;
  if(!context||!key||(!force&&(voice||speaker||context.currentTime-last<9)))return;
  stopVoice();const gen=generation;
  last=context.currentTime;
  if(mode==='device'){
   const service=window.speechSynthesis;if(!service)return;
   const voices=service.getVoices().filter(v=>v.localService&&!/espeak|festival|flite/i.test(v.name));
-  const order=language==='hi'?['hi','or']:['or','hi'];
+  const order=dialogue?[language]:language==='hi'?['hi','or']:['or','hi'];
   for(const code of order){
    const selected=voices.find(v=>v.lang.split(/[-_]/)[0]===code);
    const line=dialogue?.[code]||lines[key]?.[code==='or'?0:1];
    if(!selected||!line)continue;
    const u=new SpeechSynthesisUtterance(line);
-   u.voice=selected;u.lang=selected.lang;u.volume=.73;u.rate=.97;
+   u.voice=selected;u.lang=selected.lang;u.volume=levels.dialogue*levels.master/10000;u.rate=.97;
    u.onend=u.onerror=()=>{if(speaker===u)speaker=null;};
-   speaker=u;service.speak(u);break;
+   speaker=u;service.speak(u);return;
   }
-  return;
+  if(!dialogue)return;
  }
  try{
   if(!clips.has(key))clips.set(key,fetch('./assets/voices/'+key+'.wav').then(r=>{if(!r.ok)throw Error(key);return r.arrayBuffer()}).then(b=>context.decodeAudioData(b)));
   const buffer=await clips.get(key);if(gen!==generation)return;
   const source=context.createBufferSource();source.buffer=buffer;voice=source;
-  const g=context.createGain();g.gain.value=.46;source.connect(g).connect(output);
+  const g=context.createGain();g.gain.value=.46;source.connect(g).connect(channel('dialogue'));
   source.onended=()=>{if(voice===source)voice=null;};
   source.start();document.documentElement.dataset.voice=key;
  }catch{clips.delete(key);}
@@ -115,12 +102,12 @@ export function ambient(active,where,storm,walk,speed,onSand,blink,nearBus,news=
  if(!context)return;
  const t=context.currentTime;
  const market=where.x< -315&&where.z< -210||where.z< -238&&where.x>0&&where.x<180||Math.abs(where.x-50)<70&&Math.abs(where.z-92)<60;
- const waves=Math.min(1,Math.max(0,(where.x-468)/73));
+ const waves=Math.max(clamp01((where.x-468)/68),where.x>0?clamp01((where.z-325)/78):0);
  const volumes={rain:storm*(beds.rain.recorded?.59:.092),surf:waves*(beds.surf.recorded?.57:.2)*(1+.22*Math.sin(t*.91)),wind:storm*.34,crowd:beds.crowd.recorded&&(market||nearBus)?.27:0};
- for(const [key,b] of Object.entries(beds))b.gain.setTargetAtTime(active?volumes[key]*(news?.28:1):0,t,.31);
+ for(const [key,b] of Object.entries(beds))b.gain.setTargetAtTime(active?volumes[key]*(news?.16:speaking()?.4:1):0,t,.31);
  if(!active)return;
  if(blink&&t-lastBell>.53){lastBell=t;effect('tick');}
- if(walk&&speed>1&&t-lastStep>Math.max(.23,.52-speed*.034)){lastStep=t;step(onSand);}
+ if(walk&&speed>1&&t-lastStep>Math.max(.23,.52-speed*.034)){lastStep=t;sample(onSand?'sand':storm>.18?'splash':'step',.27,.9+Math.random()*.2,Math.sin(t*7)*.1);}
  const key=nearBus?'bus':waves>.39?'coast':where.z>335?'lake':where.x< -315&&where.z< -210?'market':where.z< -238&&where.x>0&&where.x<180?'cloth':where.x>300&&where.z<0?'temple':market?'craft':'';
  if(!news&&key!==place){
   if(key&&speed<10&&t-last>12)say(key);
