@@ -112,7 +112,6 @@ for key, name, color, female in cast:
 objects.update(districts(root,material))
 objects.update(wildlife(root,material))
 objects.update(fleet(root,piece,material))
-objects["officer"]=create_human("Officer",material("Crossing uniform",(.9,.885,.79)),indigo,skin,dark,brass,False)
 objects.update(architecture(material))
 for index, (key, obj) in enumerate(objects.items()):
     export_object(obj, output / f"{key}.glb")

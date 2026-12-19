@@ -189,3 +189,29 @@ console.log('Passed dynamic weather, pause, shelter, reduced lightning and resid
  assert.equal(finitePose({...carState(0,0,0),yaw:NaN}),false);
  console.log('Finite position and yaw across',transitions,'low-speed direction changes');
 }
+
+{
+ const {temples,walk}=await import('../_game/exploration.js');
+ const {footing}=await import('../_game/court.js');
+ const {courtBlocked}=await import('../_game/heritage.js');
+ const {progress,tales,finishStep}=await import('../_game/tales.js');
+ const data=progress(null),bank={cash:0};
+ for(const [i,t] of temples.entries()){
+   const p=carState(t.x,t.z+18.9,Math.PI);
+   const move=(down=false)=>{
+     const spot=footing(p.x,p.z);
+     walk(p,{up:!down,down,relative:!!spot,hall:!!spot,stairs:spot?.stairs},1/90,(x,z)=>courtBlocked(x,z,.27));
+   };
+   let y=0;
+   for(let k=0;k<560&&p.z>t.z+9;k++){
+     move();const height=footing(p.x,p.z)?.y||0;
+     assert.ok(height>=y&&height-y<.04);y=height;
+   }
+   assert.equal(y,1.26);assert.ok(courtBlocked(t.x,p.z,1));assert.ok(courtBlocked(t.x,t.z+1,.27));
+   for(let k=0;k<500&&footing(p.x,p.z);k++)move(true);
+   assert.equal(footing(p.x,p.z),null);
+   for(let repeat=0;repeat<2;repeat++){data.id=tales[i].id;for(let j=0;j<3;j++)finishStep(data,bank);}
+   assert.equal(bank.cash,(i+1)*150);
+ }
+ console.log('Climbed and descended all three temple staircases, verified car barriers and one-time rewards.');
+}

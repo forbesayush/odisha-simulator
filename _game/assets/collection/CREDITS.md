@@ -32,3 +32,7 @@ The build verifies the exact GLB files from the [pinned public-domain mirror](ht
 - [Ultimate Nature Pack](https://quaternius.com/packs/ultimatenature.html) by Quaternius. Four palms, three broadleaf trees and two willows, with runtime vertex shading and wind animation.
 
 Both packs are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The build verifies the [GLB conversions](https://github.com/trebeljahr/quaternius-showcase/tree/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb) against art/nature.lock and serves them locally. These are stylized game models.
+
+### Traffic officer
+
+The traffic officer adapts [Indian Man](https://sketchfab.com/3d-models/indian-man-aa1cb70d9c4f4573a3ff7ae0a5bf82dd) by [Pixel_Monster](https://sketchfab.com/ar.jethin), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game uses a new fitted uniform, cap, high-visibility vest and animated hand signals on the existing face, bones and lower body. The uniform is fictional.
