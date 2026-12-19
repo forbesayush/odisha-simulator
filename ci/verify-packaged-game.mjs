@@ -29,8 +29,12 @@ try{
  });
  assert.ok(started,'The extracted game server did not start');
 
- const modelNames=['cow','deer','dog','mousa','mousi','scooty','wayfinding-sign'];
- if(verifyArt)modelNames.push('ama-city-bus','auto-rickshaw','ghats-suv','officer','touring-car','motorbike','babu','mili','saroj','rina','lata','prakash',
+ const retired=['sedan','traffic/taxi','traffic/suv','traffic/van','traffic/hatchback_sports',
+  'blender/scooty','blender/motorbike','blender/ama-city-bus'].map(id=>'assets/'+id+'.glb');
+ for(const path of retired)await assert.rejects(readFile(join(directory,'browser','_game',path)),{code:'ENOENT'},path);
+ console.log('Confirmed all eight retired vehicles are absent from the archive.');
+ const modelNames=['cow','deer','dog','mousa','mousi','wayfinding-sign'];
+ if(verifyArt)modelNames.push('auto-rickshaw','ghats-suv','officer','touring-car','babu','mili','saroj','rina','lata','prakash',
   'metro-taxi','coast-mpv','mukteswar','lingaraj','rajarani','pitha','coconuts','flowers','sun-hall','coastal-scenery','pipili-red','pipili-teal','provisions','homestead','workshop','tiled-roof');
  for(const name of modelNames){
   const response=await fetch(new URL('assets/blender/'+name+'.glb',game));
@@ -576,6 +580,7 @@ try{
   }
   console.log('Measured nonzero dialogue from fresh start and switched Hindi, Odia and English in scene.');
  }
+ for(const path of retired)assert.ok(!responses.has(new URL(path,game).href),'Stale vehicle request '+path);
  assert.deepEqual(thrown,[]);
  console.log('Chromium entered Free Roam, switched to Mousi, loaded Blender models, and ran with the Rust engine.');
 }finally{

@@ -11,13 +11,8 @@ def fleet(root, piece, material):
     ivory=material('Daylight',(.99,.94,.78),.23)
     red=material('Ruby lens',(.76,.012,.018),.24)
     amber=material('Amber lens',(1,.275,.018),.25)
-    blue=material('Coastal enamel',(.026,.217,.356),.23,.34)
     paint=material('Touring enamel',(.61,.094,.031),.23,.32)
-    pearl=material('Pearl grey',(.66,.685,.66),.21,.28)
-    copper=material('Copper satin',(.63,.27,.082),.32,.46)
-    ocean=material('Marine lacquer',(.012,.084,.183),.2,.32)
-    for m in [blue,paint,pearl,ocean]:
-        m.node_tree.nodes.get("Principled BSDF").inputs['Coat Weight'].default_value=.68
+    paint.node_tree.nodes.get("Principled BSDF").inputs['Coat Weight'].default_value=.68
 
     def rail(name,points,radius,mat):
         from mathutils import Vector
@@ -124,96 +119,8 @@ def fleet(root, piece, material):
             if suv:rail('Roof rail',[(d*.612,y,roof+h) for y,h in [(-.28,-.03),(-.11,.07),(1.21,.07),(1.48,-.065)]],.031,steel)
         out[variant]=finish()
 
-    # Step-through scooter with 1.26 m axle spacing and a one-piece apron.
-    body=root('Bhubaneswar pearl step-through')
-    shell('Rear apron',[(.204,.38,.599,.215),(.49,.396,.743,.284),(.752,.471,.747,.218),(.884,.592,.704,.161)],pearl)
-    shell('Front apron',[(-.704,.522,.63,.107),(-.653,.42,.856,.189),(-.517,.341,.99,.253),(-.438,.279,.991,.246),(-.369,.284,.857,.206)],pearl)
-    shell('Brow',[(-.675,.994,1.09,.139),(-.566,.938,1.167,.245),(-.391,.972,1.12,.16)],pearl)
-    part('Rear lens bar',(0,.885,.643),(.161,.013,.036),red)
-    part('LED face',(0,-.679,1.048),(.136,.013,.041),ivory)
-    part('Instrument hood',(0,-.408,1.093),(.102,.046,.047),glass,(-.43,0,0))
-    part('Kick case',(-.117,.491,.295),(.085,.294,.111),black,shape='round')
-    for d in (-1,1):
-        rail('V lamp',[(d*.201,-.611,.846),(d*.132,-.671,.707),(d*.043,-.709,.641)],.013,ivory)
-        rail('Cowl bead',[(d*.243,.168,.478),(d*.283,.464,.543),(d*.22,.738,.621)],.017,copper)
-        for k in range(4):
-            part('Side vent',(d*.273,.37+k*.049,.631),(.013,.011,.044),black,(-.31,0,0))
-        part('Brake lever',(d*.282,-.566,1.025),(.09,.009,.008),steel,(0,0,.17*d))
-
-    shell('Side cowls',[(.002,.35,.61,.174),(.11,.29,.702,.235),(.42,.275,.742,.263),(.68,.42,.74,.22),(.855,.56,.708,.17)],blue)
-    shell('Saddle',[(-.021,.643,.707,.111),(.055,.645,.765,.186),(.42,.708,.811,.206),(.69,.715,.807,.18),(.761,.71,.775,.135)],rubber)
-    shell('Apron',[(-.657,.5,.69,.175),(-.584,.32,.91,.226),(-.448,.24,.96,.243),(-.369,.27,.846,.206),(-.288,.28,.35,.203)],blue)
-    shell('Beak',[(-.866,.41,.485,.077),(-.64,.473,.572,.113),(-.46,.413,.502,.108)],blue)
-    shell('Handlebar cover',[(-.637,.981,1.096,.157),(-.545,.947,1.145,.22),(-.411,.979,1.114,.171)],blue)
-    part('Floor',(0,-.148,.297),(.209,.232,.032),rubber)
-    part('Headlight',(0,-.64,1.042),(.139,.022,.046),ivory)
-    part('Rear light',(0,.85,.641),(.141,.022,.042),red)
-    part('Mud flap',(0,.804,.395),(.084,.018,.152),black,(-.34,0,0))
-    for d in [-1,1]:
-        rail('Stalk',[(.17*d,-.51,1.08),(.284*d,-.487,1.277)],.009,steel)
-        part('Mirror',(.302*d,-.482,1.289),(.065,.021,.042),steel,shape='round')
-        part('Grip',(.27*d,-.492,1.026),(.088,.022,.022),black)
-        part('Indicator',(.172*d,-.604,.794),(.031,.032,.082),amber,(.32,d*.29,0))
-        rail('Fork',[(d*.076,-.63,.265),(d*.076,-.491,.708)],.026,steel)
-        rail('Silver trim',[(d*.227,.118,.537),(d*.262,.391,.59),(d*.214,.678,.657)],.012,steel)
-        rail('Grab rail',[(d*.169,.533,.766),(d*.187,.778,.831),(0,.841,.834)],.016,steel)
-        part('Running strip',(d*.208,-.139,.288),(.012,.227,.014),steel)
-    part('Silencer',(.162,.502,.27),(.071,.298,.081),black,shape='round')
-    part('Heat shield',(.215,.502,.27),(.025,.235,.049),steel,shape='round')
-    out['scooty']=finish()
-    # Low-floor city bus. The sliding door, display and rotating wheels are animated in Three.
     jade=material('Kalinga teal',(.018,.32,.28),.29,.23)
-    lime=material('Leaf stripe',(.39,.72,.10),.33)
-    cream=material('Porcelain',(.91,.86,.7),.32)
     mustard=material('Taxi yellow',(.95,.48,.021),.32,.12)
-    body=root('Sea glass electric low floor')
-    shell('Raked nose',[(-4.791,.506,1.76,1.189),(-4.685,.414,2.987,1.319),(-4.471,.42,3.238,1.466),(-4.114,.41,3.206,1.45)],ocean)
-    shell('Battery pack',[(-3.47,3.229,3.319,1.053),(-3.105,3.235,3.544,1.114),(-1.217,3.229,3.538,1.11),(-.983,3.229,3.32,1.049)],cream)
-    part('Rear apron',(0,4.754,1.148),(1.218,.044,.728),ocean)
-    part('Rear route light',(0,4.82,2.949),(.719,.02,.069),red)
-    for d in (-1,1):
-        part('Daylight',(d*1.071,-4.835,.875),(.168,.013,.041),ivory)
-        part('Pillar lamp',(d*1.29,4.734,1.994),(.043,.066,.813),red)
-        part('Rocker',(d*1.455,0,.589),(.036,4.449,.207),ocean)
-        for k in range(8):
-            part('Saloon divider',(d*1.466,-4.41+k*1.26,2.441),(.013,.021,.608),black)
-        for k in range(5):
-            part('Cooling vent',(d*1.479,4.04,.88+.087*k),(.019,.359,.018),black)
-        for k in range(7):
-            y=-3.55+k*1.08
-            part('Wave',(d*1.485,y,1.242+.18*sin(y)),(.014,.542,.042),cream,(.15*cos(y),0,0))
-        rail('Cheek',[(1.25*d,-4.783,1.208),(1.19*d,-4.842,.796),(.88*d,-4.844,.729)],.029,lime)
-
-    shell('Bus skirt',[(y,.40,1.84,w) for y,w in [(-4.78,1.25),(-4.59,1.46),(4.59,1.46),(4.78,1.28)]],jade)
-    shell('Window surround',[(y,1.71,3.14,w) for y,w in [(-4.74,1.24),(-4.57,1.44),(4.57,1.44),(4.76,1.22)]],black)
-    shell('Roof',[(y,3.12,3.29,w) for y,w in [(-4.68,1.30),(-4.46,1.47),(4.46,1.47),(4.68,1.30)]],cream)
-    part('Climate unit',(0,.56,3.37),(1.08,1.64,.11),cream)
-    for k in [-.24,1.24]:
-        part('Fan',(0,k,3.47),(.54,.54,.029),black,shape='round')
-    part('Windscreen',(0,-4.754,1.98),(1.275,.04,.716),glass)
-    part('Rear glass',(0,4.76,2.31),(1.225,.035,.477),glass)
-    part('Front bumper',(0,-4.76,.562),(1.29,.042,.109),black)
-    part('Front badge',(0,-4.781,.925),(.55,.033,.047),steel)
-    for j in range(6):
-        part('Vent',(0,4.78,.649+j*.072),(.86,.028,.019),black)
-    for d in [-1,1]:
-        part('Lamp pod',(1.03*d,-4.786,.862),(.221,.041,.129),ivory)
-        part('Tail cluster',(1.132*d,4.777,1.156),(.106,.04,.47),red)
-        part('Indicator',(1.132*d,4.79,1.27),(.106,.046,.075),amber)
-        part('Wiper',(.55*d,-4.807,1.621),(.484,.024,.021),black,(0,-.16,0))
-        rail('Mirror stay',[(1.271*d,-4.48,2.92),(1.695*d,-4.53,2.92),(1.695*d,-4.53,2.47)],.029,black)
-        part('Mirror housing',(1.69*d,-4.53,2.417),(.099,.073,.224),black)
-        part('Mirror lens',(1.69*d,-4.45,2.417),(.08,.017,.184),steel)
-        for j in range(7):
-            y=-3.78+j*1.265
-            part('Passenger window',(1.447*d,y,2.407),(.024,.575,.484),glass)
-            part('Slider',(1.473*d,y,2.606),(.011,.582,.014),steel)
-        part('Waist stripe',(1.467*d,0,1.59),(.025,4.48,.091),lime)
-        part('Pinstripe',(1.47*d,0,1.413),(.029,4.46,.031),cream)
-        for y in [-2.94,2.96]:
-            rail('Wheel arch',[(1.477*d,y+.63*cos(j*pi/16),.57+.63*sin(j*pi/16)) for j in range(17)],.041,black)
-    out['ama-city-bus']=finish()
-
     body=root('Old Town auto')
     shell('Luggage valance',[(.891,.306,.546,.58),(1.26,.343,.876,.607),(1.313,.39,.851,.548)],mustard)
     part('Top light',(0,-.682,1.792),(.164,.067,.07),mustard)

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {human} from './stride.js';
-import {asset,blenderAsset,imported,label,point,yawAt,busStops,length} from './world.js';
+import {blenderAsset,imported,label,point,yawAt,busStops,length} from './world.js';
 import {busMotion,wheelPose} from './driving.js';
 import {walkSpeed,runSpeed} from './exploration.js';
 const S=(c,extra={})=>new T.MeshStandardMaterial({color:c,roughness:.7,...extra});
@@ -140,17 +140,16 @@ export function makeCar(scene){
   line.rotation.z=.54;
  }
  
- let wheelset=[wheel(fallback,-.91,1.31,.37),wheel(fallback,.91,1.31,.37),wheel(fallback,-.91,-1.31,.37),wheel(fallback,.91,-1.31,.37)];
- let roadWheels,backupCar,selected='touring-car',colour=0xc44028;
+ const wheelset=[wheel(fallback,-.91,1.31,.37),wheel(fallback,.91,1.31,.37),wheel(fallback,-.91,-1.31,.37),wheel(fallback,.91,-1.31,.37)];
+ let roadWheels,selected='touring-car',colour=0xc44028;
  const bodies=new Map(),enamels=[];
  function repaint(style,paint){
   selected=style;colour=paint;
-  const thar=!!roadWheels&&style==='ghats-suv';
+  const thar=!!roadWheels&&(style==='ghats-suv'||!bodies.has(style));
   wheelset.forEach(w=>w.pivot.visible=!thar);
-  if(backupCar)backupCar.visible=!thar;
   plate.position.set(0,thar?.44:.59,thar?-2.04:-2.248);
   for(const light of brakeMeshes)light.position.z=thar?-1.95:-2.201;
-  for(const [id,model] of bodies)model.visible=id===selected||(!bodies.has(selected)&&id==='touring-car');
+  for(const [id,model] of bodies)model.visible=id===selected||!bodies.has(selected);
   for(const enamel of enamels)enamel.color.setHex(colour);
  }
  const receive=(id,model)=>{
@@ -169,21 +168,7 @@ export function makeCar(scene){
   if(model?.userData.edition)roadWheels=axles(model);
   receive('ghats-suv',model);
  });
- blenderAsset('touring-car').then(async touring=>{
-  if(touring){receive('touring-car',touring);return;}
-  const model=await asset('car');
-  if(!model)return;
-  const former=[];
-  model.traverse(n=>{if(/^wheel-(front|back)/.test(n.name))former.push(n);});
-  if(former.length!==4)return;
-  model.scale.set(1.32,1.04,1.68);
-  const rig=former.map(node=>{
-   const pivot=new T.Group(),parent=node.parent,z=node.position.z;
-   pivot.position.copy(node.position);parent.add(pivot);pivot.add(node);node.position.set(0,0,0);
-   return {pivot,spin:node,z};
-  });
-  fallback.visible=false;shell.add(model);wheelset=rig;backupCar=model;repaint(selected,colour);
- });
+ blenderAsset('touring-car').then(model=>receive('touring-car',model));
  return {
   root,
   repaint,
@@ -198,7 +183,7 @@ export function makeCar(scene){
    shade.position.x=car.x;shade.position.z=car.z;shade.rotation.z=car.yaw;
    shell.rotation.x=T.MathUtils.damp(shell.rotation.x,-T.MathUtils.clamp(car.ax*.011,-.09,.09),5,dt);
    shell.rotation.z=T.MathUtils.damp(shell.rotation.z,T.MathUtils.clamp(car.cornering*.008,-.12,.12),5,dt);
-   if(roadWheels&&selected==='ghats-suv')roadWheels(car);
+   if(roadWheels&&(selected==='ghats-suv'||!bodies.has(selected)))roadWheels(car);
    for(const {pivot,spin,z} of wheelset){
      const p=wheelPose(car,pivot.position.x,z,.37,2.62);
      pivot.rotation.y=p.angle;spin.rotation.x=p.roll;
@@ -226,7 +211,7 @@ export function makeBus(scene){
  const coachFallback=root.children.slice();
  let busWheels,entry,closed;
  const badges=[];
- imported('city-bus','ama-city-bus').then(body=>{
+ imported('city-bus').then(body=>{
   if(!body)return;
   if(body.userData.edition){
    body.scale.set(1.29,1,1);
@@ -405,17 +390,15 @@ export function makeTraveler(scene){
   plateScooter.position.set(0,key==='ola'?.388:.513,key==='ola'?-1.014:-.992);
   document.documentElement.dataset.scooty=key;
  }
- const blenderScooty=imported('ola','scooty');
  const front=wheel(scooter,0,.63,.256),back=wheel(scooter,0,-.63,.245);
  for(const item of [front,back])item.spin.scale.x=.53;
  plateScooter=label('OD 02 CP 2136',.23,.065);plateScooter.rotation.y=Math.PI;plateScooter.visible=false;scooter.add(plateScooter);
- for(const [key,promise] of [['ola',blenderScooty],['urban',imported('urban')]]){
+ for(const [key,promise] of [['ola',imported('ola')],['urban',imported('urban')]]){
   promise.then(model=>{
    if(!model)return;
    scooterBody.forEach(part=>part.visible=false);
    versions[key]=model;model.visible=false;scooter.add(model);
-   if(model.userData.edition)rollers[key]=axles(model);
-   else model.traverse(part=>{if(/^(Tire|Hub)/.test(part.name))part.visible=false;});
+   rollers[key]=axles(model);
    plateScooter.visible=true;
    if(!active||key==='ola')selectScooter(key);
   });
@@ -432,7 +415,7 @@ export function makeTraveler(scene){
  const bikeFront=wheel(bike,0,.75,.34),bikeBack=wheel(bike,0,-.75,.34);
  for(const item of [bikeFront,bikeBack])item.spin.scale.x=.48;
  let bikeWheels;
- imported('road-bike','motorbike').then(model=>{
+ imported('road-bike').then(model=>{
   if(!model)return;
   bikeBody.forEach(part=>{part.visible=false;});
   if(model.userData.edition){
