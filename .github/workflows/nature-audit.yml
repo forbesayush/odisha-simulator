@@ -18,12 +18,23 @@ jobs:
            return json.loads(fetch('https://api.github.com/repos/'+repo+'/git/trees/'+ref+'?recursive=1'))['tree']
           repo='Papyszoo/CC0-Public-Domain-Models'
           ref='77343cac874f06b73d16ad0063339df7c9ca254c'
-          for r,rev in [(repo,ref),('trebeljahr/quaternius-showcase','main')]:
-           try:
-            entries=tree(r,rev)
-            print('INFO',r,len(entries))
-            for el in entries:
-             path=el['path']
-             if path.endswith('.glb') and any(a in path.lower().split('/')[-1] for a in ['cow','deer','dog','chicken','rooster','goat','duck','palm','banyan','mango','banana','acacia','tree_0','bamboo','tree_1','jungle','tree1','tree2','tree3','monkey','peacock']) and not 'kenney' in path: print('MODEL',path,el['size'],el['sha'])
-           except Exception as e:print('ERROR',e)
+          import concurrent.futures
+          r='trebeljahr/quaternius-showcase'
+          sha=json.loads(fetch('https://api.github.com/repos/'+r+'/commits/main'))['sha']
+          print('REF',sha)
+          entries=tree(r,sha)
+          def details(el):
+           path=el['path']
+           name=path.split('/')[-1][:-4]
+           if not path.endswith('.glb') or not any(a in path for a in ['/animals_pack/','/nature_pack/','/farm_animals','/farm_animal','/stylized_nature','/animal_pack/']):return
+           print('ITEM',path,el['size'],el['sha'])
+           if not any(a in name.lower() for a in ['cow','deer','dog','pug','shiba','corgi','husky','hen','duck','horse','cat','palm','common','oak','birch','willow','maple','tree_1','tree_2','tree_3','tree_4','tree_5','tree_6','tree_7','tree_8','tree_9','tree_10']):return
+           if el['size']>3500000:return
+           data=fetch('https://raw.githubusercontent.com/'+r+'/'+sha+'/'+path.replace(' ','%20'))
+           info=json.loads(data[20:20+struct.unpack('<I',data[12:16])[0]])
+           print('META',name,info.get('extensionsRequired'),[a['name'] for a in info.get('animations',[])],len(info.get('images',[])),[(m.get('name'),m.get('pbrMetallicRoughness',{}).get('baseColorFactor')) for m in info.get('materials',[])][:5])
+           if 'skins' in info:
+            print('BONES',name,[(n.get('name'),n.get('translation'),n.get('rotation')) for n in info['nodes'] if any(a in n.get('name','').lower() for a in ['head','tail','armature','root'])][:5])
+          with concurrent.futures.ThreadPoolExecutor(6) as ex:list(ex.map(details,entries))
+          
           PY
