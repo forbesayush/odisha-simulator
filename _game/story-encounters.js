@@ -13,17 +13,7 @@ export const storyCopy={
  lightLantern:tr('Light the lantern','दीप जलाएँ','ଦୀପ ଜଳାନ୍ତୁ'),
 };
 export const finaleAt=.025;
-export const finaleLines=[
- tr('The shelter stood through the storm. This morning Rina reopened the beach and Lata brought news from the lagoon.',
-    'आश्रय तूफ़ान में सुरक्षित रहा। रीना ने समुद्र तट फिर खोला और लता झील की ख़बर लाई।',
-    'ବାତ୍ୟାରେ ଆଶ୍ରୟ ସୁରକ୍ଷିତ ରହିଲା। ରିନା ସମୁଦ୍ର କୂଳ ଖୋଲିଲେ ଓ ଲତା ଚିଲିକାର ଖବର ଆଣିଲେ।'),
- tr('Mili hung the lantern beside Saroj’s photographs. Come, light it with us.',
-    'मिली ने सरोज की तस्वीरों के पास दीप टाँगा है। आओ, हमारे साथ इसे जलाओ।',
-    'ମିଲି ସରୋଜଙ୍କ ଫଟୋ ପାଖରେ ଦୀପ ଟାଙ୍ଗିଛନ୍ତି। ଆସ, ଆମ ସହିତ ଏହାକୁ ଜଳାଅ।'),
-];
-export const lanternLit=tr('There it is. A light for everyone who helped us get home.',
- 'दीप जल उठा। यह उन सबके लिए है जिन्होंने हमें घर पहुँचाया।',
- 'ଦୀପ ଜଳିଲା। ଆମକୁ ଘରକୁ ଫେରାଇଥିବା ସମସ୍ତଙ୍କ ପାଇଁ ଏହି ଆଲୋକ।');
+export {finaleLines,lanternLit} from './dialogue.js';
 
 const casts=['babu','mili','saroj','rina','lata','prakash'];
 const shirts=[0xd59a4d,0xae5379,0x366977,0x836bb3,0x52765a,0x315a73];

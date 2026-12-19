@@ -41,7 +41,8 @@ export function makeTraffic(scene){
  const tyre=new T.TorusGeometry(.188,.069,8,20),hub=new T.CylinderGeometry(.146,.146,.16,14);
  const wheelRubber=new T.MeshStandardMaterial({color:0x15181b});
  const rim=new T.MeshStandardMaterial({color:0xc8c6b8,metalness:.48});
- for(let i=0;i<20;i++){
+ const fleetSize=30;
+ for(let i=0;i<fleetSize;i++){
   const dir=i%2?1:-1;
   const root=new T.Group();scene.add(root);
   const paint=new T.MeshStandardMaterial({color:[0xf5b729,0xad3925,0xe0d6b9,0x328394][i%4]});
@@ -49,7 +50,7 @@ export function makeTraffic(scene){
   const simple=root.children.slice();
   const threeWheeler=i%5===2;
   const limit=threeWheeler?9:11+i%5;
-  const car={root,dir,t:(.998+i*.051)%1,speed:Math.min(9+i%4,limit),limit,wheels:[]};
+  const car={root,dir,t:(.998+i/fleetSize)%1,speed:Math.min(9+i%4,limit),limit,wheels:[]};
   (threeWheeler?auto.then(body=>body||models[i%4]):models[i%4]).then(original=>{
    if(!original)return;
    const model=original.clone(),bounds=new T.Box3().setFromObject(model);

@@ -35,6 +35,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends blender ffmpeg python3-numpy espeak-ng fonts-noto-core
           python3 art/voices.py
+          python3 art/score.py
           python3 art/field_audio.py
           cp /usr/share/fonts/truetype/noto/NotoSansOriya-Regular.ttf _game/assets/odia.ttf
           cp /usr/share/doc/fonts-noto-core/copyright _game/assets/Noto-credits.txt

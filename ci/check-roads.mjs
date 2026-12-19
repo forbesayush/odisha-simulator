@@ -63,7 +63,8 @@ for(let i=0;i<30*650;i++){
  }
 }
 assert.deepEqual([...visited],stops);
-assert.equal(resumed.size,20);
+assert.equal(traffic.cars.length,30);
+assert.equal(resumed.size,traffic.cars.length);
 console.log('Passed vehicle impacts, repairs and a 650-second traffic simulation with all bus stops.');
 
 {

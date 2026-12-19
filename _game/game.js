@@ -5,6 +5,7 @@ import {grass} from './grass.js';
 import {instruments,freeLook} from './cockpit.js';
 import {streetLife,posters} from './streets.js';
 import {seaside,gates,onSand} from './seaside.js';
+import {driveMix,levels,setLevels,defaults,sample} from './mix.js';
 import * as audioFX from './soundscape.js';
 import {makeTraffic} from './traffic.js';
 import {wallet,words,makeBazaar} from './bazaar.js';
@@ -42,6 +43,7 @@ const read=()=>{
  catch{return {};}
 };
 const loaded=read();
+setLevels(loaded.mix);
 const season=monsoon(loaded.weather),climate=season.state;
 let meadows,voiceMode=['classic','field','device'].includes(loaded.voiceMode)?loaded.voiceMode:'device';
 let lightning=loaded.lightning!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,8 +88,8 @@ const optionsText={
  lightning:tr('Lightning flashes','बिजली की चमक','ବିଜୁଳି ଚମକ'),
  voices:tr('Voices','आवाज़ें','ସ୍ୱର'),natural:tr('Device voices','डिवाइस की आवाज़','ଡିଭାଇସ୍ ସ୍ୱର'),
  field:tr('Ambience only','सिर्फ़ वातावरण','କେବଳ ପରିବେଶ'),
- legacy:tr('Classic synthesis','पुरानी आवाज़','ପୁରୁଣା ସ୍ୱର'),
- voiceHint:tr('Turn on Sound to hear the world. Device speech uses an installed Odia or Hindi voice when available. Dynamic weather brings a storm in the cyclone chapter.','आवाज़ चालू करें। उपलब्ध होने पर फ़ोन की हिंदी या ओड़िया आवाज़ चलेगी। चक्रवात अध्याय में तूफ़ान रहेगा।','ଶବ୍ଦ ଚାଲୁ କରନ୍ତୁ। ଫୋନରେ ଥିଲେ ଓଡ଼ିଆ କିମ୍ବା ହିନ୍ଦୀ ସ୍ୱର ଶୁଣିବେ। ବାତ୍ୟା ଅଧ୍ୟାୟରେ ଝଡ଼ ରହିବ।'),
+ legacy:tr('Packaged speech','पुरानी आवाज़','ପୁରୁଣା ସ୍ୱର'),
+ voiceHint:tr('Device speech uses a local voice when available. Story dialogue falls back to synthesized recordings. Choose ambience only for subtitles without speech.','उपलब्ध होने पर डिवाइस की आवाज़ चलेगी। अन्यथा कहानी में संश्लेषित आवाज़ होगी। बिना आवाज़ के संवाद पढ़ने के लिए सिर्फ़ वातावरण चुनें।','ଉପଲବ୍ଧ ଥିଲେ ଡିଭାଇସର ସ୍ୱର ଶୁଣିବେ। ନହେଲେ କୃତ୍ରିମ ସ୍ୱରରେ କାହାଣୀ ଶୁଣିବେ। କେବଳ ପଢ଼ିବାକୁ କେବଳ ପରିବେଶ ବାଛନ୍ତୁ।'),
  bulletins:tr('Odisha news archive','ओडिशा समाचार संग्रह','ଓଡ଼ିଶା ଖବର ସଂଗ୍ରହ'),
  streamHint:tr('Press Play in YouTube to hear an archived report. Internet required. Close the player to stop.','पुरानी रिपोर्ट सुनने के लिए YouTube में प्ले दबाएँ। इंटरनेट ज़रूरी है।','ପୁରୁଣା ଖବର ପାଇଁ YouTube ରେ ପ୍ଲେ ଦବାନ୍ତୁ। ଇଣ୍ଟରନେଟ୍ ଆବଶ୍ୟକ।'),
  beachRace:tr('Puri Sand Sprint','पुरी की रेत पर रेस','ପୁରୀ ବାଲି ଦୌଡ଼'),
@@ -229,14 +231,18 @@ function capture(){
  a.download='Odisha-'+Date.now()+'.jpg';a.click();flash();
 }
 function speech(){
- if(sound&&cut&&['open','end'].includes(cut.kind)&&cut.line===0){
-  const language=lang==='en'?(stories.indexOf(cut.s)%2?'hi':'or'):lang;
-  audioFX.say(cut.s.id+'-'+cut.kind+'-'+language,true,cut.lines[cut.line]);
- }
+ if(!sound||!cut)return;
+ const {s,kind,line,stop}=cut;
+ const part=kind==='finale'?'finale-'+line:
+  s.id+'-'+(kind==='open'&&line?'reply-'+character:kind==='handoff'&&stop===1?'last':kind);
+ audioFX.say(part+'-'+lang,true,cut.lines[line]);
+ if(kind==='finale'&&line===2)audioFX.effect('lantern');
+ else if(kind==='end'&&!line)audioFX.effect('arrive');
 }
 function horn(){
- if(!sound)toggleSound().then(()=>{if(sound)audioFX.effect('horn');});
- else audioFX.effect('horn');
+ const run=()=>audioFX.effect(riding?'coach':mode==='scooter'||mode==='bike'?'toot':'horn');
+ if(!sound)toggleSound().then(()=>{if(sound)run();});
+ else run();
 }
 function extras(dt,p,room,active){
  const driving=playing&&!cut&&!riding&&mode!=='walk';
@@ -261,7 +267,13 @@ function extras(dt,p,room,active){
  $('cameraMode').textContent=panel.key('C')+' · '+['3D','POV','↑','360°'][view];
  $('quick').hidden=!!room;
  if(time>stripEnd)$('strip').hidden=true;
- if(sound)audioFX.ambient(active,p,room?storm*.16:storm,mode==='walk'&&!riding,Math.abs(vehicle.speed),onSand(p.x,p.z),driving&&indicator!==0,bus.root.position.distanceToSquared(p)<17**2,!$('television').hidden);
+ if(sound){
+  const news=!$('television').hidden,sand=onSand(p.x,p.z);
+  audioFX.ambient(active||!!cut,p,room?storm*.16:storm,active&&mode==='walk'&&!riding,Math.abs(vehicle.speed),sand,driving&&indicator!==0,bus.root.position.distanceToSquared(p)<17**2,news||!!cut);
+  driveMix({cars:traffic.cars,bus,listener:p,camera,mode,scooterStyle,vehicle,riding,active,sand,
+   wet:climate.wet,inside:!!room,hour,chapter:cut?.s.id||story?.id,cinematic:cut?.kind,
+   speaking:audioFX.speaking(),menu:!playing||journal.open,news,storm});
+ }
 }
 
 const account=wallet(loaded.account);
@@ -355,7 +367,7 @@ const save=()=>{
  if(!finitePose(vehicle))return;
  try{localStorage.setItem(storageKey,JSON.stringify({
   scene:cut?{id:cut.s.id,kind:cut.kind,line:cut.line}:pendingScene,autoScene,
-  ...panel.settings(),
+  ...panel.settings(),mix:levels,soundEnabled:audio?sound:loaded.soundEnabled,
   weather:{mode:climate.mode,elapsed:climate.elapsed,wet:climate.wet,rain:climate.rain,cloud:climate.cloud,mist:climate.mist},lightning,voiceMode,
   style,scooterStyle,paint,trail,craft,trial,stamps:[...stamps],bestSand,trip,
   account,lang,complete:[...complete],story:story?.id,step,car:[vehicle.x,vehicle.z,vehicle.yaw],mode,hour,
@@ -368,7 +380,7 @@ function openMenu(id='trips'){
  if(cut||trade.open||$('discovery').open||journal.open)return;
  // Release input before opening. The dialog's close event is delivered
  // asynchronously and must not discard keys pressed after resuming.
- held.clear();document.activeElement?.blur();renderJournal();journal.showModal();panel.page(id);
+ held.clear();document.activeElement?.blur();renderJournal();buildMixer();journal.showModal();panel.page(id);
 }
 const panel=interfacePanel({label,ui,loaded,save,open:openMenu,climate,story:()=>story?.id,
  ride:()=>playing&&!trial&&!riding&&!bazaar?.nearby(vehicle)?mode:null,
@@ -393,7 +405,7 @@ function localize(){
  for(const [code,key] of Object.entries({ArrowLeft:'steerLeft',ArrowRight:'steerRight',Space:'brake',ArrowDown:'reverse',ArrowUp:'accelerate'})){
   document.querySelector('[data-key="'+code+'"]').setAttribute('aria-label',label(ui[key]));
  }
- refreshObjective();renderJournal();refreshCut();refreshDiscovery();panel.localize();
+ refreshObjective();renderJournal();refreshCut();refreshDiscovery();panel.localize();buildMixer();
 }
 function refreshObjective(){
  const index=stories.indexOf(story);
@@ -609,13 +621,13 @@ function advanceCut(skip=false){
   refreshObjective();renderJournal();save();
   document.activeElement?.blur();return;
  }
- cut.elapsed=0;refreshCut();save();$('next').focus({preventScroll:true});
+ cut.elapsed=0;refreshCut();speech();save();$('next').focus({preventScroll:true});
 }
 function tickCut(dt){
  if(!cut||document.hidden)return;
  cut.time+=dt;
  if(cut.ready||cut.time>2)cut.elapsed+=dt;
- if(autoScene&&!lightingPrompt(cut)&&cut.elapsed>Math.max(4,1.8+label(cut.lines[cut.line]).length/14))advanceCut();
+ if(autoScene&&!lightingPrompt(cut)&&(!audioFX.speaking()||cut.elapsed>18)&&cut.elapsed>Math.max(4,1.8+label(cut.lines[cut.line]).length/14))advanceCut();
 }
 function startStory(index,move){
  clearTasks();
@@ -709,22 +721,49 @@ function interact(){
   held.clear();vehicle.speed=0;riding=true;refreshObjective();
  }
 }
+function buildMixer(){
+ const rows=[];
+ for(const id of Object.keys(defaults)){
+  const row=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('output');
+  const title=document.createElement('span');
+  title.textContent=label(ui['mix'+id[0].toUpperCase()+id.slice(1)]);
+  slider.type='range';slider.min=0;slider.max=100;slider.id='volume-'+id;slider.value=levels[id];
+  slider.setAttribute('aria-label',title.textContent);
+  const refresh=()=>{value.textContent=slider.value+'%';slider.style.setProperty('--level',value.textContent);};
+  slider.oninput=()=>{setLevels({[id]:+slider.value});refresh();};
+  slider.onchange=()=>{
+   if(id==='dialogue'||id==='master')audioFX.stopVoice();
+   save();
+  };
+  refresh();row.append(title,slider,value);rows.push(row);
+ }
+ $('mixer').replaceChildren(...rows);
+ $('nowPlaying').textContent=label(story?.title||ui.playTheme);
+}
+$('resetMix').onclick=()=>{setLevels(defaults);buildMixer();save();};
+$('testMix').onclick=async()=>{
+ if(!sound)await toggleSound();
+ if(sound){sample('pick',.66);sample('toot',.42,.96,-.52,'traffic');}
+};
+$('openMix').onclick=()=>openMenu('radio');
+$('openControls').onclick=()=>openMenu('bindings');
 function updateSoundButton(){
- const el=$('sound');el.dataset.t=sound?'soundOn':'soundOff';el.textContent=label(ui[el.dataset.t]);el.setAttribute('aria-pressed',String(sound));
+ for(const id of ['sound','mixPower','sceneSound']){
+  const el=$(id);el.dataset.t=sound?'soundOn':'soundOff';el.textContent=label(ui[el.dataset.t]);el.setAttribute('aria-pressed',String(sound));
+ }
 }
 async function toggleSound(){
  try{
   if(!audio){
-   const ac=new AudioContext(),osc=ac.createOscillator(),low=ac.createBiquadFilter(),gain=ac.createGain();
+   const ac=new AudioContext();
    audioFX.connect(ac);
-   osc.type='triangle';osc.frequency.value=34;low.type='lowpass';low.frequency.value=120;gain.gain.value=0;
-   osc.connect(low).connect(gain).connect(ac.destination);osc.start();audio={ac,osc,gain,low};
+   audio={ac};
   }
   sound=!sound;
   audioFX.setEnabled(sound);updateSoundButton();
   if(sound){await audio.ac.resume();if(cut)speech();}
   else{audioFX.stopVoice();audioFX.ambient(false,where,0,false,0,false,false,false);}
-  updateSoundButton();
+  updateSoundButton();save();
  }catch{sound=false;audioFX.setEnabled(false);updateSoundButton();}
 }
 const travelKeys={Digit1:'walk',Digit2:'scooter',Digit3:'bike',Digit4:'car'};
@@ -809,7 +848,13 @@ $('touchRecover').onclick=()=>{if(!riding)recover();};
 langEl.onchange=()=>{lang=langEl.value;localize();save();langEl.blur();};
 $('journalToggle').onclick=()=>openMenu();
 $('close').onclick=()=>journal.close();
-$('sound').onclick=()=>{toggleSound();$('sound').blur();};
+for(const id of ['sound','mixPower','sceneSound'])$(id).onclick=()=>{toggleSound();$(id).blur();};
+document.addEventListener('click',e=>{
+ if(sound&&e.target.closest?.('#sections button,.launch button,#close,#presets button'))audioFX.effect('menu');
+});
+document.addEventListener('click',e=>{
+ if(!audio&&loaded.soundEnabled===true&&!e.target.closest?.('#sound,#mixPower,#sceneSound'))toggleSound();
+},{once:true,capture:true});
 $('next').onclick=()=>advanceCut();
 $('skip').onclick=()=>advanceCut(true);
 $('autoScene').onclick=()=>{
@@ -1127,12 +1172,7 @@ function render(now){
 
  weather({climate,indoor,highBeam,world,sun,hemi,camera,time:weatherTime,hour:cut?.kind==='finale'?18.12:hour,storm,position:where,forward,headlights:playing&&!cut&&mode!=='walk'&&!riding});
 
- if(audio){
-  const now=audio.ac.currentTime,gain=sound&&active&&(mode!=='walk'||riding)?(riding?.034:.024+vehicle.rpm/130000):0;
-  audio.gain.gain.setTargetAtTime(gain,now,.1);
-  audio.osc.frequency.setTargetAtTime(riding?32+bus.speed*2:18+vehicle.rpm/47,now,.08);
-  audio.low.frequency.setTargetAtTime(95+(riding?bus.speed*5:vehicle.rpm*.048),now,.12);
- }
+
  uiTimer+=dt;saveTimer+=dt;
  if(uiTimer>.095&&playing){hud(where,pose,target,closest(where.x,where.z).t); uiTimer=0;}
  if(saveTimer>6){if(playing)save();saveTimer=0;}

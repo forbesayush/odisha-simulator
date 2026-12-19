@@ -17,6 +17,12 @@ function icon(key){
  path.setAttribute('d',icons[key]);svg.append(path);return svg;
 }
 export const interfaceCopy={
+ mixer:tr('Sound mixer','साउंड मिक्सर','ଶବ୍ଦ ନିୟନ୍ତ୍ରଣ'),
+ mixMaster:tr('Master','मुख्य आवाज़','ମୁଖ୍ୟ ଶବ୍ଦ'),mixMusic:tr('Music','संगीत','ସଙ୍ଗୀତ'),
+ mixTraffic:tr('Traffic','ट्रैफ़िक','ଯାନବାହନ'),mixAmbience:tr('Nature & crowds','प्रकृति और भीड़','ପ୍ରକୃତି ଓ ଭିଡ଼'),
+ mixEffects:tr('Driving & effects','ड्राइविंग और प्रभाव','ଚାଳନା ଓ ପ୍ରଭାବ'),mixDialogue:tr('Dialogue','संवाद','ସଂଳାପ'),
+ testMix:tr('Test sound','आवाज़ जाँचें','ଶବ୍ଦ ପରୀକ୍ଷା'),resetMix:tr('Reset mix','रीसेट करें','ପୁଣି ସଜାନ୍ତୁ'),
+ playTheme:tr('Free roam theme','यात्रा का संगीत','ଭ୍ରମଣ ସଙ୍ଗୀତ'),
  trips:tr('Trips','यात्राएँ','ଯାତ୍ରା'),destinations:tr('Places','जगहें','ସ୍ଥାନ'),bindings:tr('Controls','कंट्रोल','ନିୟନ୍ତ୍ରଣ'),
  radio:tr('Audio','ऑडियो','ଅଡିଓ'),setTime:tr('Time of day','दिन का समय','ସମୟ'),
  previewHelp:tr('The sky changes here. Close to resume the clock and hear weather with sound on.','आसमान अभी बदलेगा। समय और आवाज़ फिर शुरू करने के लिए बंद करें।','ଏଠି ଆକାଶ ବଦଳିବ। ସମୟ ଓ ଶବ୍ଦ ପାଇଁ ମେନୁ ବନ୍ଦ କରନ୍ତୁ।'),
@@ -101,6 +107,7 @@ export function interfacePanel({label,ui,loaded,save,open,climate,story,ride,cha
    item.setAttribute('aria-pressed',selected);$(item.dataset.page).hidden=!selected;
   }
   $('pageTitle').textContent=tab.textContent;
+  $('sections').dataset.active=String(tabs.indexOf(tab));
   $('pages').scrollTop=0;
   if(journal.open)tab.scrollIntoView({block:'nearest',inline:'nearest'});
   if(pending)bindGrid();
