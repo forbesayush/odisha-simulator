@@ -3,7 +3,7 @@ export const ui={
  edition:tr("ROADS OF HOME","घर की राहें","ଘରର ବାଟ"),
  title:tr("Roads of Home.","घर की राहें","ଘରର ବାଟ"),
  introLabel:tr("An open-world driving adventure","खुली दुनिया में ड्राइविंग का सफ़र","ଖୋଲା ଦୁନିଆରେ ଗାଡ଼ି ଯାତ୍ରା"),
- introBody:tr("Follow the road from Bhubaneswar’s market lanes to the tides of Chilika. Nine stories are waiting along the way.","भुवनेश्वर के बाज़ार से चिलिका की लहरों तक चलें। रास्ते में नौ कहानियाँ आपका इंतज़ार कर रही हैं।","ଭୁବନେଶ୍ୱରର ବଜାରରୁ ଚିଲିକାର ଢେଉ ପର୍ଯ୍ୟନ୍ତ ଯାଆନ୍ତୁ। ବାଟରେ ନଅଟି କାହାଣୀ ଆପଣଙ୍କ ଅପେକ୍ଷାରେ।"),
+ introBody:tr("Follow the road from Bhubaneswar’s market lanes to the tides of Chilika. Ten stories are waiting along the way.","भुवनेश्वर के बाज़ार से चिलिका की लहरों तक चलें। रास्ते में दस कहानियाँ आपका इंतज़ार कर रही हैं।","ଭୁବନେଶ୍ୱରର ବଜାରରୁ ଚିଲିକାର ଢେଉ ପର୍ଯ୍ୟନ୍ତ ଯାଆନ୍ତୁ। ବାଟରେ ଦଶଟି କାହାଣୀ ଆପଣଙ୍କ ଅପେକ୍ଷାରେ।"),
  loading:tr("Preparing the world…","दुनिया तैयार हो रही है…","ଦୁନିଆ ପ୍ରସ୍ତୁତ ହେଉଛି…"),
  start:tr("Begin journey","सफ़र शुरू करें","ଯାତ୍ରା ଆରମ୍ଭ କରନ୍ତୁ"),
  resume:tr("Continue journey","सफ़र जारी रखें","ଯାତ୍ରା ଜାରି ରଖନ୍ତୁ"),

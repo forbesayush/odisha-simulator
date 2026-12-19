@@ -32,6 +32,7 @@ def render(name,lines,female):
 for i,(key,lines) in enumerate(calls.items()):
     render(key,zip(('or','hi'),lines),i in [0,6,7,8,11])
 source="""
+import {lines} from './_game/conch-lines.js';
 import {tales} from './_game/tales.js';
 import {stories} from './_game/stories.js';
 import {replies,handoffs,lastBag,finaleLines,lanternLit} from './_game/dialogue.js';
@@ -47,12 +48,13 @@ for(const [i,s] of stories.entries()){
 clips['shore-last']=[lastBag,true];
 [...finaleLines,lanternLit].forEach((line,i)=>clips['finale-'+i]=[line,false]);
 for(const tale of tales)tale.lines.forEach((line,i)=>clips['court-'+tale.id+'-'+i]=[line,tale.id!=='echo']);
+for(const [key,line] of Object.entries(lines))clips['conch-'+key]=[line,['signal','rescue','safe','home'].includes(key)];
 console.log(JSON.stringify(clips));
 """
 clips=json.loads(subprocess.check_output(['node','--input-type=module'],input=source.encode()))
 for key,(line,female) in clips.items():
     for lang in ['hi','or','en']:
         render(key+'-'+lang,[(lang,line[lang])],female)
-assert len(clips)==46
+assert len(clips)==56
 Path('line.wav').unlink()
 print('Rendered',len(list(directory.glob('*.wav'))),'voice tracks')

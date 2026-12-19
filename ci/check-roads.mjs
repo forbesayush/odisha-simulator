@@ -215,3 +215,5 @@ console.log('Passed dynamic weather, pause, shelter, reduced lightning and resid
  }
  console.log('Climbed and descended all three temple staircases, verified car barriers and one-time rewards.');
 }
+
+await import('./check-conch.mjs');
