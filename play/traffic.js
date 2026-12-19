@@ -1,12 +1,10 @@
 import * as T from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {point,yawAt,length,blenderAsset} from './world.js';
 
 export const crossings=[.011,.1,.198,.338,.472,.62,.755,.975];
-const files=['taxi','suv','van','hatchback_sports'];
 export const phaseAt=(time,i)=>((time+i*6)%32)<19?0:((time+i*6)%32)<22?1:2;
 export function makeTraffic(scene){
- const loader=new GLTFLoader(),lights=[],cars=[];
+ const lights=[],cars=[];
  const geo=new T.BoxGeometry(),steel=new T.MeshStandardMaterial({color:0x263536});
  const bulb=new T.SphereGeometry(.165,10,8);
  const dim=new T.MeshBasicMaterial({color:0x354141});
@@ -30,13 +28,9 @@ export function makeTraffic(scene){
    lights.push({pole,lamps,i});scene.add(pole);
   }
  }
- const compiled=document.querySelector('meta[name="odisha-build"]');
- const models=['metro-taxi','ghats-suv','coast-mpv','touring-car'].map(async(name,i)=>{
-  const body=await blenderAsset(name);
-  if(body){body.userData.coachbuilt=true;return body;}
-  if(!compiled)return null;
-  return loader.loadAsync('./assets/traffic/'+files[i]+'.glb').then(g=>g.scene).catch(()=>null);
- });
+ const models=['metro-taxi','ghats-suv','coast-mpv','touring-car'].map(name=>blenderAsset(name));
+ const spare=Promise.all(models).then(available=>available.find(Boolean));
+ const trafficBody=i=>models[i%models.length].then(body=>body||spare);
  const auto=blenderAsset('auto-rickshaw').then(m=>{if(m)m.userData.isAuto=true;return m;});
  const tyre=new T.TorusGeometry(.188,.069,8,20),hub=new T.CylinderGeometry(.146,.146,.16,14);
  const wheelRubber=new T.MeshStandardMaterial({color:0x15181b});
@@ -51,12 +45,11 @@ export function makeTraffic(scene){
   const threeWheeler=i%5===2;
   const limit=threeWheeler?9:11+i%5;
   const car={root,dir,t:(.998+i/fleetSize)%1,speed:Math.min(9+i%4,limit),limit,wheels:[]};
-  (threeWheeler?auto.then(body=>body||models[i%4]):models[i%4]).then(original=>{
+  (threeWheeler?auto.then(body=>body||trafficBody(i)):trafficBody(i)).then(original=>{
    if(!original)return;
-   const model=original.clone(),bounds=new T.Box3().setFromObject(model);
-   const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+   const model=original.clone();
    const isAuto=!!original.userData.isAuto;
-   const full=!!original.userData.coachbuilt;
+   const full=!isAuto;
    if(full){
     car.coachbuilt=true;
     const hue=[0xf2c53d,0x1e4564,0xf4ede3,0x993629,0xcedadb,0x37484a,0xd7c1b1,0x26839a][i%8];
@@ -66,20 +59,14 @@ export function makeTraffic(scene){
      }
     });
    }
-   if(isAuto||full){
-    car.auto=isAuto;
-    const axles=isAuto?[[ -.584,-.794],[.584,-.794],[0,1.117]]:[[-.91,1.31],[.91,1.31],[-.91,-1.31],[.91,-1.31]];
-    for(const [x,z] of axles){
-     const spin=new T.Group();spin.position.set(x,isAuto?.255:.37,z);if(full)spin.scale.set(1.15,1.44,1.44);root.add(spin);
-     const tire=new T.Mesh(tyre,wheelRubber);tire.rotation.y=Math.PI/2;
-     const ax=new T.Mesh(hub,rim);ax.rotation.z=Math.PI/2;
-     spin.add(tire,ax);car.wheels.push(spin);
-    }
+   car.auto=isAuto;
+   const axles=isAuto?[[ -.584,-.794],[.584,-.794],[0,1.117]]:[[-.91,1.31],[.91,1.31],[-.91,-1.31],[.91,-1.31]];
+   for(const [x,z] of axles){
+    const spin=new T.Group();spin.position.set(x,isAuto?.255:.37,z);if(full)spin.scale.set(1.15,1.44,1.44);root.add(spin);
+    const tire=new T.Mesh(tyre,wheelRubber);tire.rotation.y=Math.PI/2;
+    const ax=new T.Mesh(hub,rim);ax.rotation.z=Math.PI/2;
+    spin.add(tire,ax);car.wheels.push(spin);
    }
-   const scale=isAuto||full?1:4.3/size.z;
-   model.scale.multiplyScalar(scale);
-   if(!isAuto&&!full)model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-   model.traverse(o=>{if(/^wheel[_-](front|back)/i.test(o.name))car.wheels.push(o);});
    simple.forEach(m=>m.visible=false);root.add(model);
    car.ready=true;
    if(cars.every(c=>c.ready)){
