@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {record,spawn,goal,targets,action,puzzle,tool,point,tick,finish,protectedAt,nearby} from '../_game/conch.js';
-const data=record();
+const data=record(),account={cash:250};
 const go=(p,id)=>{const [,x,z]=point(id);Object.assign(p,{x,z});assert.equal(nearby(p)?.[0],id);return action(p);};
 const frames=(p,n,x=0,z=0,run=false,sneak=false)=>{for(let i=0;i<n;i++)tick(p,1/60,{x,z,run,sneak});};
 const tune=p=>{
@@ -25,9 +25,9 @@ for(const mode of [0,1,2]){
  }
  Object.assign(p,{x:0,z:4,grace:0});p.shadow={x:0,z:4.1};
  frames(p,600);assert.equal(p.fear,0);assert.ok(p.ward);assert.equal(p.status,'play');
- assert.equal(go(p,'gate'),'won');assert.equal(finish(data),[350,100,0][mode]);assert.equal(finish(data),0);
+ assert.equal(go(p,'gate'),'won');assert.equal(finish(data,account),[350,100,0][mode]);assert.equal(finish(data,account),0);
 }
-assert.equal(data.awards.length,7);assert.ok(data.best.every(v=>v>0));
+assert.equal(account.cash,700);assert.equal(data.awards.length,7);assert.ok(data.best.every(v=>v>0));
 const b=record(),p=spawn(b);tune(p);frames(p,900);assert.equal(p.status,'caught');
 const q=spawn(b);assert.equal(q.r.caught,1);assert.equal(tool(q,'pulse'),'pulse');
 assert.equal(q.charge,68);assert.equal(tool(q,'lure'),'lure');assert.equal(tool(q,'lure'),'wait');

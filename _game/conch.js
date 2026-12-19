@@ -27,7 +27,7 @@ export function spawn(book,difficulty=1){
  const [,x,z]=point(r.marker)||['start',0,56];
  return {r,x,z,yaw:Math.PI,speed:0,phase:0,running:false,breath:100,charge:100,fear:0,
   shadow:{x:x>=0?-4:4,z:z+10},hidden:false,lamp:true,decoy:0,attract:null,grace:4,stun:0,
-  status:'play',index:0,channel:892,exhausted:false,ward:false,chase:0,noise:0};
+  status:'play',index:0,channel:892,exhausted:false,ward:false,chase:0,noise:0,blackout:0};
 }
 export function targets(r){
  if(!r.radio)return ['radio'];
@@ -47,7 +47,7 @@ export function nearby(p){
 export const protectedAt=p=>p.z<=5.4||p.r.lights&1&&distance(p,point('west'))<3.35||p.r.lights&2&&distance(p,point('east'))<3.35;
 export function checkpoint(p,id){
  const r=p.r;r.marker=id;
- if(id==='radio')r.radio=true;
+ if(id==='radio'){r.radio=true;p.blackout=r.difficulty?2.8:0;}
  if(id==='west')r.lights|=1;
  if(id==='east')r.lights|=2;
  if(id==='bell')r.bell=true;
@@ -91,7 +91,7 @@ export function tool(p,id){
   p.decoy=14;p.attract={x:p.x<0?8:-8,z:p.z+4};return 'lure';
  }
 }
-export function finish(book){
+export function finish(book,account){
  const r=book.run;if(!r)return 0;
  const mark=(s)=>{if(!book.awards.includes(s))book.awards.push(s);};
  let cash=0;
@@ -105,14 +105,15 @@ export function finish(book){
  if(r.difficulty===2)mark('midnight');
  const best=book.best[r.difficulty];
  if(!best||best>r.seconds)book.best[r.difficulty]=r.seconds;
- book.run=null;return cash;
+ const paid=Math.min(cash,Math.max(0,999999-account.cash));
+ account.cash+=paid;book.run=null;return paid;
 }
 export function tick(p,dt,input){
  if(p.status!=='play'||!dt)return;
  const {r,shadow:s}=p;
  const dx=p.hidden?0:input.x,dz=p.hidden?0:input.z,len=Math.hypot(dx,dz);
  r.seconds+=dt;
- for(const id of ['decoy','grace','stun'])p[id]=Math.max(0,p[id]-dt);
+ for(const id of ['decoy','grace','stun','blackout'])p[id]=Math.max(0,p[id]-dt);
  if(p.breath>25)p.exhausted=false;
  p.running=!!(len&&input.run&&!input.sneak&&!p.exhausted);
  p.breath=limit(p.breath+(p.running?-17:p.hidden?39:13)*dt,0,100);

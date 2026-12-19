@@ -1242,7 +1242,7 @@ let previousVehicle=null,lastVehicle=null;
 const angleLerp=(a,b,alpha)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*alpha;
 let telemetryFormatter;
 const night=chapter(nightRecord,{
- text:label,hero:()=>character,reduced:reduceMotion,save,
+ text:label,hero:()=>character,reduced:reduceMotion,save,account,
  audio:()=>sound?audio?.ac:null,stop:audioFX.stopVoice,
  speak:(id,line)=>{
   const code=journey.hindi?'hi':lang;

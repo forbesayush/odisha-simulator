@@ -138,8 +138,10 @@ export function nightWorld(){
   posts[id]={mesh,ring:pool(0xffb049,.23,1.42,1.42)};
   posts[id].ring.position.set(x,.029,z);
  }
+ const litMaterials=[];
  for(const {g,lit,list} of batch.values()){
   const m=new T.InstancedMesh(g,material(0xffffff,lit),list.length);
+  if(lit)litMaterials.push(m.material);
   list.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color);});scene.add(m);
  }
  const dust=new Float32Array(450*3);
@@ -175,7 +177,10 @@ export function nightWorld(){
   const ratio=innerWidth/innerHeight;
   camera.aspect=ratio;camera.fov=view===2?54:ratio<.85?68:57;camera.updateProjectionMatrix();
   const {x,z,r,shadow:s}=p,day=won?Math.min(1,won*.31):0;
-  hemi.intensity=(bright?1.7:1.05)+day*1.4;sky.material.uniforms.dawn.value=day;
+  const dip=calm?0:Math.sin(p.blackout/2.8*Math.PI);
+  const power=r.radio&&!r.bell?.36+.25*((r.lights&1)+(r.lights>>1)):1;
+  for(const mat of litMaterials)mat.color.setScalar(power*(1-.94*dip));
+  rim.intensity=1.8*(1-.84*dip);hemi.intensity=(bright?1.7:1.05)*(1-.71*dip)+day*1.4;sky.material.uniforms.dawn.value=day;
   scene.fog.color.set(0x183045).lerp(new T.Color(0xffc681),day);
   scene.fog.density=.014+(!calm?p.chase*.016:0);
   torch.position.set(x+.27,1.22,z-.92);torch.intensity=p.lamp?12:1;
@@ -198,10 +203,10 @@ export function nightWorld(){
   ripple.visible=p.stun>2.9;ripple.scale.setScalar((4-p.stun)*7);ripple.position.set(x,.075,z);
   if(lastRun!==p){lastRun=p;follower.set(x+.94,0,z+1);}
   const mate=r.rescue;
-  follower.lerp(new T.Vector3(x+(x>7?-1:1),0,z+1.17),.11);
+  follower.lerp(new T.Vector3(x+(x>7?-1.24:1.24),0,z+(p.ward?-.25:.48)),.16);
   for(const [name,{root,body,feet}] of Object.entries(cast)){
    const main=name===hero;
-   root.visible=main?!p.hidden:!!mate||r.bell&&!won;
+   root.visible=main?!p.hidden:!!mate&&!p.hidden||!mate&&r.bell&&!won;
    if(main)root.position.set(x,0,z);else if(mate)root.position.copy(follower);else root.position.set(-7.2,0,12);
    root.rotation.y=main||mate?p.yaw:0;
    body?.pose(p.phase,main||mate?Math.min(1,p.speed*.52):0,p.running?1:0,false,'',0,0,t);
@@ -209,6 +214,7 @@ export function nightWorld(){
   }
   shade.visible=!won&&((r.radio&&r.difficulty>0&&!p.ward)||shot>0);
   if(shot>0)shade.position.set((shot-2.45)*4,.12,51);
+  else if(dip>.01)shade.position.set((p.blackout-1.4)*4,.13,43);
   else shade.position.set(s.x,.1+.1*Math.sin(t*3),s.z);
   shade.rotation.y=shot?0:Math.atan2(x-s.x,z-s.z);
   tails.forEach((o,i)=>o.rotation.z=.26*Math.sin(t*3+i));

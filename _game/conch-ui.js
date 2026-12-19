@@ -98,7 +98,8 @@ export function chapter(book,api){
   $('ncSpeech').hidden=sceneTime>subtitle||!line;$('ncSpeech').firstChild.textContent=line;
   const btn=id=>shell.querySelector('[data-do="'+id+'"]');
   btn('lamp').setAttribute('aria-pressed',p.lamp);btn('lure').disabled=p.decoy>0;
-  btn('lure').textContent=p.decoy>0?'◷ '+Math.ceil(p.decoy):'G '+L('lure');
+  if(p.decoy>0)btn('lure').textContent='◷ '+Math.ceil(p.decoy);
+  else if(!btn('lure').firstElementChild)btn('lure').innerHTML='<kbd>G</kbd> '+L('lure');
   btn('pulse').disabled=p.charge<32;
   if(!showMap)return;
   const c=$('ncMap').getContext('2d');c.clearRect(0,0,168,276);c.fillStyle='#102330dd';c.fillRect(0,0,168,276);
@@ -132,7 +133,9 @@ export function chapter(book,api){
   if(id.startsWith('num')){
    const key=Number(id.at(-1));if(stage==='bell')chime(key);else sound(280,.15);
    const result=puzzle(p,key);
-   if(p.status==='play'){api.save();screen('play');say(result);notify('✓ '+L('save'));return;}
+   if(p.status==='play'){
+    if(result==='signal'&&p.blackout&&!calm())sound(270,2.25,.098,0,42);
+    api.save();screen('play');say(result);notify('✓ '+L('save'));return;}
    dial();$('ncStatus').textContent=['wrong','static'].includes(result)?'×   ↻':result==='note'?'✓':'';
    if(result==='wrong'||result==='static')sound(92,.3);
    return;
@@ -145,7 +148,7 @@ export function chapter(book,api){
   if(id==='use'){
    const event=action(p);
    if(event==='won'){
-    reward=finish(book);api.save();day=.01;screen('sunrise');say('safe');
+    reward=finish(book,api.account);api.save();day=.01;screen('sunrise');say('safe');
     [220,330,440].forEach((f,i)=>sound(f,3,.108,i*.27));return;
    }
    if(p.status!=='play'){screen(p.status);return;}
