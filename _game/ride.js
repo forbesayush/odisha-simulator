@@ -88,14 +88,15 @@ export function ridePanel(saved,text,save,note){
   blinkTime+=dt;turn-=signal*car.turnRate*dt;
   return (turn>.38&&Math.abs(car.turnRate)<.16)||blinkTime>15?0:signal;
  }
- function status(driving,car,view,indicator,beams,surface){
+ function status(driving,car,view,indicator,beams,surface,racing=false){
   $('rideBar').hidden=!driving;
   if(!driving){cruise=0;hide();return;}
   const bits=[];
   if(indicator)bits.push(indicator===2?'◀ ▶':indicator<0?'◀':'▶');
   if(beams)bits.push('☀');
   if(cruise)bits.push('◉ '+Math.round(cruise*3.6));
-  if(cfg.limit)bits.push('≤'+cfg.limit);
+  $('cruise').disabled=racing;
+  if(!racing&&cfg.limit)bits.push('≤'+cfg.limit);
   if(cfg.telemetry)bits.push(text(surface),Math.round(Math.abs(car.bank)*180/Math.PI)+'°');
   $('rideStatus').textContent=bits.join(' · ');
   for(const [k,v] of Object.entries({behind:view===4,sideCam:view===5,cruise:!!cruise,hazards:indicator===2,leftSignal:indicator===-1,rightSignal:indicator===1,beam:beams})){

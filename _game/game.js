@@ -146,7 +146,7 @@ $('silk').onclick=()=>{
  journal.close();begin();save();
 };
 function openSeller(s){
- held.clear();vehicle.speed=0;vehicle.gaitSpeed=0;
+ releaseControls();vehicle.speed=0;vehicle.gaitSpeed=0;
  $('tradeTitle').textContent=label(s.name);
  $('tradeCash').textContent=s.host+'  ·  ₹'+account.cash;
  $('tradeLine').textContent=label(s.note);
@@ -273,8 +273,8 @@ $('backLine').onclick=()=>{
  if(cut?.kind!=='open'||!cut.line)return;
  audioFX.stopVoice();cut.line=0;refreshCut();speech(true);save();$('next').focus({preventScroll:true});
 };
-$('sceneLang').onchange=e=>{lang=e.target.value;localize();speech(true);save();};
-$('pace').onchange=e=>{speechSpeed=Number(e.target.value);audioFX.pace(speechSpeed);speech(true);save();};
+$('sceneLang').onchange=e=>{lang=e.target.value;localize();speech(true);save();e.target.blur();};
+$('pace').onchange=e=>{speechSpeed=Number(e.target.value);audioFX.pace(speechSpeed);speech(true);save();e.target.blur();};
 $('captions').onclick=()=>{big=!big;showCaptions();save();};
 function showCaptions(){$('cut').classList.toggle('big',big);$('captions').setAttribute('aria-pressed',big);}
 $('fixVoice').onclick=()=>{enableVoice();audioFX.say('first-open-'+lang,true,stories[0].open);};
@@ -426,7 +426,7 @@ function openMenu(id='trips'){
  if(cut||trade.open||$('discovery').open||journal.open)return;
  // Release input before opening. The dialog's close event is delivered
  // asynchronously and must not discard keys pressed after resuming.
- held.clear();ride.cancel();document.activeElement?.blur();renderJournal();buildMixer();journal.showModal();panel.page(id);
+ releaseControls();document.activeElement?.blur();renderJournal();buildMixer();journal.showModal();panel.page(id);
 }
 const ride=ridePanel(loaded.ride,k=>label(ui[k]),save,note);
 const panel=interfacePanel({label,ui,loaded,save,open:openMenu,climate,story:()=>story?.id,
@@ -535,7 +535,7 @@ function refreshDiscovery(){
 function visitLandmark(item){
  discovered.add(item.id);
  if(tracked===item)tracked=null;
- notice=item;held.clear();refreshDiscovery();refreshObjective();save();
+ notice=item;releaseControls();refreshDiscovery();refreshObjective();save();
  $('discovery').showModal();
 }
 function changeMode(next=travelModes[(travelModes.indexOf(mode)+1)%travelModes.length]){
@@ -618,14 +618,14 @@ function recover(t=closest(vehicle.x,vehicle.z).t,offset=-3.8){
    const q=point(t+shift,lane);if(!collision(q.x,q.z)){p=q;break outer;}
   }
  }
- held.clear();indicator=0;resetCamera=true;
+ releaseControls();indicator=0;resetCamera=true;
  vehicle=carState(p.x,p.z,yawAt(t));riding=false;slowWarning=0;save();refreshObjective();
 }
 function showCut(s,kind,stop=0,line=0){
  stopNews();ride.cancel();audioFX.stopVoice();
  if(!audio&&loaded.soundEnabled!==false)toggleSound();
  trial=null;
- held.clear();pendingScene=null;
+ releaseControls();pendingScene=null;
  cut=sceneFor(s,kind,stop,line);
  $('cut').hidden=false;$('hud').hidden=true;
  document.querySelector('.bar').hidden=true;
@@ -891,19 +891,26 @@ window.addEventListener('keydown',e=>{
  if(!cut&&!journal.open&&!trade.open&&!$('discovery').open&&!e.repeat)held.set(code,true);
 });
 window.addEventListener('keyup',e=>held.delete(panel.mapCode(e.code)));
+const touchOwners=new Map();
 function releaseControls(){
  held.clear();ride.cancel();
- for(const el of document.querySelectorAll('[data-key].pressed'))el.classList.remove('pressed');
+ for(const [el,id] of touchOwners){
+  el.classList.remove('pressed');
+  if(el.hasPointerCapture(id))el.releasePointerCapture(id);
+ }
+ touchOwners.clear();
 }
 window.addEventListener('blur',releaseControls);
  window.addEventListener('pagehide',()=>{if(playing)save();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseControls();else held.clear();if(playing)save();});
 document.querySelectorAll('[data-key]').forEach(el=>{
  const code=el.dataset.key;
- let pointer=null;
- el.addEventListener('pointerdown',e=>{e.preventDefault();if(!survivalActive()||pointer!==null)return;pointer=e.pointerId;el.setPointerCapture(e.pointerId);held.set(code,true);el.classList.add('pressed');});
- for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,e=>{if(e.pointerId!==pointer)return;pointer=null;held.delete(code);el.classList.remove('pressed');});
- window.addEventListener('blur',()=>{pointer=null;});
+ el.addEventListener('pointerdown',e=>{
+  e.preventDefault();if(!survivalActive()||touchOwners.has(el))return;
+  el.setPointerCapture(e.pointerId);touchOwners.set(el,e.pointerId);
+  held.set(code,true);el.classList.add('pressed');
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,e=>{if(e.pointerId!==touchOwners.get(el))return;touchOwners.delete(el);held.delete(code);el.classList.remove('pressed');});
 });
 for(const id of ['touchCam','touchRecover','touchInteract'])$(id).addEventListener('click',()=>$(id).blur());
 $('touchInteract').onclick=interact;
@@ -923,6 +930,7 @@ $('touchRecover').onclick=()=>{if(!riding)recover();};
 langEl.onchange=()=>{lang=langEl.value;localize();save();langEl.blur();};
 $('journalToggle').onclick=()=>openMenu();
 $('close').onclick=()=>journal.close();
+journal.addEventListener('close',()=>{if(!journal.open&&!cut)audioFX.stopVoice();});
 for(const id of ['sound','mixPower','sceneSound'])$(id).onclick=()=>{toggleSound();$(id).blur();};
 document.addEventListener('click',e=>{
  if(sound&&e.target.closest?.('#sections button,.launch button,#close,#presets button'))audioFX.effect('menu');
@@ -1063,7 +1071,7 @@ function hud(p,yaw,target,zone){
  gearEl.textContent=riding?'A':vehicle.gear<0?'R':mode==='scooter'&&vehicle.gear?'D':vehicle.gear||'N';
  $('cruise').disabled=!!trial;
  ride.status(!cut&&!riding&&mode!=='walk'&&!inside,vehicle,view,indicator,highBeam,
-  onSand(p.x,p.z)?'loose':!roadGrip(p.x,p.z)?'offroad':climate.wet>.13?'wetGrip':'asphalt');
+  onSand(p.x,p.z)?'loose':!roadGrip(p.x,p.z)?'offroad':climate.wet>.13?'wetGrip':'asphalt',!!trial);
  regionEl.textContent=label(region);
  const d=target?Math.hypot(p.x-target.x,p.z-target.z):Infinity;
  if(craft){
@@ -1229,7 +1237,9 @@ function render(now){
  }
  if(playing&&!cut&&!riding&&mode!=='walk'&&(view===4||view===5)){
   const side=view===5,carBody=mode==='car';
-  camGoal.copy(where).addScaledVector(right,side?(carBody?5.5:3.15):0)
+  // Fit both axles even on a narrow portrait screen.
+  const framing=Math.max(1,.68/camera.aspect);
+  camGoal.copy(where).addScaledVector(right,side?(carBody?5.5:3.15)*framing:0)
     .addScaledVector(forward,side?(carBody?1.6:.7):carBody?6:4);
   camGoal.y=side?(carBody?1.15:.88):1.8;
   targetLook.copy(where).addScaledVector(forward,side?0:-4);

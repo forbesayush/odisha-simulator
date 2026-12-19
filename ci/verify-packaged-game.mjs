@@ -14,6 +14,7 @@ assert.equal(project.subarray(0,7).toString(),'BLENDER');
 console.log('Extracted an editable Blender project.');
 
 const profile=await mkdtemp(join(tmpdir(),'odisha-chromium-'));
+const chapterIds=['first','cloth','sun','shore','lagoon','shelter'];
 const game='http://127.0.0.1:44173/';
 const server=spawn(process.execPath,[join(directory,'browser','serve.mjs')],{
  env:{...process.env,ODISHA_PORT:'44173'},stdio:'inherit',
@@ -143,7 +144,7 @@ try{
    assert.equal(responses.get(new URL('assets/blender/'+name+'.glb',game).href),200);
   }
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.fleet==='ready'&&document.documentElement.dataset.officers==='8'&&document.documentElement.dataset.scooty==='ola'&&document.documentElement.dataset.collection==='10'&&document.documentElement.dataset.odia==='ready'")),'Missing coast models or Odia typeface');
-  const chapterIds=['first','cloth','sun','shore','lagoon','shelter'];
+
   const stems=[...chapterIds.flatMap(id=>['open','reply-mousa','reply-mousi','end','handoff'].map(k=>id+'-'+k)),'shore-last','finale-0','finale-1','finale-2'];
   const speechFiles=stems.flatMap(key=>['or','en','hi'].map(code=>key+'-'+code));
   assert.equal(speechFiles.length,102);

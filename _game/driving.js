@@ -15,7 +15,7 @@ export function carState(x,z,yaw){
 export function finitePose(c){
  return Number.isFinite(c.x)&&Number.isFinite(c.z)&&Number.isFinite(c.yaw)&&
   Number.isFinite(c.speed)&&Number.isFinite(c.turnRate)&&Number.isFinite(c.lateral)&&
-  Number.isFinite(c.wheel)&&Number.isFinite(c.bank)&&[c.steer,c.rpm,c.braking,c.throttle,c.ax,c.pitch,c.rearTravel,c.frontTravel,c.yawTravel].every(Number.isFinite);
+  Number.isFinite(c.wheel)&&Number.isFinite(c.bank)&&[c.steer,c.rpm,c.braking,c.throttle,c.ax,c.pitch,c.rearTravel,c.frontTravel,c.yawTravel,c.grip,c.shift,c.slip,c.distance,c.cornering].every(Number.isFinite);
 }
 export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
  if(!(dt>0)||!Number.isFinite(dt))return;
@@ -44,7 +44,7 @@ export function drive(car,input,dt,onRoad,blocked,spec=vehicleSpec){
  // An S press made at road speed is a brake until released. A fresh
  // press from rest selects reverse, even if the brake pressure is decaying.
  if(!input.down)car.reverseLock=false;
- else if(car.speed>.32)car.reverseLock=true;
+ else if(car.speed>.02||input.up||input.brake)car.reverseLock=true;
  const hardBrake=input.brake||(input.up&&input.down)||car.reverseLock;
  const target=Math.min(input.cap||Infinity,input.cruise||Infinity);
  const overspeed=Math.max(0,car.speed-target);

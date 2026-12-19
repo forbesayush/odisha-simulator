@@ -35,15 +35,16 @@
 @media(max-width:600px){
  #rideBar{bottom:8.3rem;left:auto;right:.5rem;transform:none}
  #rideActions{left:auto;right:0;transform:none}
- #rideStatus{font-size:.7rem}
+ #rideStatus{font-size:.7rem;max-width:30vw;overflow:hidden;text-overflow:ellipsis}
  #sceneTools :is(select,button){padding:.38rem .42rem}
  .cut header{gap:.4rem;margin-inline:3vw}
  .cut header button{white-space:nowrap}
 }
 @media(max-height:540px) and (orientation:landscape){
- #rideBar{bottom:4.35rem;left:auto;right:.55rem;transform:none}
- #rideActions{bottom:calc(100% + 3px);left:auto;right:0;transform:none}
+ #rideBar{bottom:4.35rem;left:50%;right:auto;transform:translateX(-50%)}
+ #rideActions{bottom:calc(100% + 3px);left:50%;right:auto;transform:translateX(-50%)}
  #rideActions button{min-height:33px}
+ #rideStatus{max-width:15vw;overflow:hidden;text-overflow:ellipsis}
  #sceneTools{margin:0;padding:2px}
  #sceneTools :is(select,button){min-height:29px}
  #cut.big #dialogue{font-size:1rem;max-height:20vh}
