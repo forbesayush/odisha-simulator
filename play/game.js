@@ -77,6 +77,8 @@ const stamps=new Set(posters.map((_,i)=>i).filter(i=>Array.isArray(loaded.stamps
 let trial=null,bestSand=Number.isFinite(loaded.bestSand)&&loaded.bestSand>0?loaded.bestSand:null;
 let stripEnd=0;
 const optionsText={
+ deerGrove:tr('Deer grove','हिरण का वन','ହରିଣ ବଣ'),
+ pasture:tr('Cattle & horses','मवेशी और घोड़े','ଗୋରୁ ଓ ଘୋଡ଼ା'),
  paddies:tr('Rice fields','धान के खेत','ଧାନ କ୍ଷେତ'),
  fishing:tr('Puri fishing boats','पुरी की नावें','ପୁରୀର ମାଛଧରା ଡଙ୍ଗା'),
  busTrip:tr('Meet the Ama Bus','आम बस तक जाएँ','ଆମ ବସ୍ ପାଖକୁ ଯାଆନ୍ତୁ'),
@@ -894,6 +896,8 @@ function outing(x,z,yaw){
  journal.close();held.clear();vehicle=pos;view=0;indicator=0;resetCamera=true;
  begin();save();
 }
+$('deerGrove').onclick=()=>outing(-172,199,0);
+$('pasture').onclick=()=>outing(-349,91,0);
 $('paddies').onclick=()=>outing(-368,54,.93);
 $('fishing').onclick=()=>outing(525,102,1.05);
 $('busTrip').onclick=()=>{

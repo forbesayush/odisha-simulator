@@ -1,93 +1,123 @@
 import * as T from 'three';
-import {blenderAsset} from './world.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {point} from './world.js';
 
-const sphere=new T.IcosahedronGeometry(1,1);
-const cube=new T.BoxGeometry(1,1,1);
-const horn=new T.ConeGeometry(1,1,6);
-const palette={
- cow: new T.MeshStandardMaterial({color:0xc9af88,roughness:.95}),
- deer: new T.MeshStandardMaterial({color:0xb07848,roughness:.9}),
- dog: new T.MeshStandardMaterial({color:0x95664a,roughness:.94}),
- cream: new T.MeshStandardMaterial({color:0xf1d6b4}),
- dark: new T.MeshStandardMaterial({color:0x312723}),
-};
-
-function part(parent,geo,material,x,y,z,sx,sy,sz){
- const mesh=new T.Mesh(geo,material);
- mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);
- parent.add(mesh);
- return mesh;
-}
-
-function animal(scene,kind,scale){
- const root=new T.Group();
- root.scale.setScalar(scale);
- scene.add(root);
- const coat=palette[kind],dog=kind==='dog',cow=kind==='cow';
- part(root,sphere,coat,0,.87,0,.35,.34,cow?.82:.66);
- if(cow)part(root,sphere,palette.cream,.13,.88,-.24,.27,.31,.34);
- const neck=new T.Group();
- neck.position.set(0,.94,.47);root.add(neck);
- part(neck,sphere,coat,0,.17,.12,.18,dog?.22:.39,.19).rotation.x=.38;
- part(neck,sphere,coat,0,.38,.26,.19,.18,.24);
- part(neck,sphere,palette.dark,0,.36,.47,.12,.087,.088);
- for(const side of [-1,1]){
-  part(neck,sphere,palette.dark,.145*side,.42,.34,.022,.022,.022);
-  part(neck,sphere,coat,.19*side,.48,.20,.16,.065,.077).rotation.z=side*.5;
-  if(!dog)part(neck,horn,palette.cream,.13*side,.58,.183,.038,cow?.19:.24,.042).rotation.z=-side*.40;
- }
- const tail=part(root,cube,coat,0,.92,-.7,.058,.41,.054);
- tail.rotation.x=dog?.78:.38;
- const legs=[];
- for(const side of [-1,1])for(const front of [-1,1]){
-  const pivot=new T.Group();pivot.position.set(side*.22,.775,front*.43);root.add(pivot);
-  part(pivot,cube,coat,0,-.33,0,.10,.67,.105);
-  part(pivot,cube,palette.dark,0,-.69,.021,.12,.16,.16);
-  legs.push(pivot);
- }
- return {root,neck,tail,legs};
-}
-
-const habitats=[
- {kind:'cow',x:-361,z:95,count:4,rx:18,rz:10,scale:1.02},
- {kind:'deer',x:-172,z:217,count:4,rx:22,rz:16,scale:1.01},
- {kind:'dog',x:-107,z:-118,count:2,rx:9,rz:2,scale:1},
- {kind:'dog',x:50,z:57,count:2,rx:23,rz:2.3,scale:1},
+// Centres and walking radii in world metres. Keep the field bunds, village
+// facades and main road clear. The first dog follows the market verge.
+const atMarket=point(.994,-11.8);
+const groups=[
+ ['Cow',-361,60,2,2.4,1.1,1.58,.65],
+ ['Cow',-361,99,3,9,3,1.58,.69],
+ ['Bull',-349,98,1,3,2,1.66,.72],
+ ['Deer',-172,208,5,8,4,1.36,.91],
+ ['Stag',-168,215,2,5,1.8,1.91,.97],
+ ['ShibaInu',-107,-116,2,6,2,.64,.89],
+ ['ShibaInu',50,54,2,6,1.4,.62,.81],
+ ['ShibaInu',atMarket.x,atMarket.z,1,1.1,.6,.67,.73],
+ ['Horse',-338,104,2,5,2,2.12,1.1],
 ];
 
+// A normal Object3D clone shares bones with its source. Rebind to the
+// matching bones inside this animal, leaving mesh buffers/materials shared.
+function instance(template){
+ const copy=template.clone(),nodes=new Map();
+ function pair(a,b){
+  nodes.set(a,b);
+  a.children.forEach((child,i)=>pair(child,b.children[i]));
+ }
+ pair(template,copy);
+ for(const [src,dst] of nodes){
+  if(!src.isSkinnedMesh)continue;
+  const skeleton=src.skeleton.clone();
+  skeleton.bones=src.skeleton.bones.map(b=>nodes.get(b));
+  dst.bind(skeleton,src.bindMatrix);
+  dst.frustumCulled=false; // Whole animal culled before its rig ticks.
+ }
+ return copy;
+}
+
+function softShadow(){
+ const c=document.createElement('canvas');c.width=c.height=48;
+ const ctx=c.getContext('2d'),g=ctx.createRadialGradient(24,24,1,24,24,24);
+ g.addColorStop(0,'#100e06aa');g.addColorStop(.55,'#100e065a');g.addColorStop(1,'#100e0600');
+ ctx.fillStyle=g;ctx.fillRect(0,0,48,48);
+ return new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),
+  new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));
+}
+
 export function makeWildlife(scene){
- const herd=habitats.flatMap(({kind,x,z,count,rx,rz,scale})=>Array.from({length:count},(_,i)=>({
-  ...animal(scene,kind,scale*(.87+i*.064)),x,z,rx,rz,phase:i/count*Math.PI*2,kind,
- })));
- let ready=0;
- for(const kind of new Set(habitats.map(h=>h.kind)))blenderAsset(kind).then(model=>{
-  if(!model)return;
-  for(const member of herd.filter(member=>member.kind===kind)){
-   const {root}=member,visual=model.clone(),joint=key=>visual.getObjectByName(kind+key);
-   const legs=[0,1,2,3].map(i=>joint('Leg'+i)),tail=joint('Tail'),neck=joint('Neck');
-   if(!legs.every(Boolean)||!tail||!neck)continue;
-   root.clear();root.add(visual);Object.assign(member,{legs,tail,neck});
-   document.documentElement.dataset.herd=String(++ready);
+ const herd=[],loader=new GLTFLoader(),shadow=softShadow(),data=document.documentElement.dataset;
+ const mobile=matchMedia('(pointer:coarse)').matches;
+ let last,loaded=0;
+ async function populate(name){
+  const model=await loader.loadAsync('./assets/nature/'+name+'.glb');
+  const clips=new Map(model.animations.map(c=>[c.name.split('|').pop(),c]));
+  const src=model.scene;
+  src.updateMatrixWorld(true);
+  const bounds=new T.Box3().setFromObject(src,true),height=bounds.max.y-bounds.min.y;
+  if(!Number.isFinite(height)||height<=0)throw Error('Empty rig');
+  const pos=key=>src.getObjectByName(key).getWorldPosition(new T.Vector3());
+  const forward=pos('Head').sub(pos('Tail1'));
+  const angle=-Math.atan2(forward.x,forward.z);
+  for(const [kind,x,z,count,rx,rz,h,speed] of groups){
+   if(kind!==name)continue;
+   for(let i=0;i<count;i++){
+    const root=new T.Group(),body=instance(src),shade=shadow.clone();
+    const phase=i*2*Math.PI/count,scale=h*(.94+.045*(i%3))/height;
+    const floor=z===60 ? .021 : z===54 ? .035 : -.079;
+    body.scale.multiplyScalar(scale);
+    body.position.y=-bounds.min.y*scale;
+    body.rotation.y=angle;
+    shade.scale.set(h*.98,1,h*1.65);
+    shade.position.y=.009;
+    root.position.y=floor;
+    root.name=kind;root.visible=false;
+    root.add(body,shade);scene.add(root);
+    const mixer=new T.AnimationMixer(body);
+    const actions=Object.fromEntries([...clips].map(([key,clip])=>[key,mixer.clipAction(clip)]));
+    const period=14+((i+Math.abs(x))%7);
+    herd.push({root,mixer,actions,x,z,rx,rz,h,speed,phase,period,elapsed:0,
+     clock:(i*6.7+Math.abs(z)*.31)%period,graze:clips.has('Eating')});
+   }
   }
- });
+  data.herd=String(herd.length);
+  data.herdModels=String(++loaded);
+ }
+ for(const name of new Set(groups.map(g=>g[0]))){
+  populate(name).catch(err=>console.warn('Wildlife unavailable',name,err));
+ }
  return {
   update(time,player){
-   for(const member of herd){
-    const {root,neck,tail,legs,x,z,rx,rz,phase,kind}=member;
-    const orbit=time*(kind==='dog'?.068:.041)+phase;
-    const px=x+Math.sin(orbit)*rx,pz=z+Math.cos(orbit)*rz;
-    const ds=member.spawned?Math.hypot(px-root.position.x,pz-root.position.z):0;
-    member.spawned=true;
-    member.step=((member.step||0)+ds*(kind==='dog'?6.4:4.1)/root.scale.x)%(2*Math.PI);
-    root.position.set(px,.018,pz);
-    root.rotation.y=Math.atan2(Math.cos(orbit)*rx,-Math.sin(orbit)*rz);
-    root.visible=Math.hypot(player.x-px,player.z-pz)<340;
+   const dt=last===undefined?0:T.MathUtils.clamp(time-last,0,.2);
+   last=time;
+   for(const m of herd){
+    const {root,mixer,actions,x,z,rx,rz,period}=m;
+    m.clock=(m.clock+dt)%period;
+    const walking=m.clock<period*.59;
+    if(walking){
+     // Advance by arc length so a tight turn does not stall the gait.
+     const tangent=Math.hypot(rx*Math.cos(m.phase),rz*Math.sin(m.phase));
+     m.phase=(m.phase+dt*m.speed/tangent)%(2*Math.PI);
+    }
+    const s=Math.sin(m.phase),c=Math.cos(m.phase);
+    root.position.x=x+rx*s;root.position.z=z+rz*c;
+    const distance=Math.hypot(player.x-root.position.x,player.z-root.position.z);
+    root.visible=distance<(mobile?90:155);
     if(!root.visible)continue;
-    const stride=Math.sin(member.step+phase)*(kind==='dog'?.38:.28);
-    legs.forEach((leg,i)=>{leg.rotation.x=(i===0||i===3?1:-1)*stride;});
-    tail.rotation.z=Math.sin(time*3+phase)*.27;
-    neck.rotation.x=Math.sin(time*1.25+phase)*.07+(kind==='cow'?.6:kind==='dog'?.23:.3)*Math.max(0,Math.sin(time*.47+phase))**4;
-    neck.rotation.y=Math.sin(time*.95+phase)*.18;
+    root.rotation.y=Math.atan2(rx*c,-rz*s);
+    const key=walking?'Walk':m.graze?'Eating':'Idle';
+    if(m.key!==key){
+     if(m.key)actions[m.key].fadeOut(.32);
+     const next=actions[key].reset();
+     next.time=m.phase/(2*Math.PI)*next.getClip().duration;
+     if(walking)next.timeScale=T.MathUtils.clamp(m.speed*next.getClip().duration/(m.h*.88),.55,1.55);
+     if(m.key)next.fadeIn(.32);
+     next.play();m.key=key;
+    }
+    m.elapsed+=dt;
+    if(distance<39||m.elapsed>.095){
+     mixer.update(m.elapsed);m.elapsed=0;
+    }
    }
   },
  };
