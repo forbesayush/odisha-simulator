@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {human} from './stride.js';
 import {asset,blenderAsset,imported,label,point,yawAt,busStops,length} from './world.js';
-import {busMotion} from './driving.js';
+import {busMotion,wheelPose} from './driving.js';
 import {walkSpeed,runSpeed} from './exploration.js';
 const S=(c,extra={})=>new T.MeshStandardMaterial({color:c,roughness:.7,...extra});
 const G={box:new T.BoxGeometry(1,1,1),wheel:new T.CylinderGeometry(1,1,1,20),ball:new T.IcosahedronGeometry(1,1)};
@@ -69,17 +69,43 @@ function indicators(parent,x,y,front,rear,w){
    bulb.visible=false;lights.push({bulb,side});
   }
  }
- return signal=>{for(const {bulb,side} of lights)bulb.visible=signal===side;};
+ return signal=>{for(const {bulb,side} of lights)bulb.visible=signal===side||signal===2;};
 }
 // Keep steering in chassis space and roll around each wheel's local X axis.
+// An asymmetric pair of reflective rim strips makes rotation visible even
+// on untextured black tyres. They turn with the imported GLB axle.
 function axles(model){
- const wheels=[];
+ const wheels=[],name=model.userData.edition;
+ const widths={'road-bike':.089,ola:.056,urban:.109};
+ const accent=new T.MeshStandardMaterial({color:0xffbc48,roughness:.38,metalness:.42,emissive:0x422700});
  for(let i=0;i<4;i++){
   const part=model.getObjectByName('Axle'+i);
-  if(part)wheels.push({part,front:part.position.z>0});
+  if(!part)continue;
+  const {x,y:radius,z}=part.position;
+  wheels.push({part,x,z,radius});
+  if(widths[name]){
+   const mesh=new T.RingGeometry(radius*.66,radius*.72,16,1,.3,.96);
+   for(const sign of [-1,1]){
+    const strip=new T.Mesh(mesh,accent);
+    strip.rotation.y=sign*Math.PI/2;strip.position.x=sign*widths[name];part.add(strip);
+   }
+   // A second marker crosses the tread, visible from the chase camera.
+   const band=new T.Mesh(new T.CylinderGeometry(radius+.001,radius+.001,widths[name]*.72,5,1,true,.65,.115),accent);
+   band.rotation.z=Math.PI/2;part.add(band);
+  }
  }
- return (angle,roll)=>{
-  for(const {part,front} of wheels)part.rotation.set(roll,front?angle:0,0,'YXZ');
+ if(!wheels.length)return null;
+ const base=Math.max(...wheels.map(w=>w.z))-Math.min(...wheels.map(w=>w.z));
+ const frame=model.getObjectByName('Frame');
+ return state=>{
+  for(const {part,x,z,radius} of wheels){
+   const {roll,angle}=wheelPose(state,x,z,radius,base);
+   part.rotation.set(roll,angle,0,'YXZ');
+  }
+  if(frame&&widths[name]){
+   frame.rotation.x=state.pitch||0;
+   frame.position.y=-Math.abs(state.pitch||0)*.36;
+  }
  };
 }
 export function makeCar(scene){
@@ -172,8 +198,11 @@ export function makeCar(scene){
    shade.position.x=car.x;shade.position.z=car.z;shade.rotation.z=car.yaw;
    shell.rotation.x=T.MathUtils.damp(shell.rotation.x,-T.MathUtils.clamp(car.ax*.011,-.09,.09),5,dt);
    shell.rotation.z=T.MathUtils.damp(shell.rotation.z,T.MathUtils.clamp(car.cornering*.008,-.12,.12),5,dt);
-   if(roadWheels&&selected==='ghats-suv')roadWheels(car.steer,car.wheel*.89);
-   for(const {pivot,spin,z} of wheelset){pivot.rotation.y=z>0?car.steer:0;spin.rotation.x=car.wheel;}
+   if(roadWheels&&selected==='ghats-suv')roadWheels(car);
+   for(const {pivot,spin,z} of wheelset){
+     const p=wheelPose(car,pivot.position.x,z,.37,2.62);
+     pivot.rotation.y=p.angle;spin.rotation.x=p.roll;
+    }
   }
  };
 }
@@ -200,7 +229,7 @@ export function makeBus(scene){
  imported('city-bus','ama-city-bus').then(body=>{
   if(!body)return;
   if(body.userData.edition){
-   body.scale.set(1.29,1.18,1);
+   body.scale.set(1.29,1,1);
    busWheels=axles(body);entry=body.getObjectByName('Entry');closed=entry?.position.z;
    wheels.forEach(w=>w.pivot.visible=false);door.visible=false;
    front.position.set(0,2.64,4.81);front.scale.set(.84,.74,1);
@@ -227,6 +256,7 @@ export function makeBus(scene){
  let lane=-3.05;
  const stops=busStops.map(x=>x*length);
  let bus={distance:length*.073,stopIndex:0,dwell:0,speed:0},spin=0;
+ const busState={steer:0,frontTravel:0,rearTravel:0,yawTravel:0};
  const apply=dt=>{
   const t=bus.distance/length;
   const remaining=(stops[bus.stopIndex]-bus.distance+length)%length;
@@ -237,8 +267,14 @@ export function makeBus(scene){
   shade.position.x=p.x;shade.position.z=p.z;shade.rotation.z=root.rotation.y;
   door.position.z=T.MathUtils.damp(door.position.z,bus.dwell>.7?1.75:3.15,5,dt);
   if(entry)entry.position.z=T.MathUtils.damp(entry.position.z,closed-(bus.dwell>.7?.88:0),5,dt);
-  spin=(spin+bus.speed*dt/(busWheels?.46:.57))%(2*Math.PI);
-  busWheels?.(0,spin);
+  const delta=yawAt(t+4/length)-yawAt(t);
+  const curve=Math.atan2(Math.sin(delta),Math.cos(delta))/4;
+  const ds=bus.speed*dt;
+  busState.steer=Math.atan(curve*5.7);
+  busState.yawTravel+=ds*curve;busState.rearTravel+=ds;
+  busState.frontTravel+=ds*Math.hypot(1,curve*5.7);
+  spin=(spin+ds/.57)%(2*Math.PI);
+  busWheels?.(busState);
   wheels.forEach(w=>{w.spin.rotation.x=spin;});
  };
  apply(0);
@@ -401,7 +437,7 @@ export function makeTraveler(scene){
   bikeBody.forEach(part=>{part.visible=false;});
   if(model.userData.edition){
    bikeWheels=axles(model);
-   bikeFront.pivot.visible=bikeBack.pivot.visible=false;
+   bikeFront.pivot.visible=bikeBack.pivot.visible=!bikeWheels;
   }
   const plate=label('OD 13  7024',.247,.07);
   plate.position.set(0,.657,-1.063);plate.rotation.y=Math.PI;
@@ -494,11 +530,20 @@ export function makeTraveler(scene){
     chassis.rotation.z=-state.bank;
     riderRig.rotation.z=chassis.rotation.z;
     const seat=ridingBike?(bikeWheels?-.138:.08):active==='urban'?-.122:-.086;
-    if(ridingBike)bikeWheels?.(state.steer,state.wheel);
-    else rollers[active]?.(state.steer,state.wheel*(active==='ola'?1.16:1));
-    riderRig.position.set(seat*Math.sin(state.bank),seat*Math.cos(state.bank),ridingBike?.012:.045);
+    const rig=ridingBike?bikeWheels:rollers[active];
+    rig?.(state);
+    // Lower the rider with suspension compression, preserving seat offset.
+    riderRig.rotation.x=state.pitch||0;
+    riderRig.rotation.y=state.steer*.085;
+    const sink=Math.abs(state.pitch||0)*.36;
+    const radius=ridingBike?.33:active==='urban'?.25725:.2162;
+    chassis.position.y=riderRig.position.y=0;
+    const lift=radius*(1-Math.cos(state.bank))*.25;
+    chassis.position.y=lift;
+    riderRig.position.set(seat*Math.sin(state.bank),seat*Math.cos(state.bank)-sink+lift,ridingBike?.012:.045);
     steerWheel.pivot.rotation.y=state.steer;
-    steerWheel.spin.rotation.x=rearWheel.spin.rotation.x=state.wheel;
+    steerWheel.spin.rotation.x=state.frontTravel/(ridingBike?.34:.256);
+    rearWheel.spin.rotation.x=state.rearTravel/(ridingBike?.34:.245);
    }
   },
  };

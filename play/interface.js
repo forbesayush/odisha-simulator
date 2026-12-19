@@ -38,7 +38,7 @@ export const interfaceCopy={
 };
 const actions={W:'forward',S:'back',A:'steerLeft',D:'steerRight',E:'interact',V:'transport',C:'camera',H:'switchCharacter',R:'recover',F:'collect',B:'honk',G:'lights',P:'snap',Z:'signalLeft',X:'signalRight',Q:'focusMode',M:'journal',T:'forecast'};
 const letters=Object.keys(actions);
-const fixed={Space:['brake','sprint'],'1–4':['transport'],'I J K L':['orbitKeys'],'U O':['heightKeys']};
+const fixed={Y:['cruise'],N:['hazards'],'[':['behind'],']':['sideCam'],Shift:['gentle'],Space:['brake','sprint'],'1–4':['transport'],'I J K L':['orbitKeys'],'U O':['heightKeys']};
 export function interfacePanel({label,ui,loaded,save,open,climate,story,ride,changeRide,clock,setHour}){
  const journal=$('journal'),tabs=Array.from($('sections').children);
  const text=k=>label(ui[k]);

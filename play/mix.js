@@ -2,7 +2,7 @@
 // a single owner so a car leaving earshot releases both its panner and gain.
 export const defaults={master:82,music:44,traffic:68,ambience:70,effects:78,dialogue:90};
 export const levels={...defaults};
-const groups={},loops=new Map(),buffers=new Map(),pending=new Map(),failed=new Set();
+const groups={},loops=new Map(),buffers=new Map(),pending=new Map(),failed=new Map();
 let ac,main,lastUpdate=-1,previousDistance=new Map(),lastHorn=-30,lastAir=-8,lastBell=-90,theme='',trackRequest=0;
 const body=document.documentElement;
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -33,7 +33,7 @@ export const channel=id=>groups[id];
 async function decode(key){
  if(buffers.has(key))return buffers.get(key);
  if(pending.has(key))return pending.get(key);
- if(failed.has(key))return;
+ if((failed.get(key)||0)>ac.currentTime)return;
  const request=fetch('./assets/sound/'+key+'.ogg').then(r=>{
   if(!r.ok)throw Error(key);return r.arrayBuffer();
  }).then(data=>ac.decodeAudioData(data)).then(buffer=>{
@@ -43,7 +43,7 @@ async function decode(key){
    if(music.length>2)buffers.delete(music[0][0]);
   }
   return buffer;
- }).catch(()=>{failed.add(key);console.warn('Unavailable sound',key);}).finally(()=>pending.delete(key));
+ }).catch(()=>{failed.set(key,ac.currentTime+6);console.warn('Unavailable sound',key);}).finally(()=>pending.delete(key));
  pending.set(key,request);return request;
 }
 function source(buffer,group,pan,volume,rate,loop){
@@ -77,21 +77,22 @@ function loop(id,key,group,volume,rate=1,pan=0){
 }
 export function score(key,volume){
  if(!ac)return;
- if(key!==theme){
+ if(key!==theme&&!(failed.get(key)>ac.currentTime)){
   theme=key;const serial=++trackRequest;
   decode(key).then(b=>{
-   if(!b||serial!==trackRequest)return;
+   if(serial!==trackRequest)return;
+   if(!b){theme='';return;}
    end('music',.55);
    loops.set('music',{...source(b,'music',0,0,1,true),key});
    body.dataset.score=key;
   });
  }
- if(loops.has('music'))ramp(loops.get('music').g.gain,volume,.38);
+ if(loops.has('music'))ramp(loops.get('music').g.gain,volume,volume<.26?.06:.38);
 }
 export function driveMix({cars,bus,listener,camera,mode,scooterStyle,vehicle,riding,active,sand,wet,inside,hour,chapter,cinematic,speaking,menu,news,storm}){
  if(!ac||ac.currentTime-lastUpdate<.055)return;
  const now=ac.currentTime,dt=now-lastUpdate;lastUpdate=now;
- const quiet=news?.08:speaking?.29:1;
+ const quiet=news?.08:speaking?.16:1;
  const music=cinematic==='finale'?'finale':chapter||'home';
  score(music,quiet*(cinematic?.94:menu?.74:active?.53:.38));
  const outdoor=(active||cinematic)&&!inside&&!news;

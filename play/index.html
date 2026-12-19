@@ -13,6 +13,7 @@
 <title>Odisha • Roads of Home</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./interface.css">
+<link rel="stylesheet" href="./ride.css">
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}
 </script>
@@ -55,6 +56,16 @@
     <button id="wallet" class="card" type="button"></button>
     <div id="nearby" class="card" role="status" hidden></div>
     <div class="map card"><div class="maphead"><strong id="region"></strong><span id="clock">Dawn</span></div><canvas id="map" width="238" height="156" role="img" aria-label="Route map"></canvas></div>
+    <div id="rideBar" hidden>
+     <button id="rideMenu" aria-expanded="false" data-t="rideMenu"></button>
+     <span id="rideStatus"></span>
+     <div id="rideActions" hidden>
+      <button id="cruise" data-t="cruise"></button><button id="hazards" data-t="hazards"></button>
+      <button id="behind" data-t="behind"></button><button id="sideCam" data-t="sideCam"></button>
+      <button id="leftSignal" data-t="signalLeft"></button><button id="rightSignal" data-t="signalRight"></button>
+      <button id="beam" data-t="lights"></button><button id="tune" data-t="garage"></button>
+     </div>
+    </div>
     <div class="speed card"><span id="speed">000</span><div id="driveStats"><small>KM/H</small><strong id="gear">N</strong></div><small id="vehicle"></small><button id="switchCharacter" aria-keyshortcuts="H">Mousa</button></div>
     <section class="survival card" aria-label="Survival">
       <label><span data-t="food">Food</span><progress id="stat-food" max="100" value="100"></progress><span id="value-food">100%</span></label>
@@ -71,10 +82,17 @@
   </section>
   <aside class="cut" id="cut" hidden role="region" aria-labelledby="cutName">
     <header><span id="cutName"></span><button id="sceneSound" data-t="soundOff"></button><span id="sceneStep"></span></header>
+    <section id="sceneTools">
+     <button id="backLine" data-t="previous"></button>
+     <button id="listen" data-t="listen"></button>
+     <select id="sceneLang" aria-label="Dialogue language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="or">ଓଡ଼ିଆ</option></select>
+     <select id="pace" aria-label="Dialogue speed"><option value="0.8">0.8×</option><option value="1">1×</option><option value="1.2">1.2×</option></select>
+     <button id="captions" aria-label="Large subtitles">Aa</button>
+    </section>
     <div id="cutPanel">
       <div aria-live="polite" aria-atomic="true">
         <p id="speaker"></p>
-        <p id="dialogue"></p>
+        <p id="dialogue" tabindex="0"></p><div id="voiceStatus" role="status"></div>
       </div>
       <nav><button id="skip" data-t="skip">Skip</button><button id="autoScene">Auto</button><button id="next">Continue</button></nav>
     </div>
@@ -117,7 +135,7 @@
    </section>
    <section id="radio" hidden>
    <div class="mixerHead"><div><h3 data-t="mixer"></h3><small id="nowPlaying"></small></div><button id="mixPower" data-t="soundOff"></button></div>
-   <div id="mixer"></div>
+   <div id="mixer"></div><div class="garageRow"><button id="testVoice" data-t="previewVoice"></button><button id="fixVoice" data-t="enableVoice"></button></div>
    <div class="mixButtons"><button id="testMix" data-t="testMix"></button><button id="resetMix" data-t="resetMix"></button></div>
    <label><span data-t="voices">Voices</span><select id="voices">
     <option data-t="natural" value="device"></option><option data-t="field" value="field"></option><option data-t="legacy" value="classic"></option>
@@ -130,6 +148,20 @@
    <h3 data-t="transport"></h3><div class="four" id="chooseRide">
     <button data-ride="walk" data-t="walk"></button><button data-ride="scooter" data-t="scooter"></button><button data-ride="bike" data-t="bike"></button><button data-ride="car" data-t="car"></button>
    </div><h3 data-t="garage">Garage</h3>
+   <div id="rideSetup">
+    <div id="profiles" class="garageRow"><button data-profile="easy" data-t="easy"></button><button data-profile="tour" data-t="tour"></button><button data-profile="sport" data-t="sport"></button></div>
+    <div class="rideChoices">
+     <label><span data-t="limit"></span><select id="limit"><option value="0" data-t="noLimit"></option><option>30</option><option>50</option><option>80</option><option>100</option></select></label>
+     <label><span data-t="response"></span><input type="range" min="55" step="5" max="150" id="response"><output id="responsePct"></output></label>
+     <label><span data-t="zoom"></span><select id="chase"><option value="close" data-t="closeUp"></option><option value="normal" data-t="normal"></option><option value="wide" data-t="wide"></option></select></label>
+     <label><input type="checkbox" id="assist"><span data-t="assist"></span></label>
+     <label><input type="checkbox" id="cancelTurn"><span data-t="cancelTurn"></span></label>
+     <label><input type="checkbox" id="rainBeam"><span data-t="rainBeam"></span></label>
+     <label><input type="checkbox" id="telemetry"><span data-t="telemetry"></span></label>
+    </div>
+    <div id="rideRecords"></div>
+    <div class="garageRow"><button id="clearTrip" data-t="clearTrip"></button><button id="defaultRide" data-t="defaultRide"></button></div>
+   </div>
     <button id="quitSprint" hidden data-t="quit"></button><div class="garageRow"><button data-body="touring-car" data-t="hatch">City hatch</button><button data-body="ghats-suv" data-t="suv">Thar Roxx</button></div>
     <div class="garageRow" id="paints"></div>
     <div class="garageRow"><button data-scooter="ola">OLA Electric</button><button data-scooter="urban">Urban Scooty</button></div>
