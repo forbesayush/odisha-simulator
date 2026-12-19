@@ -91,7 +91,7 @@ function loadLine(key){
 export function preload(key){
  if(context&&enabled&&mode!=='field'&&key&&!document.hidden)loadLine(key).catch(()=>{});
 }
-export async function say(key,force=false,dialogue=null){
+export async function say(key,force=false,dialogue=null,voiceLanguage=language){
  if(!context||!key||!enabled||document.hidden||mode==='field'||!levels.master||!levels.dialogue)return;
  if(!force&&(speaking()||context.currentTime-last<9))return;
  stopVoice();const gen=generation;
@@ -126,7 +126,7 @@ export async function say(key,force=false,dialogue=null){
    const service=window.speechSynthesis;
    if(!service||!window.SpeechSynthesisUtterance)return false;
    const voices=service.getVoices().filter(v=>v.localService&&!/espeak|festival|flite/i.test(v.name));
-   const order=dialogue?[language]:language==='hi'?['hi','or']:['or','hi'];
+   const order=dialogue?[voiceLanguage]:language==='hi'?['hi','or']:['or','hi'];
    for(const code of order){
     const selected=voices.find(v=>v.lang.toLowerCase().split(/[-_]/)[0]===code);
     const line=dialogue?.[code]||lines[key]?.[code==='or'?0:1];

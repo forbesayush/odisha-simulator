@@ -33,8 +33,9 @@ try{
   'blender/scooty','blender/motorbike','blender/ama-city-bus'].map(id=>'assets/'+id+'.glb');
  for(const path of retired)await assert.rejects(readFile(join(directory,'browser','_game',path)),{code:'ENOENT'},path);
  console.log('Confirmed all eight retired vehicles are absent from the archive.');
+ if(verifyArt)await assert.rejects(readFile(join(directory,'browser','_game','assets/blender/officer.glb')),{code:'ENOENT'});
  const modelNames=['cow','deer','dog','mousa','mousi','wayfinding-sign'];
- if(verifyArt)modelNames.push('auto-rickshaw','ghats-suv','officer','touring-car','babu','mili','saroj','rina','lata','prakash',
+ if(verifyArt)modelNames.push('auto-rickshaw','ghats-suv','touring-car','babu','mili','saroj','rina','lata','prakash',
   'metro-taxi','coast-mpv','mukteswar','lingaraj','rajarani','pitha','coconuts','flowers','sun-hall','coastal-scenery','pipili-red','pipili-teal','provisions','homestead','workshop','tiled-roof');
  for(const name of modelNames){
   const response=await fetch(new URL('assets/blender/'+name+'.glb',game));
@@ -147,11 +148,12 @@ try{
   for(const name of ['metro-taxi','ghats-suv','coast-mpv','touring-car']){
    assert.equal(responses.get(new URL('assets/blender/'+name+'.glb',game).href),200);
   }
-  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.fleet==='ready'&&document.documentElement.dataset.officers==='8'&&document.documentElement.dataset.scooty==='ola'&&document.documentElement.dataset.collection==='10'&&document.documentElement.dataset.odia==='ready'")),'Missing coast models or Odia typeface');
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.fleet==='ready'&&document.documentElement.dataset.officers==='8'&&document.documentElement.dataset.scooty==='ola'&&document.documentElement.dataset.collection==='11'&&document.documentElement.dataset.odia==='ready'")),'Missing coast models or Odia typeface');
 
   const stems=[...chapterIds.flatMap(id=>['open','reply-mousa','reply-mousi','end','handoff'].map(k=>id+'-'+k)),'shore-last','finale-0','finale-1','finale-2'];
+  for(const id of ['wick','echo','thread'])for(let k=0;k<4;k++)stems.push('court-'+id+'-'+k);
   const speechFiles=stems.flatMap(key=>['or','en','hi'].map(code=>key+'-'+code));
-  assert.equal(speechFiles.length,102);
+  assert.equal(speechFiles.length,138);
   for(const voice of ['market','crossing','coast','kitchen',...speechFiles]){
    const sound=await fetch(new URL('assets/voices/'+voice+'.wav',game));
    assert.equal(sound.status,200,voice);
@@ -168,7 +170,7 @@ try{
  assert.equal(await evaluate(`document.getElementById('switchCharacter').click();
    document.getElementById('switchCharacter').textContent`),'Mousi');
  if(verifyArt){
-  for(const filename of ["road-bike","thar","city-bus","mousi","mousa","urban","ola","shrine0","shrine1","shrine2"]){
+  for(const filename of ["traffic-officer","road-bike","thar","city-bus","mousi","mousa","urban","ola","shrine0","shrine1","shrine2"]){
    const url=new URL('assets/collection/'+filename+'.glb',game).href;
    assert.equal(responses.get(url),200,filename);
   }
@@ -539,6 +541,13 @@ try{
   }))`,awaitPromise:true,returnByValue:true});
   assert.ok(rendered.result.value>16,'Night motorbike world rendered flat');
   await thumbnail('nightBike');
+  await evaluate("document.getElementById('journalToggle').click();document.getElementById('hindiTrack').click();document.querySelector('[data-id=wick] button').click()");
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.voice==='court-wick-0-hi'")),'Hindi temple intro');
+  await key('rawKeyDown','KeyW','w');await simulate(5100);await key('keyUp','KeyW','w');await simulate(300);
+  const climbed=await saveState();
+  assert.equal(await evaluate('document.documentElement.dataset.hall'),'mukteswar');
+  assert.ok(climbed.car[1]<-138.5,'stairs not climbed '+climbed.car);
+  await thumbnail('mandapa');
   console.log('Recovered a damaged save and tested night riding through reverse and braking.');
   console.log('Silk delivery, three purchases, a saved checkpoint, six market models and twenty rigged animals verified');
   for(const id of ['odiaNews','hindiNews']){

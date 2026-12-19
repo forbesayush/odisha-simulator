@@ -475,7 +475,9 @@ export function makeTraveler(scene){
    shade.scale.set(mode==='walk'?.57:1,mode==='walk'?.39:1,1);
    if(!visible)return;
    const walking=mode==='walk';
-   root.position.set(state.x,.055,state.z);root.rotation.y=state.yaw;
+   const floor=walking?(state.elevation||0):0;
+   root.position.set(state.x,.055+floor,state.z);root.rotation.y=state.yaw;
+   shade.position.y=.07+floor;
    shade.position.x=state.x;shade.position.z=state.z;shade.rotation.z=state.yaw;
    walker.visible=walking;scooter.visible=mode==='scooter';bike.visible=mode==='bike';
    riderRig.visible=!walking;
@@ -487,8 +489,8 @@ export function makeTraveler(scene){
      const group=walking?walker:riderRig;
      if(visual.model.parent!==group)group.add(visual.model);
      visual.model.visible=shown;
-     if(shown)visual.pose(state.wheel,Math.min(1,(state.gaitSpeed||0)/walkSpeed),
-      T.MathUtils.smoothstep(state.gaitSpeed||0,walkSpeed,runSpeed),!walking,mode==='bike'?'bike':active);
+     if(shown)visual.pose(state.wheel,T.MathUtils.smoothstep(state.gaitSpeed||0,.02,2.25),
+      T.MathUtils.smoothstep(state.gaitSpeed||0,walkSpeed,runSpeed),!walking,mode==='bike'?'bike':active,state.climbing||0,state.turnLean||0,state.clock||0);
     }
     names[id].position.set(0,2.05,0);names[id].visible=walking&&shown&&showName;
     riders[id].model.visible=shown&&!visual;

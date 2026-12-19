@@ -1,3 +1,5 @@
+import {hall,grove,templeWall} from './court.js';
+import {stations,tales} from './tales.js';
 import * as T from 'three';
 import {label,blenderAsset,imported} from './world.js';
 import {human} from './stride.js';
@@ -18,7 +20,7 @@ export const trailWords={
 };
 export const stalls=temples.map(t=>({...t,x:t.x+9,z:t.z+17}));
 export function setupCourts(scene,reserved){
- const groups=[];
+ const groups=[],trees=grove(scene,reserved);
  let count=0;
  for(const [i,t] of temples.entries()){
   const s=stalls[i],group=new T.Group();
@@ -26,11 +28,11 @@ export function setupCourts(scene,reserved){
   reserved.push({x:t.x,z:t.z+6,r:17,interior:true},
    {x:s.x,z:s.z,r:2.3,interior:true});
   const floats=[];
-  groups.push({group,floats});
+  groups.push({group,floats,update:hall(group,i)});
   const plate=label(t.name.or+' · '+t.name.en,6.8,1.13);
-  plate.position.set(0,3.42,10.74);group.add(plate);
+  plate.position.set(0,4.49,11.57);group.add(plate);
   const rail=new T.MeshStandardMaterial({color:0x543622});
-  for(const x of [-3.1,3.1]){
+  for(const x of [-3.8,3.8]){
    const post=new T.Mesh(new T.CylinderGeometry(.075,.09,3.8,8),rail);
    post.position.set(x,1.9,10.61);group.add(post);
   }
@@ -43,7 +45,7 @@ export function setupCourts(scene,reserved){
      new T.MeshStandardMaterial({color:big?0xac6846:0x257475}));
     model.position.y=big?7:.5;
    }else document.documentElement.dataset.courts=String(++count);
-   model.position.x=x;model.position.z=model.userData.edition?2:z;group.add(model);
+   model.position.x=x;model.position.z=x?z:-3.72;group.add(model);
   });
   stage(t.id,0,0);stage(s.shop,9,17);
   human(t.rig).then(rig=>{
@@ -53,18 +55,23 @@ export function setupCourts(scene,reserved){
   const floor=new T.Mesh(new T.PlaneGeometry(26,28),new T.MeshStandardMaterial({color:0xb18d66,roughness:.86}));
   floor.rotation.x=-Math.PI/2;floor.position.set(0,-.007,6);group.add(floor);
  }
- return (p,time,open)=>{
-  for(const {group,floats} of groups){
+ return (p,time,open,journey)=>{
+  trees(p);
+  for(const [i,{group,floats,update}] of groups.entries()){
    const d=group.position.distanceToSquared(p);
    group.visible=d<360**2;
+   if(d<95**2){
+    const t=tales[i],active=journey?.id===t.id;
+    update(time,active?stations[t.order[journey.stage]]:null,active?t.order.slice(0,journey.stage):journey?.done.includes(t.id)?t.order:[]);
+   }
    if(d<90**2)for(const rig of floats)rig.gesture(time,open,false,1);
   }
  };
 }
 export function courtBlocked(x,z,pad){
+ if(templeWall(x,z,pad))return true;
  for(const t of temples){
-  const dx=Math.abs(x-t.x),dz=z-t.z;
-  if(dx<7+pad&&dz> -5.5-pad&&dz<11.82+pad)return true;
+  const dz=z-t.z;
   if(Math.abs(x-t.x-9)<2.11+pad&&Math.abs(dz-17)<1.45+pad)return true;
  }
  return false;
