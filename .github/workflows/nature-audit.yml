@@ -53,6 +53,34 @@ jobs:
               clips = {clip['name'].split('|')[-1]: clip for clip in doc['animations']}
               doc['animations'] = [clips[k] for k in ('Walk', 'Idle', 'Eating')]
               assert doc['skins'] and {'Head', 'Tail1'} <= {n.get('name') for n in doc['nodes']}
+              # Many FBX exports repeat the same translation/scale every frame.
+              # Keep both endpoints so the length and resting transform stay intact.
+              for clip in doc['animations']:
+                  for sampler in clip['samplers']:
+                      acc = doc['accessors'][sampler['output']]
+                      view = doc['bufferViews'][acc['bufferView']]
+                      if (acc['count'] < 3 or acc['componentType'] != 5126 or
+                              sampler.get('interpolation', 'LINEAR') != 'LINEAR' or
+                              view.get('byteStride') or acc.get('byteOffset', 0)):
+                          continue
+                      width = {'VEC3': 3, 'VEC4': 4}[acc['type']]
+                      if view['byteLength'] != 4 * width * acc['count']:
+                          continue
+                      start = 28 + size + view.get('byteOffset', 0)
+                      values = struct.unpack_from('<' + str(width*acc['count']) + 'f', blob, start)
+                      if all(abs(v - values[i % width]) < 1e-7 for i,v in enumerate(values)):
+                          # A single value holds for the full clip. Share the same time buffer.
+                          times = dict(doc['accessors'][sampler['input']])
+                          times['count'] = 1
+                          times['max'] = times['min']
+                          sampler['input'] = len(doc['accessors'])
+                          doc['accessors'].append(times)
+                          single = dict(acc, count=1, bufferView=len(doc['bufferViews']))
+                          single.pop('min', None)
+                          single.pop('max', None)
+                          doc['bufferViews'].append(dict(view, byteLength=4*width))
+                          sampler['output'] = len(doc['accessors'])
+                          doc['accessors'].append(single)
               refs = []
               for mesh in doc['meshes']:
                   for part in mesh['primitives']:
