@@ -161,8 +161,8 @@ try{
    assert.equal(responses.get(url),200,filename);
   }
  }
- for(const filename of ['cow','deer','dog']){
-  const url=new URL('assets/blender/'+filename+'.glb',game).href;
+ for(const filename of ['Cow','Bull','Deer','Stag','Horse','ShibaInu','CommonTree_1','CommonTree_3','CommonTree_5','PalmTree_1','PalmTree_2','PalmTree_3','PalmTree_4','Willow_3','Willow_4']){
+  const url=new URL('assets/nature/'+filename+'.glb',game).href;
   assert.ok(await retry(()=>responses.get(url)===200),'The game did not load '+filename);
  }
  assert.equal(responses.get(new URL('survival_core.wasm',game).href),200);
@@ -463,7 +463,7 @@ try{
    await simulate(520);await thumbnail(key);
    const outing=await saveState();assert.equal(outing.mode,'walk');assert.equal(outing.finaleComplete,true);
    if(key==='deerGrove'||key==='pasture'){
-    const [x,z]=key==='deerGrove'?[-172,208]:[-349,91];
+    const [x,z]=key==='deerGrove'?[-172,199]:[-349,91];
     assert.ok(Math.hypot(outing.car[0]-x,outing.car[1]-z)<6,'Outing failed '+key);
    }
    if(key==='paddies')assert.equal(await evaluate("document.getElementById('region').textContent"),'Rice fields');

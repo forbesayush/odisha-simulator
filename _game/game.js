@@ -896,7 +896,7 @@ function outing(x,z,yaw){
  journal.close();held.clear();vehicle=pos;view=0;indicator=0;resetCamera=true;
  begin();save();
 }
-$('deerGrove').onclick=()=>outing(-172,208,0);
+$('deerGrove').onclick=()=>outing(-172,199,0);
 $('pasture').onclick=()=>outing(-349,91,0);
 $('paddies').onclick=()=>outing(-368,54,.93);
 $('fishing').onclick=()=>outing(525,102,1.05);

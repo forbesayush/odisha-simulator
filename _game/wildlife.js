@@ -9,9 +9,9 @@ const groups=[
  ['Cow',-361,60,2,2.4,1.1,1.58,.65],
  ['Cow',-361,99,3,9,3,1.58,.69],
  ['Bull',-349,98,1,3,2,1.66,.72],
- ['Deer',-172,217,5,8,4,1.36,.91],
- ['Stag',-168,224,2,5,1.8,1.91,.97],
- ['ShibaInu',-107,-118,2,6,2,.64,.89],
+ ['Deer',-172,208,5,8,4,1.36,.91],
+ ['Stag',-168,215,2,5,1.8,1.91,.97],
+ ['ShibaInu',-107,-116,2,6,2,.64,.89],
  ['ShibaInu',50,54,2,6,1.4,.62,.81],
  ['ShibaInu',atMarket.x,atMarket.z,1,1.1,.6,.67,.73],
  ['Horse',-338,104,2,5,2,2.12,1.1],
@@ -64,13 +64,13 @@ export function makeWildlife(scene){
    for(let i=0;i<count;i++){
     const root=new T.Group(),body=instance(src),shade=shadow.clone();
     const phase=i*2*Math.PI/count,scale=h*(.94+.045*(i%3))/height;
-    const field=z===60;
+    const floor=z===60 ? .021 : z===54 ? .035 : -.079;
     body.scale.multiplyScalar(scale);
     body.position.y=-bounds.min.y*scale;
     body.rotation.y=angle;
     shade.scale.set(h*.98,1,h*1.65);
     shade.position.y=.009;
-    root.position.y=field ? .021 : -.079;
+    root.position.y=floor;
     root.name=kind;root.visible=false;
     root.add(body,shade);scene.add(root);
     const mixer=new T.AnimationMixer(body);

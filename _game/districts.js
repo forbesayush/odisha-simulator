@@ -180,7 +180,7 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
  }
 
  // Woodland fringes leave the centre of each grazing area open.
- for(const [cx,cz,rx,rz,count] of [[-172,218,16,13,19],[-349,102,26,13,16],[-260,372,23,16,12]]){
+ for(const [cx,cz,rx,rz,count] of [[-172,209,16,13,19],[-349,102,26,13,16],[-260,372,23,16,12]]){
   for(let i=0;i<count;i++){
    const a=i*tau/count,site={x:cx+Math.sin(a)*rx,z:cz+Math.cos(a)*rz};
    if(!clear(site,2.7)||Math.abs(site.x-cx)<6&&site.z<cz)continue;
