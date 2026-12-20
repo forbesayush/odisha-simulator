@@ -106,8 +106,8 @@ for(const i of [1,2,3,4,5,6]){
  await act('pause');await act('back');
 }
 // Exercise the real DOM, checkpoint persistence and both locks at accelerated time.
-const playThrough=async()=>{
- const {escapeRoute}=await import('./hollow.js'),{barricades,tasks}=await import('./hollow-route.js');
+const playThrough=async(jungle=false)=>{
+ const {escapeRoute}=await import('./hollow.js'),{barricades,tasks,logs}=await import('./hollow-route.js');
  const shell=document.createElement('div'),api={text:t=>t.en,hero:()=>'mousi',autoAudio(){},audio:()=>null};
  const r=escapeRoute(shell,api,()=>{},()=>false);
  const press=(code,type='keydown')=>r.press({code,type,key:code.slice(-1),preventDefault(){},stopImmediatePropagation(){},target:shell});
@@ -117,16 +117,20 @@ const playThrough=async()=>{
  const report=[];
  const slot='odisha-hollow-1',prior=localStorage.getItem(slot);
  try{
-  r.open();click('start');press('KeyW');press('ShiftLeft');
+  let finish=false,next=false,saves=[],hunts=0,danger=false;
+  const story={read:()=>0,write:i=>saves.push(i),finish:()=>finish=true,next:()=>next=true};
+  r.open(jungle,jungle?story:null);click('start');press('KeyW');press('ShiftLeft');
   let lane=0;
   for(let tick=0;tick<7500;tick++){
    frame();
    if(data.road==='caught')throw Error('Caught at '+data.metres);
    if(data.road==='won')break;
    const d=Number(data.metres),step=Number(data.checkpoint),[end,x]=tasks[step];
+   if(jungle&&logs.some(x=>x>d&&x-d<=4))press('Space');
+   if(shell.querySelector('#hrThreat').textContent){if(!danger)hunts++;danger=true}else danger=false;
    if(shell.querySelector('#hrThreat').textContent.includes('Behind')&&parseInt(shell.querySelector('#hrThreat').textContent.split('·')[1])<8)press('KeyQ');
    const block=barricades.find(o=>o.d>d-3&&o.d-d<13);
-   let goal=block?-block.side:Math.sign(x)||-1;
+   let goal=block?-block.side:jungle?-1:Math.sign(x)||-1;
    if(step===6&&d>=1490)goal=0;
    if(goal!==lane){
     press('KeyD','keyup');press('KeyA','keyup');
@@ -138,7 +142,7 @@ const playThrough=async()=>{
     }
     lane=goal;
    }
-   if(d===end){
+   if(d===end&&(!jungle||step===6)){
     press('KeyE');
     if(data.road==='lock'){
      press('Digit2');press('KeyR');
@@ -151,10 +155,14 @@ const playThrough=async()=>{
    }
   }
   if(data.road!=='won')throw Error('Failed at '+data.metres+' '+JSON.stringify(report));
+  if(jungle){click('next');return {finish,next,saves,hunts,d:Number(data.metres)}}
   return report;
  }finally{if(prior===null)localStorage.removeItem(slot);else localStorage.setItem(slot,prior)}
 };
 console.log('checkpoints',JSON.stringify(await run('('+playThrough.toString()+')()')));
+const chase=await run('('+playThrough.toString()+')(true)');
+console.log('Jungle finish',JSON.stringify(chase));
+assert.deepEqual(chase,{finish:true,next:true,saves:[0,1,2,3,4,5,6],hunts:6,d:1500});
 // Resume an old Platform Two save that used to point at the locker.
 await nc("back");
 await run(`(()=>{
