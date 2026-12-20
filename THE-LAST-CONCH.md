@@ -2,6 +2,14 @@
 
 An optional ghost story for [Odisha · Roads of Home](https://odisha-survival.vercel.app/). Choose **The Last Conch** on the title screen or in **Journal → Trips**. Pick Story for a first look, Chase for the full pursuit, or unlock Midnight by finishing once. The street, architecture and events are imagined. The temple approach is a place of refuge. The shadow belongs to the fictional story.
 
+## The last passenger
+
+![The seated villager offers a red thread](docs/last-passenger.jpg)
+
+When the opening scene ends, look to your left. Press **E** or tap **Use** to hear the seated villager’s clue. If you start at Mohini, he waits beside the platform entrance instead. You can walk away and continue the story.
+
+Choose **Tie the thread** to escape one capture in Chase or Midnight. The thread snaps and gives you five seconds to get away. Its state survives a reload. You can only take it once per run. In Story mode there is no capture.
+
 ## Mohini and the return ticket
 
 ![Mohini turns towards the player between two trains on Platform Two](docs/mohini.jpg)
