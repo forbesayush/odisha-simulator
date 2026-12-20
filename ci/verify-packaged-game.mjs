@@ -588,7 +588,7 @@ try{
   console.log('Verified night market, Hindi prologue and return to the temple story.');
   const seedNight=await call('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('odisha-roads-of-home-v1',JSON.stringify({nightRecord:{run:{difficulty:0,lights:3,wards:0,radio:true,bell:true,rescue:false,items:[],seconds:42,caught:0,pulses:0,marker:'bell'}}}));window.afterBell=true;`});
   await call('Page.reload');
-  assert.ok(await retry(()=>evaluate("window.afterBell&&document.documentElement.dataset.game==='ready'")));
+  assert.ok(await retry(()=>evaluate("window.afterBell&&document.documentElement?.dataset.game==='ready'")));
   await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:seedNight.identifier});
   await evaluate("document.getElementById('nightStart').click()");
   await nightButton('resume');
