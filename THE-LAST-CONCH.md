@@ -237,6 +237,6 @@ Captured in Chrome with touch emulation. The player uses the [licensed character
 
 ## Checks
 
-Run `node ci/hollow-route.mjs` for both 1.5 km routes at 30, 60 and 120 simulated FPS. The Hollow Road browser test launches Chrome with the packaged assets, measures the effects output, checks the saved station transition and plays through the puzzle route.
+Run `node ci/hollow-route.mjs` for both 1.5 km routes at 30, 60 and 120 simulated FPS. The Hollow Road browser test launches Chrome with the packaged assets, measures the effects output, checks the saved station transition and plays both routes to the temple, including the six hunts and the campaign continuation control.
 
 Run `node ci/check-conch.mjs` for the chapter rules. The packaged Chromium test in `ci/verify-packaged-game.mjs` also checks the voice assets, launches the night chapter and verifies return to the previous mission. The build creates the voice clips with eSpeak NG. The chapter uses the existing licensed playable figures and an original Three.js scene.
