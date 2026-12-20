@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {record,spawn,goal,targets,action,puzzle,tool,point,tick,finish,protectedAt,nearby} from '../_game/conch.js';
+import {ritual,pattern,record,spawn,goal,targets,action,puzzle,tool,point,tick,finish,protectedAt,nearby} from '../_game/conch.js';
 const data=record(),account={cash:250};
 const go=(p,id)=>{const [,x,z]=point(id);Object.assign(p,{x,z});assert.equal(nearby(p)?.[0],id);return action(p);};
 const frames=(p,n,x=0,z=0,run=false,sneak=false)=>{for(let i=0;i<n;i++)tick(p,1/60,{x,z,run,sneak});};
@@ -18,6 +18,20 @@ for(const mode of [0,1,2]){
  go(p,other);assert.equal(goal(p)[0],'bell');
  go(p,'bell');assert.equal(puzzle(p,1),'note');assert.equal(puzzle(p,2),'wrong');assert.equal(p.index,0);
  for(const k of [1,3,2])puzzle(p,k);
+ assert.equal(goal(p)[0],'petals');
+ const old=JSON.parse(JSON.stringify(data));delete old.run.wards;
+ assert.equal(record(old).run.wards,0);
+ assert.equal(go(p,'petals'),'petals');
+ assert.equal(ritual(p,4),'miss');assert.equal(p.index,0);
+ for(const n of pattern)ritual(p,n);
+ assert.equal(p.r.wards,1);
+ const saved=spawn(record(JSON.parse(JSON.stringify(data))));
+ assert.equal(saved.z,16.8);assert.equal(goal(saved)[0],'water');
+ go(p,'water');for(const n of [1,2,3,2,1,2])ritual(p,n);
+ assert.equal(p.pots[0],4);assert.equal(p.r.wards,2);
+ go(p,'flame');assert.equal(ritual(p,1),'miss');
+ for(let n=0;n<3;n++){if(mode)p.beat=0;ritual(p,1,mode===0);}
+ assert.equal(p.r.wards,3);assert.equal(p.r.marker,'flame');
  assert.equal(goal(p)[0],'gate');
  if(mode){
   for(const k of ['note1','note2','note3'])go(p,k);

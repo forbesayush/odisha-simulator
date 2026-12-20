@@ -107,3 +107,26 @@ body.nightActive>main,body.nightActive>header{display:none!important}
  .ncPanel .ncChoices{margin:12px 0}
  .ncPanel h2{margin:.2em 0}
 }
+
+#conch:is([data-stage=flame],[data-stage=petals],[data-stage=water]) .ncPanel{width:min(412px,100%);background:radial-gradient(circle at top left,#432628cc,#130f19f5 68%);border-color:#d7a67473;padding:clamp(16px,3.2vh,30px)}
+#conch:is([data-stage=flame],[data-stage=petals],[data-stage=water]) h2{font-size:clamp(26px,4.2vh,40px);margin:10px 0}
+#conch #wardState{text-align:center;min-height:24px;font-weight:700;color:#ffd686}
+#conch .lotus{width:184px;height:184px;border-radius:50%;position:relative;margin:18px auto;border:1px solid #d8955266;outline:1px dashed #ca8c4566;outline-offset:6px;background:repeating-conic-gradient(from 15deg,#ac502844 0deg 15deg,#130c1500 15deg 30deg)}
+.lotus:before{content:'✽';font:82px/1 Georgia;color:#f08d46;position:absolute;inset:0;display:grid;place-items:center}
+#conch .lotus button{position:absolute;border-radius:50%;border:1px solid #c29065aa;top:50%;left:50%;width:43px;height:43px;transform:translate(-50%,-50%) rotate(calc(var(--i)*60deg)) translateY(-69px) rotate(calc(var(--i)*-60deg));background:#38222c;color:#ffefdc}
+#conch .lotus button[aria-pressed=true]{background:#ffbd54;color:#1f161c;box-shadow:0 0 20px #ffae5188}
+#conch .lotus button.lit{opacity:1;background:#a53219;color:#fff1b3}
+.vessels{display:flex;justify-content:center;gap:36px;align-items:end;padding:12px 0 18px}
+.vessels b{display:grid;place-items:center;height:96px;width:104px;border:4px double #f6bc68;border-radius:44% 44% 33% 33%;background:linear-gradient(to top,#318899 var(--water),#402720 var(--water));position:relative;text-shadow:0 1px 5px #000}
+.vessels b+b{height:72px;width:80px}
+.vessels b:before{content:'';position:absolute;top:-8px;width:52%;height:9px;border-radius:4px;background:#d3954e}
+.potKeys{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lampDial{text-align:center}
+#wick{font:36px/1.3 Georgia;letter-spacing:.33em;color:#ffc577}
+.breeze{position:relative;margin:22px 4px;height:12px;border-radius:10px;background:linear-gradient(90deg,#553c40 25.9%,#ffb352 26% 74%,#553c40 74.1%)}
+.breeze i{position:absolute;width:6px;height:26px;top:-7px;background:white;border-radius:6px;transform:translateX(-50%)}
+.breeze i.ready{box-shadow:0 0 14px #ffc971}
+@media(max-width:700px) and (orientation:portrait){
+ #conch:is([data-stage=flame],[data-stage=petals],[data-stage=water]) .ncVeil{align-items:flex-end;background:linear-gradient(transparent 10%,#0e0c16ad 74%);padding:3vw}
+ #conch:is([data-stage=flame],[data-stage=petals],[data-stage=water]) .ncPanel{margin:auto auto 0;max-height:78dvh}
+}

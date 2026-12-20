@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {decorate} from './lanes.js';
+import {rites} from './conch.js';
 import {human} from './stride.js';
 import {places,blocks,targets,point,goal} from './conch.js';
 
@@ -114,7 +116,7 @@ export function nightWorld(){
  }
  const posts={};
  for(const [id,x,z] of places){
-  if(id==='gate')continue;
+  if(id==='gate'||rites.includes(id))continue;
   if(id.startsWith('hide')){
    box(0x0d3e45,x,1,z,1.9,2,.24);box(0x277c73,x,2,z,2.1,.15,1.48);
    for(let i=-2;i<=2;i++)box(0x397867,x+.37*i,1,z+.15,.05,2,.055);
@@ -166,6 +168,7 @@ export function nightWorld(){
   const root=new T.Group();scene.add(root);cast[name]={root,feet:pool(0x030816,.56,.46,.31)};
   human(name).then(body=>{if(body){cast[name].body=body;root.add(body.model);}});
  }
+ const details=decorate(scene,shade);
  const halo=new T.Mesh(new T.RingGeometry(.965,1,96),material(0xffd56a,true));
  halo.rotation.x=-Math.PI/2;halo.position.set(0,.046,1);scene.add(halo);
  const marker=new T.Mesh(new T.RingGeometry(.69,.78,48),material(cream,true));
@@ -196,29 +199,35 @@ export function nightWorld(){
    ring.material.color.set(lit?0x72ffd2:0xffb049);ring.scale.setScalar(lit?3.35:1.36);
   }
   const [,gx,gz]=goal(p);marker.position.set(gx,.055,gz);
-  halo.visible=r.bell;
+  halo.visible=r.wards===3;
   halo.scale.setScalar(4.4+.16*Math.sin(t*2));
-  beacon.intensity=r.bell?365:185;
+  beacon.intensity=r.wards===3?365:185;
   marker.scale.setScalar(1.4+Math.sin(3*t)*.12);marker.visible=!won;
   ripple.visible=p.stun>2.9;ripple.scale.setScalar((4-p.stun)*7);ripple.position.set(x,.075,z);
   if(lastRun!==p){lastRun=p;follower.set(x+.94,0,z+1);}
+  const altar=details(p,t,calm,won);
   const mate=r.rescue;
   follower.lerp(new T.Vector3(x+(x>7?-1.24:1.24),0,z+(p.ward?-.25:.48)),.16);
   for(const [name,{root,body,feet}] of Object.entries(cast)){
    const main=name===hero;
-   root.visible=main?!p.hidden:!!mate&&!p.hidden||!mate&&r.bell&&!won;
+   root.visible=altar?false:main?!p.hidden:!!mate&&!p.hidden||!mate&&r.bell&&!won;
    if(main)root.position.set(x,0,z);else if(mate)root.position.copy(follower);else root.position.set(-7.2,0,12);
    root.rotation.y=main||mate?p.yaw:0;
    body?.pose(p.phase,main||mate?Math.min(1,p.speed*.52):0,p.running?1:0,false,'',0,0,t);
    feet.visible=root.visible;feet.position.set(root.position.x,.041,root.position.z);
   }
-  shade.visible=!won&&((r.radio&&r.difficulty>0&&!p.ward)||shot>0);
+  shade.visible=!won&&!altar&&((r.radio&&r.difficulty>0&&!p.ward)||shot>0);
   if(shot>0)shade.position.set((shot-2.45)*4,.12,51);
   else if(dip>.01)shade.position.set((p.blackout-1.4)*4,.13,43);
   else shade.position.set(s.x,.1+.1*Math.sin(t*3),s.z);
   shade.rotation.y=shot?0:Math.atan2(x-s.x,z-s.z);
   tails.forEach((o,i)=>o.rotation.z=.26*Math.sin(t*3+i));
-  if(shot>0&&!calm){
+  if(altar){
+   const portrait=ratio<.93;
+   camera.position.set(altar.x+.28,1.67,altar.z+(portrait?2.19:1.77));
+   camera.lookAt(altar.x+(portrait?0:-.68),portrait?.24:.93,altar.z);
+   marker.visible=false;
+  }else if(shot>0&&!calm){
    if(shot<1.85){camera.position.set(6-shot*3,6.5,19+shot*2);camera.lookAt(0,12,-11);}
    else{camera.position.set(-1.32,1.5,59.4);camera.lookAt(0,1.5,52);}
   }else if(won){

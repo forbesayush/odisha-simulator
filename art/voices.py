@@ -48,13 +48,13 @@ for(const [i,s] of stories.entries()){
 clips['shore-last']=[lastBag,true];
 [...finaleLines,lanternLit].forEach((line,i)=>clips['finale-'+i]=[line,false]);
 for(const tale of tales)tale.lines.forEach((line,i)=>clips['court-'+tale.id+'-'+i]=[line,tale.id!=='echo']);
-for(const [key,line] of Object.entries(lines))clips['conch-'+key]=[line,['signal','rescue','safe','home'].includes(key)];
+for(const [key,line] of Object.entries(lines))clips['conch-'+key]=[line,['signal','rescue','safe','home','petals','water','flame'].includes(key)];
 console.log(JSON.stringify(clips));
 """
 clips=json.loads(subprocess.check_output(['node','--input-type=module'],input=source.encode()))
 for key,(line,female) in clips.items():
     for lang in ['hi','or','en']:
         render(key+'-'+lang,[(lang,line[lang])],female)
-assert len(clips)==56
+assert len(clips)==62
 Path('line.wav').unlink()
 print('Rendered',len(list(directory.glob('*.wav'))),'voice tracks')

@@ -1,10 +1,16 @@
 const l=(en,hi,or)=>({en,hi,or});
 export const lines={
+ petals:l('The wind stole the chalk lines. Join the six petals, starting with the gold one.','हवा ने रेखाएँ मिटा दीं। सुनहरी पंखुड़ी से शुरू करके छह पंखुड़ियाँ जोड़ो।','ପବନ ଗାର ଲିଭାଇ ଦେଲା। ସୁନେଲି ପାଖୁଡ଼ାରୁ ଆରମ୍ଭ କରି ଛଅଟି ପାଖୁଡ଼ା ଯୋଡ଼।'),
+ water:l('Two brass pots. Leave four measures in the large one. Don’t look into the water.','दो पीतल के घड़े हैं। बड़े में चार माप पानी रखो। पानी में मत झाँकना।','ଦୁଇଟି ପିତଳ ଗରା। ବଡ଼ ଗରାରେ ଚାରି ମାପ ପାଣି ରଖ। ପାଣିକୁ ଅନାଇବନି।'),
+ flame:l('Three gusts before dawn. Shield the lamp when the needle reaches the centre.','सुबह से पहले हवा के तीन झोंके आएँगे। सुई बीच में आए तो दीया बचाना।','ଭୋର ଆଗରୁ ତିନି ଥର ପବନ ବହିବ। କଣ୍ଟା ମଝିରେ ଥିଲେ ଦୀପକୁ ଘୋଡ଼ାଇ ରଖ।'),
+ woven:l('The flowers are still. Listen. There are anklets by the brass pots.','फूल थम गए। सुनो, घड़ों के पास पायल बज रही है।','ଫୁଲ ଥିର ହେଲା। ଶୁଣ, ଗରା ପାଖରେ ପାଉଁଜି ବାଜୁଛି।'),
+ filled:l('I saw my face in the water. It was smiling before I was. Find the lamp.','पानी में अपना चेहरा दिखा। मुझसे पहले वो मुस्कुराया। दीया ढूँढो।','ପାଣିରେ ମୋ ମୁହଁ ଦିଶିଲା। ମୋ ଆଗରୁ ସେ ହସିଲା। ଦୀପ ଖୋଜ।'),
+ lit:l('The lamp held. Follow the petals to the light of Jagannath Temple.','दीया जलता रहा। फूलों के रास्ते जगन्नाथ मंदिर की रोशनी तक चलो।','ଦୀପ ଜଳିଲା। ଫୁଲ ବାଟେ ଜଗନ୍ନାଥ ମନ୍ଦିର ଆଲୁଅକୁ ଯାଅ।'),
  intro:l('Puri. The last bus left empty. Then my radio spoke in my own voice.','पुरी की आखिरी बस खाली गई। फिर रेडियो पर मुझे अपनी ही आवाज़ सुनाई दी।','ପୁରୀର ଶେଷ ବସ୍ ଖାଲି ଗଲା। ତା ପରେ ରେଡିଓରେ ମୋ ନିଜ ସ୍ୱର ଶୁଭିଲା।'),
  signal:l('Don’t answer it. Light both lamps. I’ll wait at the blue shutters.','उसे जवाब मत देना। दोनों दीये जला दो। मैं नीले शटर के पास हूँ।','ତାକୁ ଉତ୍ତର ଦିଅନି। ଦୁଇଟି ଦୀପ ଜାଳ। ମୁଁ ନୀଳ ସଟର ପାଖରେ ଅଛି।'),
  west:l('The western lamp is lit. Stay in its light to catch your breath.','पश्चिम का दीया जल गया। रोशनी में रुककर साँस ले लो।','ପଶ୍ଚିମ ଦୀପ ଜଳିଲା। ଆଲୁଅରେ ଟିକେ ବିଶ୍ରାମ ନିଅ।'),
  east:l('The eastern lamp is lit. Those footsteps stopped when I stopped.','पूरब का दीया जल गया। मेरे रुकते ही पीछे की आहट भी रुक गई।','ପୂର୍ବ ଦୀପ ଜଳିଲା। ମୁଁ ଅଟକିବା ମାତ୍ରେ ପଛର ପାଦଶବ୍ଦ ବି ଅଟକିଗଲା।'),
- ring:l('Run to the light of Jagannath Temple. Someone is calling from the left.','जगन्नाथ मंदिर की रोशनी की तरफ़ दौड़ो। बाईं ओर से कोई पुकार रहा है।','ଜଗନ୍ନାଥ ମନ୍ଦିର ଆଲୁଅ ଆଡ଼କୁ ଦୌଡ଼। ବାମ ପଟୁ କିଏ ଡାକୁଛି।'),
+ ring:l('The bells have woken the masked one. Complete the three wards before the gate.','घंटियों से मुखौटे वाला जाग गया। द्वार से पहले तीन रक्षा चिह्न पूरे करो।','ଘଣ୍ଟି ଶୁଣି ମୁଖାଧାରୀ ଜାଗିଲା। ଦ୍ୱାର ଆଗରୁ ତିନିଟି ରକ୍ଷା ଚିହ୍ନ ପୂରା କର।'),
  rescue:l('I knew you’d come back. We’ll make it together.','मुझे पता था तुम लौटोगे। अब साथ चलेंगे।','ମୁଁ ଜାଣିଥିଲି ତୁମେ ଫେରିବ। ଏବେ ଏକାଠି ଯିବା।'),
  safe:l('The shadow cannot follow us into this light. We are safe here.','इस रोशनी में परछाई नहीं आ सकती। यहाँ हम सुरक्षित हैं।','ଏ ଆଲୁଅରେ ଛାଇ ଆସି ପାରିବନି। ଏଠି ଆମେ ସୁରକ୍ଷିତ।'),
  home:l('At dawn two cups of tea were waiting. Neither of us touched the radio.','सुबह दो प्याली चाय रखी थी। हम दोनों ने रेडियो को हाथ तक नहीं लगाया।','ସକାଳେ ଦୁଇ କପ୍ ଚା ଥିଲା। ଆମେ କେହି ରେଡିଓ ଛୁଇଁଲୁନି।'),
@@ -12,6 +18,15 @@ export const lines={
  caught:l('That was not your friend. Go back to the last light.','वो तुम्हारा साथी नहीं था। पिछली रोशनी तक लौट जाओ।','ସେ ତୁମ ସାଥୀ ନଥିଲା। ପଛ ଆଲୁଅ ପାଖକୁ ଫେରିଯାଅ।')
 };
 export const copy={
+ petals:l('The flower path','फूलों का रास्ता','ଫୁଲର ବାଟ'),water:l('The brass vessels','पीतल के घड़े','ପିତଳ ଗରା'),flame:l('The last diya','आखिरी दीया','ଶେଷ ଦୀପ'),
+ draw:l('Connect the gold petals in order.','सुनहरी पंखुड़ियाँ क्रम से जोड़ें।','ସୁନେଲି ପାଖୁଡ଼ା କ୍ରମରେ ଯୋଡ଼ନ୍ତୁ।'),
+ measure:l('Leave 4 in the big pot. Pour until the small pot fills or the big pot empties.','बड़े घड़े में 4 रखें। छोटा भरने या बड़ा खाली होने तक पानी डालें।','ବଡ଼ ଗରାରେ ୪ ରଖନ୍ତୁ। ଛୋଟ ଗରା ଭରିବା ବା ବଡ଼ଟି ଖାଲି ହେବା ଯାଏ ଢାଳନ୍ତୁ।'),
+ fill:l('Fill big','बड़ा भरें','ବଡ଼ଟି ଭରନ୍ତୁ'),pour:l('Pour','उड़ेलें','ଢାଳନ୍ତୁ'),emptyPot:l('Empty small','छोटा खाली करें','ଛୋଟଟି ଖାଲି କରନ୍ତୁ'),
+ resetPot:l('Reset','फिर से','ପୁଣି ଥରେ'),shield:l('Shield flame','दीया बचाएँ','ଦୀପ ରକ୍ଷା କରନ୍ତୁ'),
+ steady:l('Press three times in the gold zone.','सुनहरे हिस्से में तीन बार दबाएँ।','ସୁନେଲି ସ୍ଥାନରେ ତିନି ଥର ଦବାନ୍ତୁ।'),
+ guided:l('Shield the lamp three times. No timing required.','तीन बार दीया बचाएँ। समय की पाबंदी नहीं है।','ତିନି ଥର ଦୀପ ରକ୍ଷା କରନ୍ତୁ। ସମୟ ସୀମା ନାହିଁ।'),
+ tryAgain:l('Try again','फिर कोशिश करें','ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ'),
+ wards:l('Wards','रक्षा चिह्न','ରକ୍ଷା ଚିହ୍ନ'),
  title:l('The Last Conch','अंतिम शंख','ଶେଷ ଶଙ୍ଖ'),
  type:l('Puri  /  A ghost story','पुरी  /  डरावनी कहानी','ପୁରୀ  /  ଭୂତ କାହାଣୀ'),
  warning:l('A fictional night in Puri. A shadow imitates familiar voices. Reach the light outside Jagannath Temple. Story mode removes pursuit and capture.','पुरी की एक काल्पनिक रात। परछाई अपनों की आवाज़ चुराती है। जगन्नाथ मंदिर के बाहर रोशनी तक पहुँचें। कहानी मोड में पीछा नहीं होगा।','ପୁରୀର ଏକ କାଳ୍ପନିକ ରାତି। ଛାଇ ଚିହ୍ନା ସ୍ୱରରେ ଡାକୁଛି। ଜଗନ୍ନାଥ ମନ୍ଦିର ଆଲୁଅକୁ ଯାଆନ୍ତୁ। ଗପ ମୋଡରେ ଗୋଡ଼ାଇବ ନାହିଁ।'),

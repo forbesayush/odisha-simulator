@@ -5,11 +5,16 @@ import json
 from pathlib import Path
 from struct import pack
 import subprocess
-from urllib.parse import urlparse
+
 
 out=Path('_game/assets/lanes')
 out.mkdir(parents=True,exist_ok=True)
 prefix='https://dl.polyhaven.org/file/ph-assets/Models/'
+pinned={
+    "brass_pot_01": "777eb58acac7aad23ac3aceec7734a3e452ec04b5e9b36f901482eb329005600",
+    "dry_branches_medium_01": "b97d49317522b3ca0ecbdbe7ecc028117cfe7b719db5a25a31e42cf3da34cf2e",
+    "brass_diya_lantern": "60887855aa45bf2ab47320d6970163f91be710a5b17802a143a7c786b9597076"
+}
 def fetch(url):
     assert url.startswith(prefix)
     return subprocess.check_output(['curl','--proto','=https','-fsSL','--retry','2','--max-time','45',
@@ -42,6 +47,7 @@ def bundle(name):
     data=pack('<4sIIII',b'glTF',2,len(header)+len(blob)+28,len(header),0x4e4f534a)+header+pack('<I4s',len(blob),b'BIN\x00')+blob
     digest=hashlib.sha256(data).hexdigest()
     print('NIGHT_ASSET',name,len(data),digest,flush=True)
+    if digest!=pinned[name]:raise ValueError('Source changed for '+name)
     (out/(name+'.glb')).write_bytes(data)
 with ThreadPoolExecutor(3) as pool:
     list(pool.map(bundle,['brass_diya_lantern','brass_pot_01','dry_branches_medium_01']))
