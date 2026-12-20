@@ -142,7 +142,7 @@ try{
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.stride==='captured' && document.documentElement.dataset.market==='ready' && document.documentElement.dataset.traffic==='30'")),'Buildings, hosts, traffic or captured strides unavailable');
   assert.ok(await retry(()=>evaluate(`(()=>{
    const d=document.documentElement.dataset;
-   return d.sceneryComplete==='true' && ['hut','construction','villa','terrace','heritage','courtyard','bhelpuri'].every(name=>d.odishaModels?.split(',').includes(name)) && d.canopyModels==='9' && d.herdModels==='6' && Number(d.trees)>180 && Number(d.houses)>18 && Number(d.understory)>500;
+   return d.sceneryComplete==='true' && d.ambassador==='ready' && ['village-pump','ricksha','mandapa','vendor','hut','construction','villa','terrace','heritage','courtyard','bhelpuri'].every(name=>d.odishaModels?.split(',').includes(name)) && d.canopyModels==='9' && d.herdModels==='6' && Number(d.trees)>180 && Number(d.houses)>18 && Number(d.understory)>500;
   })()`)),'District models or roadside placements missing');
   assert.equal(await evaluate('document.documentElement.dataset.coachbuilt'),'24');
   for(const name of ['metro-taxi','ghats-suv','coast-mpv','touring-car']){

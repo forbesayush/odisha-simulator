@@ -1,3 +1,4 @@
+import {streetMenu,approach,serviceAt,servicePrompt,useService} from './street-visits.js';
 import {record} from './conch.js';
 import {chapter} from './conch-ui.js';
 import {score} from './mix.js';
@@ -76,7 +77,7 @@ $('hindiNews').onclick=()=>news('o7SRVlmuujA','DD News · Puri 2025');
 $('stopNews').onclick=stopNews;
 let streets,shore,look,drawDash,signal=-1,indicator=0,highBeam=false;
 const paints=[0xc44028,0x127c84,0x23416c,0xe9debb,0x37393d,0xb68c43];
-let style=loaded.style==='touring-car'?'touring-car':'ghats-suv';
+let style=['touring-car','ambassador'].includes(loaded.style)?loaded.style:'ghats-suv';
 let scooterStyle=loaded.scooterStyle==='urban'?'urban':'ola';
 let paint=paints.includes(loaded.paint)?loaded.paint:paints[0];
 let trip=Number.isFinite(loaded.trip)?Math.max(0,loaded.trip):0;
@@ -428,6 +429,20 @@ trade.addEventListener('close',()=>{
  if(!trade.open&&!cut)audioFX.stopVoice();
  if(!trade.open&&trade.contains(document.activeElement))document.activeElement.blur();
 });
+function streetLocked(){return !!(story||tracked||craft||trial||journey.id||riding||cut);}
+function visitStreet(site){
+ if(streetLocked()||!ready)return;
+ const before=mode;mode='car';
+ let stop=approach(site,collision);
+ mode='walk';
+ stop??=approach(site,collision);mode=before;
+ if(!stop){note(label(ui.moving));return;}
+ visit(stop);note(label(stop.title));
+}
+function nearbyService(){
+ return mode==='walk'&&!streetLocked()?serviceAt(vehicle):null;
+}
+document.addEventListener('streetsready',()=>{if(journal.open)streetMenu(label,visitStreet,streetLocked());});
 function visit(site){
  if(craft||trial||journey.id)return;
  trial=null;journal.close();begin();riding=false;view=0;mode='walk';held.clear();
@@ -581,7 +596,7 @@ function refreshObjective(){
   $('mission').hidden=false;$('mission').textContent=label(tales[i].title);
   $('goal').textContent=label(tales[i].action);
  }
- $('vehicle').textContent=label(riding?ui.riding:mode==='car'?(style==='ghats-suv'?ui.suv:ui.hatch):mode==='scooter'?tr(...Array(3).fill(scooterStyle==='urban'?'Urban':'OLA Electric')):ui[mode]);
+ $('vehicle').textContent=label(riding?ui.riding:mode==='car'?(style==='ambassador'?tr('Ambassador','एम्बेसडर','ଆମ୍ବାସାଡର'):style==='ghats-suv'?ui.suv:ui.hatch):mode==='scooter'?tr(...Array(3).fill(scooterStyle==='urban'?'Urban':'OLA Electric')):ui[mode]);
  $('switchCharacter').textContent=label(ui[character]);
  $('travel').disabled=!playing||riding||!!bazaar?.nearby(vehicle);
  $('speed').parentElement.classList.toggle('walking',mode==='walk'&&!riding);
@@ -595,7 +610,7 @@ function renderJournal(){
  templeMenu();
  trailJournal();
  refreshGarage();
- bazaar?.directory();
+ bazaar?.directory();streetMenu(label,visitStreet,streetLocked());
  for(const b of document.querySelectorAll('#addresses button'))b.disabled=!!craft||!!trial||!!journey.id;
  const list=$('stories');
  list.replaceChildren(...stories.map((s,i)=>{
@@ -841,6 +856,12 @@ function interact(){
  }
  if(interactTemple())return;
  if(journey.id&&vehicleDistanceToGoal()<18){note(label(ui.climb));return;}
+ const service=nearbyService();
+ if(service){
+  const message=useService(service,account,survival,{visit:visitStreet,night:()=>$('nightTrip').click()});
+  if(message){note(label(message));refreshObjective();save();}
+  return;
+ }
  const shop=sellerAt(vehicle);
  if(shop&&mode==='walk'){openSeller(shop);return;}
  const site=bazaar.nearby(vehicle);
@@ -1222,9 +1243,10 @@ function hud(p,yaw,target,zone){
  $('bottleCount').textContent=survival.bottles;
  const item=nearestSupply();
  let hint='';
- const seller=!riding&&sellerAt(vehicle);
+ const seller=!riding&&sellerAt(vehicle),service=nearbyService();
  if(reachStation())hint=panel.key('E')+' · '+label(tales[taleIndex()].action);
  else if(journey.id&&mode==='walk'&&(!templeHere()||templeHere().stairs))hint=label(ui.climb);
+ else if(service)hint=panel.key('E')+' · '+label(servicePrompt(service));
  else if(seller)hint=mode==='walk'?label(words.talk)+' '+seller.host:label(ui.foot);
  else if(inside)hint=label(words.talk)+' '+inside.name;
  else if(!riding&&craftStop()&&d<6)hint=label(!threshold(vehicle.speed,6)?ui.craftSlow:craft.step?ui.craftInteract:ui.craftPickup);
