@@ -1160,7 +1160,14 @@ function drawMap(p,yaw,target,route){
 function collision(x,z){
  const padding=mode==='car'?1:mode==='walk'?.27:.55;
  if(courtBlocked(x,z,padding)||bazaar.blocked(x,z,padding,mode==='walk')||traffic.blocked(x,z,padding))return true;
- if(bounds(x,z)||world.obstacles.some(o=>!o.interior&&(x-o.x)**2+(z-o.z)**2<(o.r+padding)**2))return true;
+ if(bounds(x,z)||world.obstacles.some(o=>{
+  if(o.interior)return false;
+  const dx=x-o.x,dz=z-o.z;
+  if(dx*dx+dz*dz>=(o.r+padding)**2)return false;
+  if(!o.footprint)return true;
+  const {w,d,sin,cos}=o.footprint;
+  return Math.abs(dx*cos-dz*sin)<w+padding&&Math.abs(dx*sin+dz*cos)<d+padding;
+ }))return true;
  const p=bus.root.position,yaw=bus.root.rotation.y;
  busDelta.set(x-p.x,0,z-p.z);
  return Math.abs(busDelta.x*Math.sin(yaw)+busDelta.z*Math.cos(yaw))<5.9&&Math.abs(busDelta.x*Math.cos(yaw)-busDelta.z*Math.sin(yaw))<2.59;
@@ -1424,7 +1431,7 @@ function render(now){
  else{camera.position.lerp(camGoal,alpha);smoothLook.lerp(targetLook,alpha);}
  camera.lookAt(smoothLook);
  cinema.update(cut,character,camera,reduceMotion);
- bazaar.update(camera.position,room,time);
+ bazaar.update(camera.position,room,time,vehicle);
  world.scenery(time,camera.position,world.water.uniforms.day.value);
  world.districts(time,camera.position,world.water.uniforms.day.value,storm,reduceMotion);
  world.garlands(time,world.water.uniforms.day.value,storm);
@@ -1498,4 +1505,3 @@ try{
  document.documentElement.dataset.game='ready';
  requestAnimationFrame(render);
 }catch(error){console.error(error);fail();}
-

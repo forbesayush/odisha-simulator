@@ -49,3 +49,27 @@ The masked collector and marigold offering plate are original Blender assets mad
 
 ### The Last Conch • Mohini
 - [Mohini-indian Horror character - Female](https://sketchfab.com/3d-models/mohini-indian-horror-character-female-650e240f9cd34f06b5fed0718828c376) by [unalien.gaming](https://sketchfab.com/unalien.gaming), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Uploaded GLB distributed unchanged in `assets/lanes/mohini.glb`. The game rescales and recolours the model, adds a skeleton with skin weights and animates the torso, head, arms and sari at runtime.
+
+### Homes, street food and the cinema
+
+The following models in `assets/odisha/` are adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes include mesh simplification and compression, rescaling, texture conversion and material changes. Vimla receives a custom animated skeleton in the game.
+
+- [Indian House](https://sketchfab.com/3d-models/indian-house-448205789ea740d69f374707e04c70e4) by IDEANESTX (https://sketchfab.com/IDEANESTX) — villa
+- [indian house](https://sketchfab.com/3d-models/indian-house-5c7c785ea35c4edd842fcd8686a40eb6) by anshswami (https://sketchfab.com/anshswami8) — courtyard
+- [Village Hut house](https://sketchfab.com/3d-models/village-hut-house-4d3ba38407ab4825b7b25bd69896f9a7) by nayan pachori (https://sketchfab.com/nayanpachori19) — hut
+- [Under Construction Indian House](https://sketchfab.com/3d-models/under-construction-indian-house-ad11b6a28b8c43bd8c9d1f3c1b9c088a) by nayan pachori (https://sketchfab.com/nayanpachori19) — construction
+- [Bhelpuri Shop By Ajay |indian local shop](https://sketchfab.com/3d-models/bhelpuri-shop-by-ajay-indian-local-shop-b8449c559da9434fbcdfcfcc92a5a082) by AJ_AY (https://sketchfab.com/AJAY.K) — bhelpuri
+- [Indian House Old](https://sketchfab.com/3d-models/indian-house-old-3beb064c1ae841c5beb556b5aa267036) by bhagathartworks (https://sketchfab.com/bhagathartworks) — heritage
+- [Vimla Indian witch horror creepy women](https://sketchfab.com/3d-models/vimla-indian-witch-horror-creepy-women-c9f32b0cf69a4382b3ee2e0c02f0b2a4) by IndieDever YT (https://sketchfab.com/nitin0illigel) — vimla
+- [indian house 2 - game asset](https://sketchfab.com/3d-models/indian-house-2-game-asset-c0a4f9868c1a40428f370c010ea5fead) by nayan pachori (https://sketchfab.com/nayanpachori19) — terrace
+
+### Personal files
+
+The following models are only loaded if selected from your device. Their GLBs are excluded from the public distribution.
+
+- [Indian House with tank](https://sketchfab.com/3d-models/indian-house-with-tank-ef71a4c53b484757ae00d45a10ccdb63) by Ace.Rich (https://sketchfab.com/Ace.Rich) — rooftop, SKETCHFAB Standard (https://sketchfab.com/licenses)
+- [Low-Poly Aged Metal Trident / Trishul — Game-R](https://sketchfab.com/3d-models/low-poly-aged-metal-trident-trishul-game-r-c56d52157486480abded0407baccb2ee) by Siddworks (https://sketchfab.com/siddworks) — trishul, CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+- Handpump — creator and license information not provided in the asset.
+- [Indian Village Kirana Shop – Game-Ready 3D Asset](https://sketchfab.com/3d-models/indian-village-kirana-shop-game-ready-3d-asset-8c08c79a36674f83b6f4f63e82c1cc3e) by nayan pachori (https://sketchfab.com/nayanpachori19) — kirana, SKETCHFAB Standard (https://sketchfab.com/licenses)
+- [Indian Railway Station Building Game-Ready](https://sketchfab.com/3d-models/indian-railway-station-building-game-ready-b511a0c49a8344208f04883f8ffeb379) by nayan pachori (https://sketchfab.com/nayanpachori19) — railway, SKETCHFAB Standard (https://sketchfab.com/licenses)
+- [Indian Community Cleanliness Complex](https://sketchfab.com/3d-models/indian-community-cleanliness-complex-3e2e284104494228a4899043e613c8dc) by nayan pachori (https://sketchfab.com/nayanpachori19) — washroom, CC-BY-NC-ND-4.0 (http://creativecommons.org/licenses/by-nc-nd/4.0/)

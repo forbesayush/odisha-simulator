@@ -422,12 +422,7 @@ function beach(scene,floats){
 }
 function zones(scene,obstacles,stall){
  const register=(x,z,r)=>obstacles.push({x,z,r});
- for(let i=0;i<32;i++){
-  const t=.975+i*.0034;
-  const xz=point(t,i%2?rand(24,45):rand(-45,-24));
-  const w=rand(9,16),d=rand(8,16);
-  building(xz.x,xz.z,w,d,rand(4,16),[0xb8a076,0xd6ad8b,0xdbbf92,0x9eafa0][i%4]);register(xz.x,xz.z,Math.min(w,d)*.47);
- }
+ // Residential plots are reserved against roads and shops in districts.js.
  const market=point(.025,-17);
  for(let i=-2;i<=2;i++)stall(market.x+i*5.6,market.z,i%2?0xc07350:0x557d8a);
  sign(scene,'BHUBANESWAR',market.x,market.z-1,4.4);
@@ -442,12 +437,8 @@ function zones(scene,obstacles,stall){
   stall(x,83,awnings[index%4]);register(x,83,2.5);
   stall(x,115,awnings[(index+2)%4]);register(x,115,2.5);
  }
- for(const x of [32,46,60]){
-  building(x,103,7.4,6,5.8,0xc4a18a);register(x,103,4.2);
-  for(const side of [-1,1]){
-   box(x+2*side,2.2,99.95,1.4,1.9,.12,awnings[(x+side+4)%4]);
-  }
- }
+ // Keep the three original courtyard plots clear for the village models.
+ for(const x of [32,46,60])register(x,103,4.2);
  sign(scene,'RAGHURAJPUR CRAFT MARKET',23,84,4.6);
  sign(scene,'PATTACHITRA STUDIO',42,84,4.6);
  sign(scene,'PACKING COURTYARD',79,109,4.1);
@@ -569,4 +560,3 @@ export function buildWorld(scene,reserved=[]){
  objective.visible=false;scene.add(objective);
  return {water,wetRoad,sky:back,obstacles,objective,beacon,landscape,scenery,districts,garlands:garlands(scene,point,yawAt)};
 }
-
