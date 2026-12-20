@@ -1,3 +1,4 @@
+import {restoreTicket,enterMemory,openTile,haunt,distract,search} from './return-ticket.js';
 // Coordinates are metres along a fictional waterfront lane. Negative Z leads to safety.
 export const rites=['petals','water','flame'];
 export const places=[
@@ -12,7 +13,7 @@ export const blocks=[[-3.7,45,1.45,.72],[3.9,36,1.7,.86],[-3.8,33,1.36,.83],[4,2
 export const distance=(p,[,x,z])=>Math.hypot(p.x-x,p.z-z);
 const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const melody=[1,3,2];
-const newRun=difficulty=>({difficulty,lights:0,wards:0,radio:false,bell:false,rescue:false,items:[],seconds:0,caught:0,pulses:0,marker:null});
+const newRun=difficulty=>({difficulty,reel:0,extra:0,lights:0,wards:0,radio:false,bell:false,rescue:false,items:[],seconds:0,caught:0,pulses:0,marker:null});
 export function record(raw){
  const r=raw?.run;
  const valid=r&&[0,1,2].includes(r.difficulty)&&Number.isInteger(r.lights)&&r.lights>=0&&r.lights<=3&&
@@ -20,7 +21,7 @@ export function record(raw){
   [r.seconds,r.caught,r.pulses].every(n=>Number.isFinite(n)&&n>=0)&&Array.isArray(r.items)&&r.items.every(id=>typeof id==='string'&&/^(note|cell)[1-3]$/.test(id))&&
   [0,1,2,3].includes(r.wards??0)&&(!r.wards||r.bell)&&
   (!r.marker||['radio','west','east','bell','rescue',...rites].includes(r.marker));
- if(valid)r.wards??=0;
+ if(valid){r.wards??=0;restoreTicket(r);}
  return {run:valid?r:null,best:[0,1,2].map(i=>Number.isFinite(raw?.best?.[i])&&raw.best[i]>0?raw.best[i]:0),
   awards:Array.isArray(raw?.awards)?raw.awards.filter(a=>badges.includes(a)):[],
   hints:raw?.hints!==false,quiet:!!raw?.quiet,contrast:!!raw?.contrast,large:!!raw?.large};
@@ -29,9 +30,10 @@ export const badges=['dawn','keeper','archivist','unseen','swift','silence','mid
 export function spawn(book,difficulty=1){
  const r=book.run??=newRun(difficulty);
  const [,x,z]=point(r.marker)||['start',0,56];
- return {r,x,z,yaw:Math.PI,speed:0,phase:0,running:false,breath:100,charge:100,fear:0,
+ const p={r,x,z,yaw:Math.PI,speed:0,phase:0,running:false,breath:100,charge:100,fear:0,
   shadow:{x:x>=0?-4:4,z:z+10},hidden:false,lamp:true,decoy:0,attract:null,grace:4,stun:0,
   status:'play',index:0,channel:892,exhausted:false,ward:false,chase:0,noise:0,blackout:0};
+ enterMemory(p);return p;
 }
 export function targets(r){
  if(!r.radio)return ['radio'];
@@ -59,6 +61,7 @@ export function checkpoint(p,id){
  p.status='play';p.grace=3;p.charge=100;p.fear=0;
 }
 export function action(p){
+ if(p.memory)return search(p);
  if(p.hidden){p.hidden=false;p.grace=1.8;return 'leave';}
  const [id]=nearby(p)||[];
  if(!id)return 'guide';
@@ -76,7 +79,7 @@ export function puzzle(p,key){
  if(p.status==='radio'){
   if(key===2){
    if(p.channel!==895)return 'static';
-   checkpoint(p,'radio');return 'signal';
+   checkpoint(p,'radio');enterMemory(p,true);return 'signal';
   }
   p.channel=limit(p.channel+(key===1?-1:1),890,899);return 'tune';
  }
@@ -121,7 +124,7 @@ export function tool(p,id){
  }
  if(id==='lure'){
   if(p.decoy)return 'wait';
-  p.decoy=14;p.attract={x:p.x<0?8:-8,z:p.z+4};return 'lure';
+  if(p.memory)distract(p);p.decoy=14;p.attract={x:p.x<0?8:-8,z:p.z+4};return 'lure';
  }
 }
 export function finish(book,account){
@@ -133,7 +136,7 @@ export function finish(book,account){
  if(r.rescue){if(!book.awards.includes('keeper'))cash+=100;mark('keeper');}
  if(collected(r)===3)mark('archivist');
  if(r.difficulty&&r.caught===0)mark('unseen');
- if(r.seconds<80)mark('swift');
+ if(r.seconds-(r.extra||0)<80)mark('swift');
  if(!r.pulses&&r.difficulty)mark('silence');
  if(r.difficulty===2)mark('midnight');
  const best=book.best[r.difficulty];
@@ -152,17 +155,18 @@ export function tick(p,dt,input){
  p.breath=limit(p.breath+(p.running?-17:p.hidden?39:13)*dt,0,100);
  if(p.breath===0)p.exhausted=true;
  const v=(input.sneak?1.55:p.running?6.3:3.55)*Math.min(1,len);
- const open=(x,z)=>!blocks.some(([a,b,w,h])=>Math.abs(x-a)<w+.35&&Math.abs(z-b)<h+.35);
+ const open=(x,z)=>p.memory?openTile(p,x,z):!blocks.some(([a,b,w,h])=>Math.abs(x-a)<w+.35&&Math.abs(z-b)<h+.35);
  const x=p.x,z=p.z;
  if(len){
   const dir=Math.atan2(dx,dz)-p.yaw;
   p.yaw+=Math.atan2(Math.sin(dir),Math.cos(dir))*(1-Math.exp(-17*dt));
-  const nx=limit(x+v*dt*dx/len,-9,9),nz=limit(z+v*dt*dz/len,r.wards===3?.6:6.1,58);
+  const nx=p.memory?x+v*dt*dx/len:limit(x+v*dt*dx/len,-9,9),nz=p.memory?z+v*dt*dz/len:limit(z+v*dt*dz/len,r.wards===3?.6:6.1,58);
   if(open(nx,z))p.x=nx;if(open(p.x,nz))p.z=nz;
  }
  const moved=Math.hypot(p.x-x,p.z-z);
  p.speed+=(moved/dt-p.speed)*(1-Math.exp(-17*dt));p.phase+=moved*(p.running?2:3);
  p.noise=p.hidden?0:!moved?.06:input.sneak?.12:p.running?1:.54;
+ if(p.memory){haunt(p,dt);return;}
  p.ward=!!protectedAt(p);
  p.charge=limit(p.charge+(p.ward||p.hidden?20:p.lamp?-1.45:5.2)*dt,0,100);
  if(!p.charge)p.lamp=false;

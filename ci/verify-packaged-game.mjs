@@ -153,8 +153,10 @@ try{
   const stems=[...chapterIds.flatMap(id=>['open','reply-mousa','reply-mousi','end','handoff'].map(k=>id+'-'+k)),'shore-last','finale-0','finale-1','finale-2'];
   for(const id of ['wick','echo','thread'])for(let k=0;k<4;k++)stems.push('court-'+id+'-'+k);
   for(const k of ['intro','signal','west','east','ring','rescue','safe','home','alone','caught','petals','water','flame','woven','filled','lit'])stems.push('conch-'+k);
+  for(const k of ['arrival','showing','rollcall','ticketHome'])stems.push('conch-'+k);
+  for(let k=0;k<21;k++)if(k%7!==6)stems.push('conch-tape'+k);
   const speechFiles=stems.flatMap(key=>['or','en','hi'].map(code=>key+'-'+code));
-  assert.equal(speechFiles.length,186);
+  assert.equal(speechFiles.length,252);
   for(const voice of ['market','crossing','coast','kitchen',...speechFiles]){
    const sound=await fetch(new URL('assets/voices/'+voice+'.wav',game));
    assert.equal(sound.status,200,voice);
@@ -603,6 +605,17 @@ try{
   }
   assert.equal((await saveState()).nightRecord.run.wards,3);
   console.log('Verified the three street puzzles with all five GLBs and saved progress.');
+  await nightButton('pause');await nightButton('back');
+  await evaluate("document.getElementById('nightStart').click()");
+  await nightButton('restart');await nightButton('mohini');
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.mohini==='ready'")),'Animated Mohini failed to load');
+  await evaluate("document.querySelector('#conch [data-do=skip]')?.click()");
+  await simulate(450);
+  assert.equal(await evaluate("document.getElementById('ncMap').height"),168);
+  await nightButton('pause');await nightButton('back');
+  const savedTicket=(await saveState()).nightRecord.run;
+  assert.equal(savedTicket.reel,0);assert.equal(savedTicket.marker,'radio');
+  console.log('Verified Mohini, the station map, restart and save.');
   console.log('Walked into three buildings, bought dalma, delivered lunch and rested without losing the ending.');
  }
  if(verifyArt){
