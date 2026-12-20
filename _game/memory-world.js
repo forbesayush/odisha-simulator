@@ -226,17 +226,17 @@ export function memoryWorld(){
    torch.intensity=hit?4.9:7.4;turn=calm?0:Math.sin(shot*1.2)*.33;
    reach=hit?.98:calm?.08:.23;
   }else{
-   // Keep the player visible even when walking along a tall foreground wall.
-   const h=view===2?18:view===1?7.5:portrait?11.6:10;
-   let clearance=9;
-   for(let d=.1;d<9;d+=.24){
-    const row=Math.round((v+d)/unit);
-    if([u-.42,u+.42].some(x=>m.field.walls.has(cell(Math.round(x/unit),row)))){
-     clearance=d;break;
-    }
+   // Probe both sides of the shoulder rig before backing up to a wall.
+   const sign=view===1?-1:1,extent=view===2?2.15:portrait?3.92:3.34;
+   let back=0;
+   for(let i=.08;i<=extent;i+=.08){
+    const row=Math.round((v+sign*i)/unit);
+    if([u-.06,u+.55].some(x=>m.field.walls.has(cell(Math.round(x/unit),row))))break;
+    back=i;
    }
-   const back=Math.min(view===2?.45:view===1?4.8:5.6,clearance*(h-1)/5);
-   camera.position.set(u,h,v+back);camera.lookAt(u,.56,v-back*.17);
+   if(back<.87)cast[hero].root.visible=false;
+   camera.position.set(u+Math.min(.42,back*.22),back<.87?1.6:1.91,v+sign*back);
+   camera.lookAt(u,back<.87?1.45:1.12,v-sign*4.3);
   }
   spirit?.pose(t,reach,turn,calm);
   red.position.copy(ghost.position);red.position.y=1.66;red.position.z-=.93;

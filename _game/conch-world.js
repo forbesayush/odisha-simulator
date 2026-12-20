@@ -241,10 +241,10 @@ export function nightWorld(){
   }else if(won){
    camera.position.set(x*.3,2.2+day*2.8,10+day*8);camera.lookAt(0,5+day*8,-12);
   }else if(view===2){
-   camera.position.set(x*.84,ratio<1?17:13,z+3.4);camera.lookAt(x*.84,0,z-2.3);
+   camera.position.set(x+.56,1.82,z+2.36);camera.lookAt(x,1.32,z-4);
   }else{
    const sign=view===1?-1:1,back=ratio<1?5.25:4.72;
-   camera.position.set(x,2.83,z+sign*back);camera.lookAt(x,1.66,z-sign*3.2);
+   camera.position.set(x+.43,2.06,z+sign*back*.83);camera.lookAt(x,1.2,z-sign*3.7);
   }
   visitor(p,t,calm,shot>0||won);
   sky.position.copy(camera.position);renderer.render(scene,camera);

@@ -2,6 +2,81 @@
 
 An optional ghost story for [Odisha · Roads of Home](https://odisha-survival.vercel.app/). Choose **The Last Conch** on the title screen or in **Journal → Trips**. Pick Story for a first look, Chase for the full pursuit, or unlock Midnight by finishing once. The street, architecture and events are imagined. The temple approach is a place of refuge. The shadow belongs to the fictional story.
 
+## Jungle Escape
+
+[Start the jungle run](https://odisha-survival.vercel.app/?horror=jungle) · [GitHub Pages mirror](https://forbesayush.github.io/odisha-simulator/play/?horror=jungle)
+
+![Jungle Escape title screen](docs/hollow-entry.jpg)
+
+The last train has left Puri. Something in the bamboo knows your footsteps. Run **1.5 km** through the jungle and two short tunnels to the temple gate. Expect sudden sounds, ghost close-ups and flickering lights. Choose **Story pace** for a slower pursuer.
+
+### Continue from Platform Two
+
+Open the suitcase to leave the station. Old saves between the first suitcase and the locker enter the jungle on **Resume**. After ringing both bells, choose **Continue to the cinema**. Previously cleared station exits and later chapters keep their progress. The shortcut above has its own checkpoint and lets you practise without changing the campaign.
+
+![Shoulder view in the bamboo thicket](docs/hollow-zone2.jpg)
+
+### How to survive
+
+1. Select **Enable audio** if needed, then **Enter the forest**. Hold **W** or **▲** to run. The shoulder camera follows the path. Use **A/D** or **◀/▶** to steer. Sprint with **Shift** or **Sprint**, preferably when the red distance warning appears.
+2. **0–305 m** · Pass the hut at 92 m. Jump the first fallen tree at 54 m. For each log, press **Space** or **Jump** when you are about 3 m away at a run, 4 m at a sprint. There are 18 jumps. Pass each striped barrier on the open side shown by the arrow. The first bell is collected automatically at 305 m.
+3. **305–765 m** · Run through bamboo and the railway tunnel. Hold **C** or **↶** briefly to check behind you. When she closes in, press **Q** or **Repel**, then sprint. The flash buys you 3.8 seconds. Pass the ruins at 765 m to refill your stamina and charges.
+4. **765–1,310 m** · Run through the grove and flooded passage. Save your sprint for the close pursuit beyond the water. The old house marks the second bell.
+5. **1,310–1,500 m** · Keep moving through the last chase. Jump the log at 1,448 m and dodge the last barrier at 1,466 m. Move to the centre of the path and press **E** or **Use** at 1,500 m.
+
+All six intermediate checkpoints trigger as you pass. Keep holding forward. You can pause with **Esc** or **Ⅱ**. Use the same browser and site when you return.
+
+![Tracks inside the rail tunnel](docs/hollow-zone3.jpg)
+
+![Touch controls near the sanctuary](docs/hollow-zone4.jpg)
+
+## The Hollow Road
+
+This alternate version uses the same shoulder camera and scenery. Choose it for interaction stops and signal puzzles. Space sprints here and there are no log jumps.
+
+[Play on Vercel](https://odisha-survival.vercel.app/?horror=run) · [Play on GitHub Pages](https://forbesayush.github.io/odisha-simulator/play/?horror=run)
+
+At 1:47 am the bells go missing. Follow the lights through the forest outside a fictional Puri village. The woman in red may appear ahead of you. The heartbeat is your warning that something has started following you.
+
+### Before you enter
+
+Choose **Chase mode** for six pursuits or tap it to switch to **Story pace** for a slower pursuer and puzzle clues that stay on screen. Choose **Enable audio** if needed, set a comfortable volume, then press **Enter the forest**. Expect sudden sounds, close-up ghosts and flickering lights. The route also works muted. Watch the red distance warning during a hunt.
+
+You can open this run from the direct puzzle links above. The original campaign is separate. After each completed task, the game saves a checkpoint in this browser, restores your stamina and gives you two uses of Repel. Select **Continue** on the same site to return. **New run** clears this route's checkpoint. The two hosting sites keep separate browser saves.
+
+### Staying alive
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Follow the road | W or ↑ | Hold ▲ |
+| Change sides or back up | A, D, S or arrows | ◀, ▶, ▼ |
+| Sprint | Hold Shift or Space while moving | Hold Run and a direction |
+| Check behind you | Hold C | Hold ↶ |
+| Toggle the light | F | F ◐ |
+| Repel the pursuer | Q during a chase | Repel |
+| Interact at a gold light | E | Use |
+| Enter a signal or replay it | 1, 2, 3 or R | Number buttons or ↻ |
+| Pause | Esc or P | Ⅱ |
+
+Walk between chases to recover the green stamina bar. The dodge arrow points to the **open** side of a striped barrier. Move across before you reach it. If the red gap shrinks, use Repel and sprint. The ghost stalls for 3.8 seconds. Turning off the light also slows her slightly in Chase mode. You can keep running forward while looking back.
+
+### The seven stops
+
+1. **92 m · Deserted village.** Move left by the hut. Approach the glow and use the lantern. Save your sprint through the first stretch of bamboo.
+2. **305 m · Bamboo thicket.** Dodge the striped barriers during the first pursuit. Cross to the right after it ends and collect the first brass bell.
+3. **535 m · Rail tunnel.** Follow the tracks and move left to the grille controls. Press Use, memorise the three digits and repeat them from left to right. Replay the clue if it fades.
+4. **765 m · Silent grove.** Leave the tunnel and survive the chase through the trees. Look right at the broken gateway and light the sanctuary flame.
+5. **1,065 m · Flooded passage.** Listen for the splashing footsteps. Go left to the pump and enter the four-part signal. A wrong entry restarts the sequence.
+6. **1,310 m · Old house.** Exit the water, dodge the barriers and collect the second bell on the right. Rest before the final sprint.
+7. **1,500 m · Temple gate.** Use both charges if you need them on the last pursuit. Return to the middle of the path at dawn. Reach 1,500 m and press Use to ring both bells.
+
+<details>
+<summary>Show both tunnel signals</summary>
+
+The rail grille opens with **1 → 3 → 2**. The pump restarts with **3 → 1 → 2 → 1**.
+
+</details>
+
 ## The last passenger
 
 ![The seated villager offers a red thread](docs/last-passenger.jpg)
@@ -20,18 +95,17 @@ Old checkpoints beyond the radio keep their original place. To replace a checkpo
 
 | Location | What happened that night | Your task |
 | --- | --- | --- |
-| Platform Two | The train left without a passenger. | Trace a suitcase to a locked compartment. |
+| Platform Two | The train left without a passenger. | Open the suitcase and escape through the jungle. |
 | The Last Show | Someone cut a storm warning out of a film. | Restore the footage in the projection booth. |
 | Cyclone shelter | A roll call recorded one extra voice. | Find the missing radio message and answer it. |
 
-Each location has five clues, a puzzle and an escape. Look for the gold marker, follow the pale footprints and use E or **Use** to interact. On the map you are white, hiding places are teal and Mohini is red. In Chase and Midnight, sprinting gives away your location. In the final stretch of each memory she can track you even in the dark. Use a booth, a distraction or Repel to gain distance.
+The cinema and shelter each have five clues, a puzzle and an escape. Look for the gold marker, follow the pale footprints and use E or **Use** to interact. On the map you are white, hiding places are teal and Mohini is red. In Chase and Midnight, sprinting gives away your location. In the final stretch of each memory she can track you even in the dark. Use a booth, a distraction or Repel to gain distance.
 
-Press 1, 2 or 3 or tap the choices in a puzzle. R repeats the last clue. A mistake clears just that puzzle's input. After all 21 tasks, continue with the two lamps, the bells, the three challenges and the optional rescue.
+Press 1, 2 or 3 or tap the choices in a puzzle. R repeats the last clue. A mistake clears just that puzzle's input. After all three memories, continue with the two lamps, the bells, the three challenges and the optional rescue.
 
 <details>
-<summary>Show the three codes</summary>
+<summary>Show the two codes</summary>
 
-* Locker — count the holes from most to fewest, 2 → 1 → 3.
 * Film — sea, siren, shelter, 3 → 1 → 2.
 * Call sign — low, high, middle, 1 → 3 → 2.
 
@@ -162,5 +236,7 @@ Captured in Chrome with touch emulation. The player uses the [licensed character
 </details>
 
 ## Checks
+
+Run `node ci/hollow-route.mjs` for both 1.5 km routes at 30, 60 and 120 simulated FPS. The Hollow Road browser test launches Chrome with the packaged assets, measures the effects output, checks the saved station transition and plays through the puzzle route.
 
 Run `node ci/check-conch.mjs` for the chapter rules. The packaged Chromium test in `ci/verify-packaged-game.mjs` also checks the voice assets, launches the night chapter and verifies return to the previous mission. The build creates the voice clips with eSpeak NG. The chapter uses the existing licensed playable figures and an original Three.js scene.

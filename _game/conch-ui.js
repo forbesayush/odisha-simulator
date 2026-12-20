@@ -1,3 +1,5 @@
+import {escapeRoute} from './hollow.js';
+import {dread} from './dread.js';
 import {memoryWorld} from './memory-world.js';
 import {enterMemory,answer,chapters,nextTo,nextStop,position,N,unit} from './return-ticket.js';
 const intros=['arrival','showing','rollcall'];
@@ -92,14 +94,35 @@ export function chapter(book,api){
  function badgesRow(){
   return '<div class="ncAwards">'+badges.map(k=>'<span class="'+(book.awards.includes(k)?'earned':'')+'">'+(book.awards.includes(k)?'✓ ':'◇ ')+L(k)+'</span>').join('')+'</div>';
  }
+ let road;
+ const tension=dread(api);
+ function platformEscape(){
+  if(p.memory?.level!==0||p.memory.step<1||p.memory.step>5)return false;
+  api.save();
+  openRun(true,{
+   read:()=>Number.isInteger(p.r.forestStep)&&p.r.forestStep>=0&&p.r.forestStep<=6?p.r.forestStep:0,
+   write:step=>{p.r.forestStep=step;api.save();},
+   finish:()=>{
+    delete p.r.forestStep;
+    p.r.reel=7;enterMemory(p,true);api.save();
+   },
+   next:()=>reveal(),easy:p.r.difficulty===0
+  });return true;
+ }
+ function openRun(jungle=true,campaign=null){
+  clear();api.stop();tension.stop();stage='road';shell.dataset.stage=stage;
+  road??=escapeRoute(shell,api,()=>{shell.classList.remove('hrHunt');screen('menu');},calm);
+  road.open(jungle,campaign);
+ }
  function screen(next){
+  if(next!=='play')tension.stop();
   clear();shell.style.setProperty('--alarm','0');stage=next;shell.dataset.stage=stage;
   shell.classList.toggle('ncBig',book.large);
   const buttons=(...ids)=>'<div class="ncActions">'+ids.map((k,i)=>button(k,k==='menu'?L('back'):'',i?'':'primary')).join('')+'</div>';
   const settings=()=>'<p>'+L('help')+'</p>'+toggles();
   const stats=()=>'<div class="ncStats">◷ '+clock(p.r.seconds)+'   ·   ✉ '+collected(p.r)+'/3   ·   '+'☾'+' × '+p.r.caught+'</div>';
   if(stage==='menu'){
-   panel(L('title'),'<p>'+L('warning')+'</p><p class="ncTicket">'+L('route')+'</p><div class="ncChoices">'+['story','chase','hard'].map((k,i)=>'<button data-do="diff'+i+'" aria-pressed="'+(difficulty===i)+'" '+(i===2&&!book.awards.includes('dawn')?'disabled':'')+'>'+L(k)+'<small>'+(book.best[i]?'★ '+clock(book.best[i]):i===2&&!book.awards.includes('dawn')?'◇ '+L('dawn'):['○','○ ○','○ ○ ○'][i])+'</small></button>').join('')+'</div>'+
+   panel(L('title'),button('forest',api.text({en:'Jungle escape',hi:'जंगल से भागो',or:'ବଣରୁ ବାହାରନ୍ତୁ'})+'   ·   1.5 km   →','ncRoad')+'<p>'+L('warning')+'</p><p class="ncTicket">'+L('route')+'</p><div class="ncChoices">'+['story','chase','hard'].map((k,i)=>'<button data-do="diff'+i+'" aria-pressed="'+(difficulty===i)+'" '+(i===2&&!book.awards.includes('dawn')?'disabled':'')+'>'+L(k)+'<small>'+(book.best[i]?'★ '+clock(book.best[i]):i===2&&!book.awards.includes('dawn')?'◇ '+L('dawn'):['○','○ ○','○ ○ ○'][i])+'</small></button>').join('')+'</div>'+
     (book.run?buttons('resume','restart','back'):buttons('play','mohini','back'))+settings()+badgesRow());
   }else if(stage==='confirm')panel(L('confirm'),buttons('play','mohini','menu'));
   else if(stage==='pause'){
@@ -233,6 +256,7 @@ export function chapter(book,api){
    p.r.radio=true;p.r.marker='radio';enterMemory(p,true);reveal();return;
   }
   api.save();screen(resume||calm()?'play':'film');
+  if(platformEscape())return;
   if(p.memory){say(p.memory.step?'tape'+(p.r.reel-1):intros[p.memory.level]);return;}
   say(p.r.wards?['','woven','filled','lit'][p.r.wards]:p.r.rescue?'rescue':p.r.bell?'ring':p.r.radio?'signal':'intro');
  }
@@ -244,7 +268,8 @@ export function chapter(book,api){
    }
    screen('play');return;
   }
-  if(id==='back'){api.stop();clear();stage='closed';shell.hidden=true;shell.replaceChildren();api.close();return;}
+  if(id==='forest'){openRun();return;}
+  if(id==='back'){tension.stop();api.stop();clear();stage='closed';shell.hidden=true;shell.replaceChildren();api.close();return;}
   if(id.startsWith('diff')){difficulty=Number(id.at(-1));screen('menu');return;}
   if(id==='menu'){screen('menu');return;}
   if(id==='restart'){screen(book.run?'confirm':'menu');return;}
@@ -306,6 +331,7 @@ export function chapter(book,api){
     api.stop();subtitle=0;line='';sound(178,1.7,.06,0,71);screen('visitor');return;
    }
    const event=action(p);
+   if(platformEscape())return;
    if(p.status==='reveal'){reveal();return;}
    if(event==='ticketHome'){view=0;screen('play');}
    if(p.memory?.fright>2.6&&event.startsWith('tape'))anklets();
@@ -327,7 +353,7 @@ export function chapter(book,api){
   if(result==='empty')notify(L('empty'));
  }
  function end(){day=4;screen('won');say(p.r.rescue?'home':'alone');}
- shell.onclick=e=>{const b=e.target.closest('[data-do]');if(!b||b.disabled)return;perform(b.dataset.do);b.blur();};
+ shell.onclick=e=>{if(stage==="road")return road.click(e);const b=e.target.closest('[data-do]');if(!b||b.disabled)return;perform(b.dataset.do);b.blur();};
  shell.onchange=e=>{const k=e.target.dataset.opt;if(k){book[k]=e.target.checked;shell.classList.toggle('ncBig',book.large);api.save();}};
  function stick(e){
   if(stickId!==e.pointerId)return;
@@ -335,7 +361,7 @@ export function chapter(book,api){
   const r=Math.max(1,Math.hypot(x,z)/38);ax=x/r/38;az=z/r/38;
   $('ncKnob').style.transform='translate('+ax*38+'px,'+az*38+'px)';
  }
- shell.onpointerdown=e=>{
+ shell.onpointerdown=e=>{if(stage==="road")return road.down(e);
   const action=e.target.closest('[data-do]')?.dataset.do;
   if(stage!=='play')return;
   if(e.target.closest('#ncStick')){stickId=e.pointerId;stick(e);}
@@ -344,10 +370,11 @@ export function chapter(book,api){
  };
  shell.onpointermove=stick;
  shell.onpointerup=shell.onlostpointercapture=shell.onpointercancel=e=>{
+  if(stage==="road")return road.up(e);
   if(stickId===e.pointerId){ax=az=0;stickId=undefined;if($('ncKnob'))$('ncKnob').style.transform='';}
   touch.delete(e.pointerId);
  };
- function key(e){
+ function key(e){if(stage==="road")return road.press(e);
   if(stage==='closed'||e.ctrlKey||e.metaKey||e.altKey)return;
   const code=e.code;
   if(e.type==='keyup'){if(held[code])down.delete(held[code]);return;}
@@ -376,16 +403,18 @@ export function chapter(book,api){
   else if(code==='Escape')perform(stage==='pause'?'resume':stage==='confirm'?'menu':'back');
  }
  window.addEventListener('keydown',key,true);window.addEventListener('keyup',key,true);
- const pause=()=>{clear();if(stage==='play')perform('pause');};
+ const pause=()=>{if(stage==="road")return road.blur();clear();if(stage==='play')perform('pause');};
  window.addEventListener('blur',pause);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
  return {
   get active(){return stage!=='closed';},
-  open(){
+  open(direct=false){
    draw??=nightWorld();shell.hidden=false;difficulty=book.run?.difficulty??difficulty;
-   p=spawn({run:null},difficulty);day=shot=sceneTime=0;view=0;screen('menu');
+   p=spawn({run:null},difficulty);day=shot=sceneTime=0;view=0;if(direct)openRun(direct!=='run');else screen('menu');
   },
   frame(renderer,dt){
+   if(stage==='road')return road.frame(renderer,dt);
+   if(stage==='play')tension.update(p.chase,0,p.memory?1:0,calm(),p.shadow.x>p.x?.65:-.65);
    if(stage==='reveal'||stage==='snare'){
     const prev=shot;shot+=dt;sceneTime+=dt;
     if(!calm()&&prev<=5.3&&shot>5.3){sound(162,1.4,.15,0,33);sound(1430,.59,.038,0,210);}
