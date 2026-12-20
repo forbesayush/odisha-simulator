@@ -1,4 +1,4 @@
-import {start,advance,savePoint,tasks,barricades,near,flare} from '../_game/hollow-route.js';
+import {logs,jump,start,advance,savePoint,tasks,barricades,near,flare} from '../_game/hollow-route.js';
 import assert from 'node:assert/strict';
 for(const fps of [30,60,120]){
  const p=start();let completed=0;
@@ -26,3 +26,18 @@ assert.ok(p.gap<1.35);assert.equal(start(1).d,92);assert.equal(start().d,0);
 const finish=start(6);
 finish.d=1499.99;assert.equal(near(finish),false);
 finish.d=1500;assert.equal(near(finish),true);
+
+for(const fps of [30,60,120]){
+ const p=start();p.jungle=true;let jumps=0;
+ for(let n=0;n<fps*450;n++){
+  const [end,x]=tasks[p.step];
+  const b=barricades.find(o=>o.d>p.d-1.4&&o.d-p.d<11);
+  const target=b?-b.side*1.7:0;
+  if(logs.some(y=>y>p.d&&y-p.d<(p.speed>8?4.2:2.8))&&jump(p))jumps++;
+  if(p.chase>=0&&p.gap<8)flare(p);
+  assert.notEqual(advance(p,1/fps,Math.abs(p.x-target)<.24?0:Math.sign(target-p.x),1,p.chase>=0,false),'caught','Caught at '+p.d);
+  if(p.d===end){if(p.step===6)break;savePoint(p);}
+ }
+ assert.equal(p.d,1500,'Jungle stopped at '+p.d);assert.equal(jumps,logs.length);
+ console.log('JUNGLE',p.d,fps,jumps,Math.floor(p.t));
+}

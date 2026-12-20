@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 
-const url='http://127.0.0.1:4203/?horror=run';
+const url='http://127.0.0.1:4203/?horror=jungle';
 const profile=await mkdtemp(join(process.cwd(),'odisha-chrome-'));
 const server=spawn('python3',['-m','http.server','4203','--bind','127.0.0.1','--directory','play-test'],{stdio:'ignore'});const browser=spawn('google-chrome',[
  '--headless=new','--no-first-run','--disable-background-networking','--no-sandbox',
@@ -95,7 +95,7 @@ const nc=id=>run("document.querySelector('[data-do="+id+"]').click()");
 await nc('mohini');await wait(1400);if(await run("!!document.querySelector('[data-do=skip]')"))await nc('skip');await snap("railway");
 await nc('pause');await nc('back');await click('nightStart');
 for(const i of [1,2,3,4,5,6]){
- await run("localStorage.setItem('odisha-hollow-1','"+i+"')");
+ await run("localStorage.setItem('odisha-jungle-1','"+i+"')");
  if(i===4){
   await call("Emulation.setDeviceMetricsOverride",{width:820,height:390,deviceScaleFactor:1,mobile:true});
   await call("Emulation.setTouchEmulationEnabled",{enabled:true});
@@ -155,6 +155,18 @@ const playThrough=async()=>{
  }finally{if(prior===null)localStorage.removeItem(slot);else localStorage.setItem(slot,prior)}
 };
 console.log('checkpoints',JSON.stringify(await run('('+playThrough.toString()+')()')));
+// Resume an old Platform Two save that used to point at the locker.
+await nc("back");
+await run(`(()=>{
+ const key='odisha-roads-of-home-v1',record=JSON.parse(localStorage.getItem(key));
+ record.nightRecord.run.reel=5;record.nightRecord.run.forestStep=3;
+ localStorage.setItem(key,JSON.stringify(record));
+})()`);
+await call('Page.reload');await wait(1500);await ready();await wait(1250);
+await act('back');await nc('resume');assert.equal(await status(),'intro');
+await act('resume');await wait(600);
+assert.equal(await run("document.querySelector('#conch').dataset.metres"),"535");
+console.log('Platform Two save entered the forest');
 console.log('test complete',JSON.stringify(errors).slice(0,490));
 assert.equal(errors.length,0);
 }finally{socket?.close();browser.kill();server.kill()}

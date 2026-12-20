@@ -1525,8 +1525,9 @@ try{
  resize();window.addEventListener('resize',resize);
  ready=true;$('nightStart').disabled=false;$('sandRun').disabled=false;$('start').disabled=false;$('explore').disabled=false;$('craftRun').disabled=false;localize();
  document.documentElement.dataset.game='ready';
- if(new URLSearchParams(location.search).get('horror')==='run'){
-  night.open(true);document.body.classList.add('nightActive');
+ const horror=new URLSearchParams(location.search).get('horror');
+ if(['run','jungle'].includes(horror)){
+  night.open(horror);document.body.classList.add('nightActive');
  }
  requestAnimationFrame(render);
 }catch(error){console.error(error);fail();}

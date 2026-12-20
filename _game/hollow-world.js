@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {human} from './stride.js';
 import {apparition} from './mohini.js';
 import {prop} from './odisha-models.js';
-import {center as X,tunnels,tunnelAt,tasks,barricades,sighting,clamp} from './hollow-route.js';
+import {center as X,tunnels,tunnelAt,tasks,logs,barricades,sighting,clamp} from './hollow-route.js';
 
 const tau=Math.PI*2;
 function paint(w,h,draw){
@@ -87,7 +87,7 @@ export function hollowWorld(){
   for(const [lo,hi] of tunnels){
    const s=Math.max(lo,a),end=Math.min(b,hi);if(end<=s)continue;
    g.add(strip(s,end,arch,brick));
-   if(lo===880)g.add(strip(s,end,[[-4,.13,0],[4,.13,1]],water));
+   if(lo===1010)g.add(strip(s,end,[[-4,.13,0],[4,.13,1]],water));
   }
   for(let i=a;i<b;i++){
    const x=X(i),tun=tunnelAt(i),turn=-Math.atan(X(i+1)-x);
@@ -190,6 +190,20 @@ export function hollowWorld(){
    });
   });
  }
+ const deadfall=new T.Group();scene.add(deadfall);
+ const wood=new T.MeshStandardMaterial({color:0x653927,roughness:1});
+ const scar=new T.MeshBasicMaterial({color:0xffbf70});
+ for(const d of logs){
+  const root=new T.Group();deadfall.add(root);root.position.set(X(d),0,-d);
+  const trunk=new T.Mesh(new T.CylinderGeometry(.21,.27,8.2,10),wood);
+  trunk.position.y=.27;trunk.rotation.z=Math.PI/2;root.add(trunk);
+  for(let i=-3;i<=3;i++){
+   const strip=new T.Mesh(new T.CylinderGeometry(.273,.273,.074,10),scar);
+   strip.position.set(i,.27,0);strip.rotation.z=Math.PI/2;root.add(strip);
+   const twig=new T.Mesh(new T.CylinderGeometry(.03,.083,.36,5),wood);
+   twig.position.set(i+.22,.48,0);twig.rotation.z=i%2?.88:-.88;root.add(twig);
+  }
+ }
  const bars=new T.Group();scene.add(bars);
  for(let i=-6;i<=6;i++){
   const rail=new T.Mesh(boxGeo,iron);rail.scale.set(.12,5.7,.16);rail.position.set(i*.66,2.85,0);bars.add(rail);
@@ -223,14 +237,16 @@ export function hollowWorld(){
    o.light.position.y=1.83+(quiet?0:.09*Math.sin(t*2));
   }
   const sign=rear?-1:1;
-  bars.visible=(step===2||step===4)&&Math.abs(d-target)<65;
+  deadfall.visible=p.jungle;
+  if(p.jungle)deadfall.children.forEach((v,i)=>v.visible=Math.abs(d-logs[i])<70);
+  bars.visible=!p.jungle&&(step===2||step===4)&&Math.abs(d-target)<65;
   if(bars.visible)bars.position.set(X(target+3),0,-target-3);
   if(target-d<16)fire.position.set(X(target)+side,1.76,-target+.25);
   else if(inside)fire.position.set(X(d+6),4,-d-6);
   else fire.position.set(c+.7,1.44,-d-.41);
   fire.color.set(step===4&&inside?0x79e4eb:0xff7a2b);
   fire.intensity=flicker*(target-d<16?28:inside?34:p.lantern?4:0);
-  player.position.set(c,.045,-d);player.rotation.y=Math.PI+p.face;
+  player.position.set(c,.045+p.height,-d);player.rotation.y=Math.PI+p.face;
   player.visible=!menu&&!caught;
   for(const [id,o] of Object.entries(cast)){
    o.model.visible=id===hero;
@@ -261,8 +277,8 @@ export function hollowWorld(){
   }else{
    const back=rear?2.75:Math.min(portrait?3.85:3.36,p.chase<0?4:Math.max(1.95,p.gap-.83));
    const offset=portrait?.28:.67;
-   camera.position.set(clamp(c+offset*sign,X(d-back*sign)-3.94,X(d-back*sign)+3.94),1.97,-d+back*sign);
-   eye.set(X(d+6*sign)+x*.69,1.18,-d-6*sign);
+   camera.position.set(clamp(c+offset*sign,X(d-back*sign)-3.94,X(d-back*sign)+3.94),1.97+(quiet?0:p.height*.28),-d+back*sign);
+   eye.set(X(d+6*sign)+x*.69,1.18+(quiet?0:p.height*.28),-d-6*sign);
    camera.lookAt(eye);
   }
   ash.position.set(c,1+(t*.34)%1,-d-4);

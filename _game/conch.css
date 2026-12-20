@@ -233,3 +233,8 @@ body.nightActive>main,body.nightActive>header{display:none!important}
  #hrPrompt{bottom:27vh;max-width:90vw;width:max-content}
  #hrThreat{top:23vh}
 }
+
+@media(min-width:911px) and (max-width:1220px){
+ .hrKeys{bottom:2vh;font-size:11px}
+ .hrFoot{bottom:7vh}
+}
