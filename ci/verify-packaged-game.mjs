@@ -579,6 +579,11 @@ try{
   await evaluate("document.querySelector('#conch [data-do=skip]')?.click()");
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.nightModels==='5'")),'Expected all five night market GLBs, including the articulated mask');
   await simulate(460);await thumbnail('nightMarket');
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.villager==='ready'")),'Missing passenger portrait');
+  await nightButton('use');
+  assert.equal(await evaluate("document.getElementById('conch').dataset.stage"),'visitor');
+  await nightButton('leaveSeat');await nightButton('use');await nightButton('accept');
+  assert.equal((await saveState()).nightRecord.run.thread,'held');
   await nightButton('view');await nightButton('map');await nightButton('pause');await nightButton('back');
   const returned=await saveState();
   assert.equal(returned.nightRecord.run.difficulty,0);
