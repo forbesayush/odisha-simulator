@@ -78,7 +78,7 @@ export async function model(name){
   if(box.isEmpty()||!Number.isFinite(extent.length()))throw Error(name+' bounds');
   // Source files face different compass directions. All instances face +Z.
   const root=new T.Group(),pivot=new T.Group();
-  const angle=({villa:-1,terrace:-1,hut:2,construction:2,rooftop:2})[name]||0;
+  const angle=({ambassador:-1,villa:-1,terrace:-1,hut:2,construction:2,rooftop:2})[name]||0;
   pivot.rotation.y=angle*Math.PI/2;
   pivot.add(src);src.position.sub(box.getCenter(new T.Vector3()));src.position.y+=extent.y/2;
   root.add(pivot);root.updateMatrixWorld(true);
@@ -106,4 +106,33 @@ export function worldGeometry(mesh,matrix){
  }
  g.applyMatrix4(matrix);
  g.computeBoundingBox();g.computeBoundingSphere();return g;
+}
+
+// Apply the source transforms once, then re-parent each wheel to its own axle.
+let cab;
+export function ambassador(){
+ return cab??=model('ambassador').then(src=>{
+  const result=new T.Group(),s=new T.Box3().setFromObject(src,true).getSize(new T.Vector3());
+  const scale=new T.Matrix4().makeScale(...Array(3).fill(4.45/s.z));
+  let n=0;
+  src.traverse(part=>{
+   if(!part.isMesh)return;
+   const g=worldGeometry(part,scale.clone().multiply(part.matrixWorld));
+   const mesh=new T.Mesh(g,part.material.clone());
+   const centre=g.boundingBox.getCenter(new T.Vector3()),extent=g.boundingBox.getSize(new T.Vector3());
+   if(extent.x<.46&&extent.y>.5&&centre.y<.5){
+    const axle=new T.Group();axle.name='Axle'+n++;
+    axle.position.copy(centre);g.translate(-centre.x,-centre.y,-centre.z);
+    axle.add(mesh);result.add(axle);
+   }else{
+    if(centre.y<1.15){
+     mesh.material.name='Carpaint';mesh.material.roughness=.37;
+    }
+    result.add(mesh);
+   }
+  });
+  if(n!==4)throw Error('Expected four Ambassador wheels');
+  result.userData.edition='ambassador';
+  return result;
+ });
 }

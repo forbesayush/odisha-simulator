@@ -73,3 +73,14 @@ The following models are only loaded if selected from your device. Their GLBs ar
 - [Indian Village Kirana Shop – Game-Ready 3D Asset](https://sketchfab.com/3d-models/indian-village-kirana-shop-game-ready-3d-asset-8c08c79a36674f83b6f4f63e82c1cc3e) by nayan pachori (https://sketchfab.com/nayanpachori19) — kirana, SKETCHFAB Standard (https://sketchfab.com/licenses)
 - [Indian Railway Station Building Game-Ready](https://sketchfab.com/3d-models/indian-railway-station-building-game-ready-b511a0c49a8344208f04883f8ffeb379) by nayan pachori (https://sketchfab.com/nayanpachori19) — railway, SKETCHFAB Standard (https://sketchfab.com/licenses)
 - [Indian Community Cleanliness Complex](https://sketchfab.com/3d-models/indian-community-cleanliness-complex-3e2e284104494228a4899043e613c8dc) by nayan pachori (https://sketchfab.com/nayanpachori19) — washroom, CC-BY-NC-ND-4.0 (http://creativecommons.org/licenses/by-nc-nd/4.0/)
+
+### The Ambassador and the market route
+
+These six models are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Browser adaptations include geometry compression, detail reduction, resizing, material conversion, texture processing, orientation changes and wheel pivots on the Ambassador.
+
+- [THE BROKEN GATE](https://sketchfab.com/3d-models/the-broken-gate-f899e6e0630247ad8e09ed9f80424064) by salman_ali (https://sketchfab.com/salman_ali)
+- [Hindustan Ambassador](https://sketchfab.com/3d-models/hindustan-ambassador-a84ef7126b2b43adb7b4b28a4d42e5fb) by rSquare (https://sketchfab.com/rSquare)
+- [Handpump Indian style](https://sketchfab.com/3d-models/handpump-indian-style-3c06591ec53543ba86dd260a53a69719) by nayan pachori (https://sketchfab.com/nayanpachori19)
+- [South Indian Temple - Modular Kit](https://sketchfab.com/3d-models/south-indian-temple-modular-kit-25f0176668004faa98ec351e04e58920) by rSquare (https://sketchfab.com/rSquare)
+- [semi cartoon - Indian Human 3D Character](https://sketchfab.com/3d-models/semi-cartoon-indian-human-3d-character-5720e7e45d21456db1b8d6bb430ccb8d) by Gameyan Animations Studio (https://sketchfab.com/gameyanstudio)
+- [Indian Ricksha](https://sketchfab.com/3d-models/indian-ricksha-fd3eb0c9390c486ebaa4d9dc231c9c29) by anandmohan662 (https://sketchfab.com/anandmohan662)
