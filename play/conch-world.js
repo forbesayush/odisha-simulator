@@ -1,3 +1,4 @@
+import {seatedVisitor} from './traveller.js';
 import {prop} from './odisha-models.js';
 import * as T from 'three';
 import {decorate} from './lanes.js';
@@ -7,6 +8,7 @@ import {places,blocks,targets,point,goal} from './conch.js';
 
 export function nightWorld(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(56,1,.06,185);
+ const visitor=seatedVisitor(scene);
  const tau=2*Math.PI,up=new T.Vector3(0,1,0);
  let seed=75;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
  const material=(color,lit=false)=>lit?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.74});
@@ -244,6 +246,7 @@ export function nightWorld(){
    const sign=view===1?-1:1,back=ratio<1?5.25:4.72;
    camera.position.set(x,2.83,z+sign*back);camera.lookAt(x,1.66,z-sign*3.2);
   }
+  visitor(p,t,calm,shot>0||won);
   sky.position.copy(camera.position);renderer.render(scene,camera);
  }
  return draw;

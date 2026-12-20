@@ -1,4 +1,4 @@
-import {restoreTicket,enterMemory,openTile,haunt,distract,search} from './return-ticket.js';
+import {nextTo,restoreTicket,enterMemory,openTile,haunt,distract,search} from './return-ticket.js';
 // Coordinates are metres along a fictional waterfront lane. Negative Z leads to safety.
 export const rites=['petals','water','flame'];
 export const places=[
@@ -21,7 +21,7 @@ export function record(raw){
   [r.seconds,r.caught,r.pulses].every(n=>Number.isFinite(n)&&n>=0)&&Array.isArray(r.items)&&r.items.every(id=>typeof id==='string'&&/^(note|cell)[1-3]$/.test(id))&&
   [0,1,2,3].includes(r.wards??0)&&(!r.wards||r.bell)&&
   (!r.marker||['radio','west','east','bell','rescue',...rites].includes(r.marker));
- if(valid){r.wards??=0;restoreTicket(r);}
+ if(valid){if(!['held','spent'].includes(r.thread))delete r.thread;r.wards??=0;restoreTicket(r);}
  return {run:valid?r:null,best:[0,1,2].map(i=>Number.isFinite(raw?.best?.[i])&&raw.best[i]>0?raw.best[i]:0),
   awards:Array.isArray(raw?.awards)?raw.awards.filter(a=>badges.includes(a)):[],
   hints:raw?.hints!==false,quiet:!!raw?.quiet,contrast:!!raw?.contrast,large:!!raw?.large};
@@ -45,6 +45,18 @@ export function goal(p){
  return targets(p.r).map(point).sort((a,b)=>distance(p,a)-distance(p,b))[0];
 }
 export const collected=r=>r.items.filter(s=>s.startsWith('note')).length;
+// The traveller waits at the start of either route. His gift lasts one run.
+const laneSeat={x:-1.47,z:54.55},stationSeat={x:39.25,z:66};
+export function traveller(p){
+ if(p.r.thread)return null;
+ if(p.memory)return p.memory.level===0&&p.memory.step===0?stationSeat:null;
+ return !p.r.radio?laneSeat:null;
+}
+export function canTalk(p){
+ const seat=traveller(p);
+ return !!seat&&!p.hidden&&p.status==='play'&&Math.hypot(p.x-seat.x,p.z-seat.z)<2.6&&
+  (p.memory?!nextTo(p):!nearby(p));
+}
 export function nearby(p){
  const r=p.r;
  return places.filter(([id])=>targets(r).includes(id)||id==='rescue'&&r.bell&&!r.rescue||
@@ -145,6 +157,15 @@ export function finish(book,account){
  account.cash+=paid;book.run=null;return paid;
 }
 export function tick(p,dt,input){
+ const wasPlaying=p.status==='play';
+ move(p,dt,input);
+ if(wasPlaying&&p.status==='caught'&&p.r.thread==='held'){
+  p.r.thread='spent';p.r.caught=Math.max(0,p.r.caught-1);
+  p.status='play';p.fear=p.chase=0;p.grace=5;p.stun=4;p.breath=100;
+  if(p.memory)distract(p);
+ }
+}
+function move(p,dt,input){
  if(p.status!=='play'||!dt)return;
  const {r,shadow:s}=p;
  const dx=p.hidden?0:input.x,dz=p.hidden?0:input.z,len=Math.hypot(dx,dz);
@@ -155,7 +176,9 @@ export function tick(p,dt,input){
  p.breath=limit(p.breath+(p.running?-17:p.hidden?39:13)*dt,0,100);
  if(p.breath===0)p.exhausted=true;
  const v=(input.sneak?1.55:p.running?6.3:3.55)*Math.min(1,len);
- const open=(x,z)=>p.memory?openTile(p,x,z):!blocks.some(([a,b,w,h])=>Math.abs(x-a)<w+.35&&Math.abs(z-b)<h+.35);
+ const seat=traveller(p);
+ const open=(x,z)=>(!seat||Math.hypot(x-seat.x,z-seat.z)>.71)&&
+  (p.memory?openTile(p,x,z):!blocks.some(([a,b,w,h])=>Math.abs(x-a)<w+.35&&Math.abs(z-b)<h+.35));
  const x=p.x,z=p.z;
  if(len){
   const dir=Math.atan2(dx,dz)-p.yaw;

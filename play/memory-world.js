@@ -1,3 +1,4 @@
+import {seatedVisitor} from './traveller.js';
 import {prop} from './odisha-models.js';
 import * as T from 'three';
 import {human} from './stride.js';
@@ -138,6 +139,7 @@ function lightMap(){
 export function memoryWorld(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(57,1,.04,118);
  const sky=new T.Color(),fog=new T.FogExp2(0x182b37,.043);scene.fog=fog;scene.background=sky;
+ const visitor=seatedVisitor(scene);
  const cast={},rooms=[],glow=lightMap();
  for(const id of ['mousa','mousi']){
   const root=new T.Group();scene.add(root);cast[id]={root};
@@ -173,6 +175,7 @@ export function memoryWorld(){
  return function draw(renderer,p,t,hero,view,calm,shot,bright,hints){
   const m=p.memory,l=m.level,portrait=innerWidth<innerHeight;
   const film=p.status==='reveal',scare=p.status==='snare',close=film||scare;
+  visitor(p,t,calm,close);
   const u=p.x,v=p.z;
   if(l!==before){
    rooms[l]??=room(l);scene.add(rooms[l]);rooms.forEach((o,i)=>o.visible=i===l);before=l;
