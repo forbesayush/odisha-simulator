@@ -106,7 +106,7 @@ export function hollowWorld(){
     for(const sign of [-1,1]){
      const jungle=i>158&&i<1370;
      if(i%2===0){
-      const k=Math.floor(rand()*3),tx=x+sign*(jungle?5.6+rand()*9:11+rand()*11);
+      const k=Math.floor(rand()*3),tx=x+sign*(jungle?7.8+rand()*8:11+rand()*11);
       trees[k].push({g,x:tx,z:-i,h:7+rand()*8,angle:rand()*tau});
      }
      if(jungle&&i%3===0){
@@ -156,7 +156,7 @@ export function hollowWorld(){
   });
  }
 
- for(const [name,d,side,size] of [['heritage',23,-10,10],['villa',52,11,10],['hut',94,-7,7],['heritage',138,11,9],['broken-gate',383,0,13],['hut',675,-9,7],['broken-gate',770,0,13],['heritage',1310,10,11],['villa',1390,-11,10],['mandapa',1520,0,32]]){
+ for(const [name,d,side,size] of [['heritage',23,-10,10],['villa',52,11,10],['hut',94,-7,7],['heritage',138,11,9],['broken-gate',380,-8.9,7],['hut',675,-9,7],['broken-gate',767,8.9,7],['heritage',1310,10,11],['villa',1390,-11,10],['mandapa',1521,0,32]]){
   const parent=chunks.find(c=>d>=c.d-25&&d<c.d+25).g;
   prop(parent,name,X(d)+side,0,-d,side?-Math.sign(side)*1.16:0,size).catch(console.warn);
  }
@@ -237,7 +237,7 @@ export function hollowWorld(){
    if(id===hero)o.pose(p.phase,Math.min(1,p.speed/4),p.speed>5?1:0,false,'',0,0,t);
   }
   pool.visible=player.visible;pool.position.set(c,tunnelAt(d)===1?.14:.061,-d);
-  const encounter=sighting(d);
+  const encounter=p.chase>=0?null:sighting(d);
   const visible=menu||caught||p.chase>=0||!!encounter;
   const ghost=ghosts[menu||step%2===0?0:1]||ghosts[0];
   ghosts.forEach(o=>o.root.visible=false);haunt.intensity=0;

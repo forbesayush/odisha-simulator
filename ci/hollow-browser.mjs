@@ -105,6 +105,56 @@ for(const i of [1,2,3,4,5,6]){
  await nc('forest');await act('resume');await wait(450);assert.equal(await status(),'run');await snap('zone'+i);
  await act('pause');await act('back');
 }
+// Exercise the real DOM, checkpoint persistence and both locks at accelerated time.
+const playThrough=async()=>{
+ const {escapeRoute}=await import('./hollow.js'),{barricades,tasks}=await import('./hollow-route.js');
+ const shell=document.createElement('div'),api={text:t=>t.en,hero:()=>'mousi',autoAudio(){},audio:()=>null};
+ const r=escapeRoute(shell,api,()=>{},()=>false);
+ const press=(code,type='keydown')=>r.press({code,type,key:code.slice(-1),preventDefault(){},stopImmediatePropagation(){},target:shell});
+ const click=id=>r.click({target:shell.querySelector('[data-road='+id+']')});
+ const frame=()=>r.frame({render(){}},1/15);
+ const data=shell.dataset;
+ const report=[];
+ const slot='odisha-hollow-1',prior=localStorage.getItem(slot);
+ try{
+  r.open();click('start');press('KeyW');press('ShiftLeft');
+  let lane=0;
+  for(let tick=0;tick<7500;tick++){
+   frame();
+   if(data.road==='caught')throw Error('Caught at '+data.metres);
+   if(data.road==='won')break;
+   const d=Number(data.metres),step=Number(data.checkpoint),[end,x]=tasks[step];
+   if(shell.querySelector('#hrThreat').textContent.includes('Behind')&&parseInt(shell.querySelector('#hrThreat').textContent.split('·')[1])<8)press('KeyQ');
+   const block=barricades.find(o=>o.d>d-3&&o.d-d<13);
+   let goal=block?-block.side:Math.sign(x)||-1;
+   if(step===6&&d>=1490)goal=0;
+   if(goal!==lane){
+    press('KeyD','keyup');press('KeyA','keyup');
+    if(goal)press(goal>0?'KeyD':'KeyA');
+    else{
+     press(lane===1?'KeyA':'KeyD');
+     for(let i=0;i<8;i++)frame();
+     press('KeyD','keyup');press('KeyA','keyup');
+    }
+    lane=goal;
+   }
+   if(d===end){
+    press('KeyE');
+    if(data.road==='lock'){
+     press('Digit2');press('KeyR');
+     for(const digit of step===2?'132':'3121')press('Digit'+digit);
+    }
+    report.push([d,data.road,localStorage.getItem(slot)]);
+    if(data.road==='won')break;
+    if(+data.checkpoint===step)throw Error('Stuck '+JSON.stringify(report));
+    press('KeyW');press('ShiftLeft');lane=0;
+   }
+  }
+  if(data.road!=='won')throw Error('Failed at '+data.metres+' '+JSON.stringify(report));
+  return report;
+ }finally{if(prior===null)localStorage.removeItem(slot);else localStorage.setItem(slot,prior)}
+};
+console.log('checkpoints',JSON.stringify(await run('('+playThrough.toString()+')()')));
 console.log('test complete',JSON.stringify(errors).slice(0,490));
 assert.equal(errors.length,0);
 }finally{socket?.close();browser.kill();server.kill()}
