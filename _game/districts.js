@@ -1,7 +1,8 @@
-import {model as localModel,worldGeometry} from './odisha-models.js';
+import {model as localModel,worldGeometry,prop} from './odisha-models.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
+export const streetSites=[];
 const shade=['tree_detailed','tree_detailed_dark','tree_oak','tree_oak_dark','tree_plateau','tree_tall'];
 const palms=['tree_palm_detailed_short','tree_palm_detailed_tall','tree_palm_bend'];
 // Retain the light Kenney meshes as fallbacks, sharing their placement plan.
@@ -71,6 +72,7 @@ function makeShade(){
 }
 
 export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,discoveryPoints,busStops,obstacles,stalls,box,pole}){
+ streetSites.length=0;
  let seed=72131;
  const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
  const pick=list=>list[Math.floor(rand()*list.length)];
@@ -120,6 +122,11 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
  frontage('rooftop',.074,1,10,24);
  frontage('hut',.177,-1,6.2,20);
  frontage('terrace',.217,1,8,23);
+ frontage('village-pump',.189,-1,2.7,15.4);
+ frontage('ricksha',.018,1,2.78,15);
+ frontage('ricksha',.201,1,2.78,16);
+ frontage('ricksha',.472,-1,2.78,15);
+ frontage('mandapa',.323,1,22,36)||frontage('mandapa',.359,1,22,38);
  // Space out town centres along the road. Radius includes the rear corners.
  for(const [start,end,small] of [[.936,1.046,false],[.048,.098,false],[.118,.145,true],[.178,.22,true],[.492,.548,false],[.836,.851,true]]){
   for(const side of sides){
@@ -238,11 +245,11 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
  const transform=(x,y,z,a,s)=>new T.Matrix4().compose(
   new T.Vector3(x,y,z),new T.Quaternion().setFromAxisAngle(up,a),new T.Vector3(s,s,s));
  async function install([key,items]){
-  let model;
+  let model,actual;
   const house=key.startsWith('building_'),name=key.slice(9);
   if(house){
-   model=await localModel(name);
-   if(!model&&substitute[name])model=await localModel(substitute[name]);
+   actual=name;model=await localModel(name);
+   if(!model&&substitute[name]){actual=substitute[name];model=await localModel(actual);}
    if(!model)return;
   }
   if(canopy.has(key)){
@@ -282,7 +289,7 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
     const geometry=worldGeometry(child,normalize.clone().multiply(child.matrixWorld));
     batch(geometry,child.material,items,small?135:205);
    });
-   if(!['pump','bhelpuri','washroom','railway'].includes(name))houses+=items.length;
+   if(['villa','hut','heritage','construction','courtyard','rooftop','terrace'].includes(name))houses+=items.length;
   }else{
    const geometry=vegetation(model).applyMatrix4(normalize);
    batch(geometry,key==='rock_small_a'?new T.MeshStandardMaterial({vertexColors:true}):foliage,items,tree?(small?146:218):(small?52:82));
@@ -290,8 +297,15 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
   }
   if(house||tree)for(const {x,z,size,yaw} of items){
    if(house){
+    const w=size*span.x/(2*unit),d=size*span.z/(2*unit);
+    const sin=Math.sin(yaw),cos=Math.cos(yaw);
+    streetSites.push({name:actual,x,z,w,d,sin,cos,yaw});
+    if(actual==='bhelpuri'){
+     const vx=x+cos*(w+.48),vz=z-sin*(w+.48);
+     prop(scene,'vendor',vx,-.035,vz,yaw-.38,1.72,true).catch(console.warn);
+     obstacles.push({x:vx,z:vz,r:.31});
+    }
     if(z!==103||![32,46,60].includes(x)){
-     const w=size*span.x/(2*unit),d=size*span.z/(2*unit);
      obstacles.push({x,z,r:Math.hypot(w,d),footprint:{w,d,sin:Math.sin(yaw),cos:Math.cos(yaw)}});
     }
    }else obstacles.push({x,z,r:palm ? .22:.36});
@@ -309,6 +323,7 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
  }
  Promise.all(Array.from({length:4},worker)).then(()=>{
   data.sceneryComplete="true";
+  document.dispatchEvent(new Event("streetsready"));
   if(shadows.length)batch(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shadeMaterial,shadows,small?135:196);
  });
  return (time,camera,day,rain,reduceMotion)=>{

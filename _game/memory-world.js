@@ -119,6 +119,10 @@ function room(level){
   g.fillText(['PURI   /   02','KALINGA   TALKIES','CYCLONE   SHELTER'][level],w/2,119);
   g.font='bold 48px sans-serif';g.fillText(['LAST TRAIN    23 . 17','FINAL SHOW    23 . 17','ROLL CALL    23 . 17'][level],w/2,198);
  });
+ if(level===2){
+  const gate=position(field.spots[6]);
+  prop(root,'broken-gate',gate.x,-.08,gate.z+3.55,0,12.8).catch(console.warn);
+ }
  if(platform)prop(root,'railway',40.5,-.07,-10,0,30).catch(console.warn);
  const sign=new T.Mesh(new T.PlaneGeometry(6,1.5),new T.MeshBasicMaterial({map:poster,side:T.DoubleSide}));
  sign.position.set(40.5,3.5,54);root.add(sign);

@@ -1,3 +1,4 @@
+import {ambassador} from './odisha-models.js';
 import * as T from 'three';
 import {human} from './stride.js';
 import {blenderAsset,imported,label,point,yawAt,busStops,length} from './world.js';
@@ -141,15 +142,17 @@ export function makeCar(scene){
  }
  
  const wheelset=[wheel(fallback,-.91,1.31,.37),wheel(fallback,.91,1.31,.37),wheel(fallback,-.91,-1.31,.37),wheel(fallback,.91,-1.31,.37)];
- let roadWheels,selected='touring-car',colour=0xc44028;
+ let cabWheels,roadWheels,selected='touring-car',colour=0xc44028;
  const bodies=new Map(),enamels=[];
  function repaint(style,paint){
   selected=style;colour=paint;
-  const thar=!!roadWheels&&(style==='ghats-suv'||!bodies.has(style));
-  wheelset.forEach(w=>w.pivot.visible=!thar);
+  const active=bodies.has(selected)?selected:bodies.has('ghats-suv')?'ghats-suv':bodies.keys().next().value;
+  const thar=!!roadWheels&&active==='ghats-suv';
+  const classic=active==='ambassador';
+  wheelset.forEach(w=>w.pivot.visible=!thar&&!classic);
   plate.position.set(0,thar?.44:.59,thar?-2.04:-2.248);
   for(const light of brakeMeshes)light.position.z=thar?-1.95:-2.201;
-  for(const [id,model] of bodies)model.visible=id===selected||!bodies.has(selected);
+  for(const [id,model] of bodies)model.visible=id===active;
   for(const enamel of enamels)enamel.color.setHex(colour);
  }
  const receive=(id,model)=>{
@@ -159,16 +162,31 @@ export function makeCar(scene){
    if(!o.isMesh||!/Touring|Carpaint/.test(o.material.name))return;
    o.material=o.material.clone();
    o.material.roughness=.25;o.material.metalness=.28;
+   // Keep the chrome, lamps and interior in their original colours.
+   if(id==='ambassador'&&o.material.map){
+    o.material.onBeforeCompile=shader=>{
+     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      vec4 finish=texture2D(map,vMapUv);
+      bool body=(finish.g>finish.r*1.4 && finish.g>finish.b*1.4) || max(max(finish.r,finish.g),finish.b)<.002;
+      if(!body)diffuseColor.rgb=finish.rgb;
+     `);
+    };
+   }
    enamels.push(o.material);
   });
   bodies.set(id,model);shell.add(model);repaint(selected,colour);
-  if(bodies.size===2)document.documentElement.dataset.fleet='ready';
+  if(bodies.has('ghats-suv')&&bodies.has('touring-car'))document.documentElement.dataset.fleet='ready';
  };
  imported('thar','ghats-suv').then(model=>{
   if(model?.userData.edition)roadWheels=axles(model);
   receive('ghats-suv',model);
  });
  blenderAsset('touring-car').then(model=>receive('touring-car',model));
+ ambassador().then(src=>{
+  const model=src.clone();
+  cabWheels=axles(model);receive('ambassador',model);
+  document.documentElement.dataset.ambassador='ready';
+ }).catch(e=>console.warn('Classic car unavailable',e));
  return {
   root,
   repaint,
@@ -183,7 +201,8 @@ export function makeCar(scene){
    shade.position.x=car.x;shade.position.z=car.z;shade.rotation.z=car.yaw;
    shell.rotation.x=T.MathUtils.damp(shell.rotation.x,-T.MathUtils.clamp(car.ax*.011,-.09,.09),5,dt);
    shell.rotation.z=T.MathUtils.damp(shell.rotation.z,T.MathUtils.clamp(car.cornering*.008,-.12,.12),5,dt);
-   if(roadWheels&&(selected==='ghats-suv'||!bodies.has(selected)))roadWheels(car);
+   if(cabWheels&&bodies.get('ambassador').visible)cabWheels(car);
+   if(roadWheels&&bodies.get('ghats-suv').visible)roadWheels(car);
    for(const {pivot,spin,z} of wheelset){
      const p=wheelPose(car,pivot.position.x,z,.37,2.62);
      pivot.rotation.y=p.angle;spin.rotation.x=p.roll;
