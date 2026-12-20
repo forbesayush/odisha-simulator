@@ -105,6 +105,12 @@ export function chapter(book,api){
   else if(stage==='sunrise')shell.innerHTML='<div class="ncFilm"><div><small>'+L('gate')+'</small><h2>'+L('refuge')+'</h2></div>'+button('skip')+'</div>';
  }
  function gentle(){return calm()||p.r.difficulty===0;}
+ function needle(){
+  const pos=gentle()?0:Math.sin(p.beat*2.1);
+  const pin=shell.querySelector('.breeze i');
+  pin.style.left=(50+pos*49)+'%';
+  pin.classList.toggle('ready',Math.abs(pos)<=.49);
+ }
  function paintWard(miss=false){
   let value;
   if(stage==='petals'){
@@ -121,7 +127,7 @@ export function chapter(book,api){
    }
    value='◉  4 / 5';
   }else{
-   value='✦  '+p.index+' / 3';
+   needle();value='✦  '+p.index+' / 3';
    $('wick').textContent='✦'.repeat(p.index)+'◇'.repeat(3-p.index);
   }
   $('wardState').textContent=(miss?'↺ '+L('tryAgain')+'   ':'')+value;
@@ -285,10 +291,7 @@ export function chapter(book,api){
     sceneTime+=dt;p.scare=Math.max(0,(p.scare||0)-dt);
     if(stage==='flame'){
      p.beat+=dt;
-     const pos=gentle()?0:Math.sin(p.beat*2.1);
-     const needle=shell.querySelector('.breeze i');
-     needle.style.left=(50+pos*49)+'%';
-     needle.classList.toggle('ready',Math.abs(pos)<=.49);
+     needle();
     }
    }else if(stage==='sunrise'){day+=dt;if(day>4.6)end();}
    else if(stage==='play'){

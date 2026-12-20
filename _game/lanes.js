@@ -16,6 +16,11 @@ export function decorate(scene,shade){
  const ball=(parent,mat,x,y,z,w,h,d)=>{const b=add(parent,orb,mat,x,y,z);b.scale.set(w,h,d);return b;};
  const focus=new T.PointLight(0xffbf6c,0,6,1.7);scene.add(focus);
  const group=()=>{const o=new T.Group();scene.add(o);return o;};
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=96;
+ const ctx=canvas.getContext('2d'),gradient=ctx.createRadialGradient(48,48,0,48,48,48);
+ for(const [at,color] of [[0,'#fffacc'],[.09,'#ffd482db'],[.3,'#ff802d60'],[1,'#db330000']])gradient.addColorStop(at,color);
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,96,96);
+ const haze=new T.SpriteMaterial({map:new T.CanvasTexture(canvas),blending:T.AdditiveBlending,depthWrite:false,transparent:true});
  const stations=rites.map((id,i)=>{
   const [,x,z]=point(id),base=group();
   base.position.set(x,0,z-.55);
@@ -29,13 +34,14 @@ export function decorate(scene,shade){
    const petal=ball(base,j%2?orange:gold,Math.sin(angle)*1.03,.035,Math.cos(angle)*1.03,.092,.019,.25);
    petal.rotation.y=angle;petals.push(petal);
   }
-  const fire=ball(base,ivory,0,.894,0,.036,.104,.036);
+  const fire=ball(base,ivory,0,.879,0,.027,.067,.027);
+  const aura=new T.Sprite(haze);aura.scale.setScalar(.68);aura.position.copy(fire.position);base.add(aura);
   const water=[];
   if(i===1)for(const side of [-1,1]){
    const puddle=add(base,new T.CircleGeometry(side<0?.092:.067,24),paint(0x72e6e2),side*.226,.88,0);
    puddle.rotation.x=-Math.PI/2;water.push(puddle);
   }
-  return {base,petals,fire,water};
+  return {base,petals,fire,water,aura};
  });
  const lanterns=[];
  async function load(name,place){
@@ -132,9 +138,11 @@ export function decorate(scene,shade){
   screen.visible=stage===0;
   screen.position.set(b.x,.87,b.z);
   screen.children.forEach((o,i)=>{o.position.set(.3*Math.cos(t+i*1.57),.05*Math.sin(2*t+i),.3*Math.sin(t+i*1.57));});
-  for(const [i,{petals:row,fire,water}] of stations.entries()){
+  for(const [i,{petals:row,fire,water,aura}] of stations.entries()){
    fire.visible=i!==1&&(r.wards>i||stage===i);
-   fire.scale.y=.104+.019*Math.sin(t*8);
+   fire.scale.y=.066+.012*Math.sin(t*8);
+   fire.rotation.z=stage===2&&!calm?.28*Math.sin(p.beat*2.1):.08*Math.sin(t*4);
+   aura.visible=fire.visible;aura.scale.setScalar(.62+.053*Math.cos(t*7));
    row.forEach((petal,j)=>{petal.visible=r.bell;petal.material=i<r.wards||stage===0&&i===0&&j<2*p.index?ivory:j%2?orange:gold;});
    water.forEach((o,j)=>{
     const fraction=stage===1?p.pots[j]/(j?3:5):r.wards>1?.92:0;

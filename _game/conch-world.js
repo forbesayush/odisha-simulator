@@ -223,6 +223,10 @@ export function nightWorld(){
   shade.rotation.y=shot?0:Math.atan2(x-s.x,z-s.z);
   tails.forEach((o,i)=>o.rotation.z=.26*Math.sin(t*3+i));
   if(altar){
+   beacon.intensity=bright?105:43;
+   hemi.intensity*=.64;
+   torch.intensity=0;
+   rim.intensity=.61;
    const portrait=ratio<.93;
    camera.position.set(altar.x+.28,1.67,altar.z+(portrait?2.19:1.77));
    camera.lookAt(altar.x+(portrait?0:-.68),portrait?.24:.93,altar.z);
