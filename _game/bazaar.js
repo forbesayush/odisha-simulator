@@ -1,3 +1,4 @@
+import {prop} from './odisha-models.js';
 import * as T from 'three';
 import {point,yawAt,blenderAsset,label} from './world.js';
 import {human} from './stride.js';
@@ -52,9 +53,10 @@ export function makeBazaar(scene,{account,stock,translate:t,ui,visit,save,rest,o
   obstacles.push({...root.position,r:5.8,interior:true});
   const sign=label(title.en.toUpperCase(),5.8,.59);
   sign.position.set(0,3.64,4.29);root.add(sign);
-  let cap;
+  let cap,exterior,interior;
+  if(key==='homestead')prop(root,'villa',0,-.04,0,0,9.5).then(o=>{exterior=o;}).catch(console.warn);
   blenderAsset(key).then(m=>{
-   if(m){root.add(m);root.userData.loaded=true;return;}
+   if(m){interior=m;root.add(m);root.userData.loaded=true;return;}
    for(const [x,z,w,d] of [[0,-4,9,.22],[4.5,0,.2,8],[-4.5,0,.2,8],[3.1,4,2.8,.2],[-3.1,4,2.8,.2]]){
     const part=new T.Mesh(new T.BoxGeometry(w,3.6,d),new T.MeshStandardMaterial({color:0xd39660}));
     part.position.set(x,1.8,z);root.add(part);
@@ -68,7 +70,12 @@ export function makeBazaar(scene,{account,stock,translate:t,ui,visit,save,rest,o
    root.userData.host=true;
   });
   return {root,world,local,person,name,title,greeting,angle,i,facade:world(0,5.6),
-   cover(visible){if(cap)cap.visible=visible;}};
+   cover(visible,atDoor){
+    const outside=!!exterior&&!!interior&&visible&&!atDoor;
+    if(exterior)exterior.visible=outside;
+    if(interior)interior.visible=!outside;
+    if(cap)cap.visible=visible&&!outside;
+   }};
  });
  function directory(){
   addresses.replaceChildren(...buildings.map(site=>{
@@ -134,10 +141,11 @@ export function makeBazaar(scene,{account,stock,translate:t,ui,visit,save,rest,o
   }
   if(!dialog.open)dialog.showModal();
  }
- function update(eye,inside,time){
+ function update(eye,inside,time,player){
   for(const site of buildings){
    site.root.visible=site.root.position.distanceToSquared(eye)<245**2;
-   site.cover(site!==inside);
+   const p=player&&site.local(player.x,player.z);
+   site.cover(site!==inside,p&&Math.abs(p.x)<3.25&&p.z>3.4&&p.z<6.7);
   }
   if(buildings.every(b=>b.root.userData.loaded&&b.root.userData.host))document.documentElement.dataset.market='ready';
  }

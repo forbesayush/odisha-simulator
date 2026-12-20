@@ -142,7 +142,7 @@ try{
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.stride==='captured' && document.documentElement.dataset.market==='ready' && document.documentElement.dataset.traffic==='30'")),'Buildings, hosts, traffic or captured strides unavailable');
   assert.ok(await retry(()=>evaluate(`(()=>{
    const d=document.documentElement.dataset;
-   return d.districts==='26' && d.canopyModels==='9' && d.herdModels==='6' && Number(d.trees)>180 && Number(d.houses)>18 && Number(d.understory)>500;
+   return d.sceneryComplete==='true' && ['hut','construction','villa','terrace','heritage','courtyard','bhelpuri'].every(name=>d.odishaModels?.split(',').includes(name)) && d.canopyModels==='9' && d.herdModels==='6' && Number(d.trees)>180 && Number(d.houses)>18 && Number(d.understory)>500;
   })()`)),'District models or roadside placements missing');
   assert.equal(await evaluate('document.documentElement.dataset.coachbuilt'),'24');
   for(const name of ['metro-taxi','ghats-suv','coast-mpv','touring-car']){
@@ -588,7 +588,7 @@ try{
   console.log('Verified night market, Hindi prologue and return to the temple story.');
   const seedNight=await call('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('odisha-roads-of-home-v1',JSON.stringify({nightRecord:{run:{difficulty:0,lights:3,wards:0,radio:true,bell:true,rescue:false,items:[],seconds:42,caught:0,pulses:0,marker:'bell'}}}));window.afterBell=true;`});
   await call('Page.reload');
-  assert.ok(await retry(()=>evaluate("window.afterBell&&document.documentElement.dataset.game==='ready'")));
+  assert.ok(await retry(()=>evaluate("window.afterBell&&document.documentElement?.dataset.game==='ready'")));
   await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:seedNight.identifier});
   await evaluate("document.getElementById('nightStart').click()");
   await nightButton('resume');
@@ -608,7 +608,7 @@ try{
   await nightButton('pause');await nightButton('back');
   await evaluate("document.getElementById('nightStart').click()");
   await nightButton('restart');await nightButton('mohini');
-  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.mohini==='ready'")),'Animated Mohini failed to load');
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.mohini==='ready' && document.documentElement.dataset.vimla==='ready'")),'Expected both Mohini and Vimla rigs');
   await evaluate("document.querySelector('#conch [data-do=skip]')?.click()");
   await simulate(450);
   assert.equal(await evaluate("document.getElementById('ncMap').height"),168);

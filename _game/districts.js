@@ -1,3 +1,4 @@
+import {model as localModel,worldGeometry} from './odisha-models.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
@@ -9,8 +10,9 @@ const canopy=new Map([...shade.slice(0,5),...palms,'tree_palm_fan'].map((key,i)=
  'PalmTree_4','PalmTree_1','PalmTree_2','PalmTree_3'
 ][i]]));
 const low=['plant_bush_detailed','plant_bush_small','plant_flat_tall','flower_purple_b','flower_red_b','grass_large','rock_small_a'];
-const blocks=['building_a','building_d','building_f','building_h','building_j','building_k'];
-const homes=['building_type_a','building_type_d'];
+const blocks=['courtyard','rooftop','courtyard','construction','courtyard'];
+const homes=['hut','terrace','villa','terrace','heritage'];
+const substitute={rooftop:'courtyard',kirana:'terrace'};
 const sides=[-1,1];
 const tau=2*Math.PI;
 const up=new T.Vector3(0,1,0);
@@ -91,15 +93,43 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
   }
   return true;
  }
+ // These plots already have collision circles in the craft market.
+ for(const [x,name] of [[32,'villa'],[46,'kirana'],[60,'heritage']]){
+  add('building_'+name,{x,z:103},7.2,Math.PI,-.04);
+ }
+ function frontage(name,at,side,size,off){
+  const radius=size*.74;
+  for(const delta of [0,.002,-.002,.004,-.004,.006,-.006,.009,-.009,.012,-.012]){
+   const t=at+delta,site=point(t,side*off);
+   if(!clear(site,radius))continue;
+   reserved.push({...site,r:radius});
+   add('building_'+name,site,size,yawAt(t)+side*Math.PI/2,-.04);
+   return true;
+  }
+  return false;
+ }
+ // Stalls face the pavement, civic buildings face the Puri approach.
+ frontage('bhelpuri',.022,1,2.18,14.5);
+ frontage('bhelpuri',.202,-1,2.18,15.7);
+ frontage('bhelpuri',.488,-1,2.18,14.5);
+ frontage('pump',.191,1,.88,15.2);
+ frontage('pump',.846,-1,.88,15.2);
+ frontage('railway',.476,1,28,37)||frontage('railway',.503,1,26,45);
+ frontage('washroom',.491,1,10,22);
+ frontage('construction',.058,1,10,25);
+ frontage('rooftop',.074,1,10,24);
+ frontage('hut',.177,-1,6.2,20);
+ frontage('terrace',.217,1,8,23);
  // Space out town centres along the road. Radius includes the rear corners.
- for(const [start,end,small] of [[.936,.979,false],[.048,.098,false],[.118,.145,true],[.178,.22,true],[.492,.548,false],[.836,.851,true]]){
+ for(const [start,end,small] of [[.936,1.046,false],[.048,.098,false],[.118,.145,true],[.178,.22,true],[.492,.548,false],[.836,.851,true]]){
   for(const side of sides){
    for(let t=start+rand()*.004;t<end;t+=19/length){
     const size=small?9+rand()*3:11+rand()*4;
     const pos=point(t,side*(22+rand()*9));
     if(!clear(pos,size*.74))continue;
     reserved.push({...pos,r:size*.72});
-    add(pick(small?homes:blocks),pos,size,yawAt(t)+side*Math.PI/2);
+    const name=pick(small?homes:blocks);
+    add('building_'+name,pos,name==='hut'?6.3:name==='rooftop'?9.8:Math.min(11.9,size),yawAt(t)+side*Math.PI/2,-.04);
    }
   }
  }
@@ -209,6 +239,12 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
   new T.Vector3(x,y,z),new T.Quaternion().setFromAxisAngle(up,a),new T.Vector3(s,s,s));
  async function install([key,items]){
   let model;
+  const house=key.startsWith('building_'),name=key.slice(9);
+  if(house){
+   model=await localModel(name);
+   if(!model&&substitute[name])model=await localModel(substitute[name]);
+   if(!model)return;
+  }
   if(canopy.has(key)){
    try{
     model=(await loader.loadAsync('./assets/nature/'+canopy.get(key)+'.glb')).scene;
@@ -217,8 +253,8 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
   }
   if(!model)model=(await loader.loadAsync('./assets/districts/'+(key==='tree_palm_fan'?palms[0]:key)+'.glb')).scene;
   model.updateMatrixWorld(true);
-  const bounds=new T.Box3().setFromObject(model),center=bounds.getCenter(new T.Vector3()),span=bounds.getSize(new T.Vector3());
-  const house=key.startsWith('building'),tree=key.startsWith('tree'),palm=key.startsWith('tree_palm');
+  const bounds=new T.Box3().setFromObject(model,house),center=bounds.getCenter(new T.Vector3()),span=bounds.getSize(new T.Vector3());
+  const tree=key.startsWith('tree'),palm=key.startsWith('tree_palm');
   const unit=house?Math.max(span.x,span.z):span.y;
   if(!Number.isFinite(unit)||unit<=0)throw Error('Invalid bounds');
   // Align the root of each trunk with the collision circle, even on a leaning palm.
@@ -243,17 +279,22 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
   if(house){
    model.traverse(child=>{
     if(!child.isMesh)return;
-    const geometry=child.geometry.clone().applyMatrix4(normalize.clone().multiply(child.matrixWorld));
-    batch(geometry,child.material,items,small?235:330);
+    const geometry=worldGeometry(child,normalize.clone().multiply(child.matrixWorld));
+    batch(geometry,child.material,items,small?135:205);
    });
-   houses+=items.length;
+   if(!['pump','bhelpuri','washroom','railway'].includes(name))houses+=items.length;
   }else{
    const geometry=vegetation(model).applyMatrix4(normalize);
    batch(geometry,key==='rock_small_a'?new T.MeshStandardMaterial({vertexColors:true}):foliage,items,tree?(small?146:218):(small?52:82));
    if(tree)trees+=items.length;else understory+=items.length;
   }
-  if(house||tree)for(const {x,z,size} of items){
-   obstacles.push({x,z,r:house?size*.47:palm ? .22:.36});
+  if(house||tree)for(const {x,z,size,yaw} of items){
+   if(house){
+    if(z!==103||![32,46,60].includes(x)){
+     const w=size*span.x/(2*unit),d=size*span.z/(2*unit);
+     obstacles.push({x,z,r:Math.hypot(w,d),footprint:{w,d,sin:Math.sin(yaw),cos:Math.cos(yaw)}});
+    }
+   }else obstacles.push({x,z,r:palm ? .22:.36});
    shadows.push({x,z,matrix:transform(x,-.063,z,0,size*(house?1.52:palm ? .54:.86))});
   }
   Object.assign(data,{districts:++ready,trees,houses,understory});
@@ -267,6 +308,7 @@ export function createDistricts(scene,{point,yawAt,length,isWater,roadGrip,disco
   }
  }
  Promise.all(Array.from({length:4},worker)).then(()=>{
+  data.sceneryComplete="true";
   if(shadows.length)batch(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shadeMaterial,shadows,small?135:196);
  });
  return (time,camera,day,rain,reduceMotion)=>{
