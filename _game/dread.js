@@ -1,12 +1,13 @@
 import {channel,sample} from './mix.js';
 export function dread(api){
- let ctx,bus,drone,echo,wind,pulse=0,cry=0,step=0,was=false,last=-1;
+ let ctx,bus,drone,echo,wind,seen,pulse=0,cry=0,step=0,was=false,last=-1;
  const nodes=[];
  function stop(){
   if(bus){
    const old=bus;old.gain.setTargetAtTime(0,ctx.currentTime,.025);
    nodes.splice(0).forEach(n=>n.stop(ctx.currentTime+.14));
-   setTimeout(()=>old.disconnect(),190);
+   const send=echo;
+   setTimeout(()=>{old.disconnect();old.delaySend.disconnect();send.disconnect();},190);
   }
   bus=null;was=false;
  }
@@ -40,7 +41,7 @@ export function dread(api){
   o.connect(v).connect(st).connect(bus);st.connect(bus.delaySend);o.start(t);o.stop(t+len+.02);
   o.onended=()=>{o.disconnect();v.disconnect();st.disconnect();};
  }
- function update(danger,speed,tunnel,quiet=false,side=0){
+ function update(danger,speed,tunnel,quiet=false,side=0,reveal){
   const ac=api.audio();
   if(!ac||!channel('effects')||document.hidden){stop();return;}
   if(!bus)init(ac);
@@ -50,6 +51,14 @@ export function dread(api){
   wind.frequency.setTargetAtTime(160+speed*55+Math.cos(now)*80,now,.14);
   echo.gain.setTargetAtTime(tunnel?.39:.135,now,.13);
   if(tunnel!==last){if(tunnel)sample('impact',.27,.42);last=tunnel;}
+  if(reveal&&reveal!==seen&&!quiet){
+   seen=reveal;
+   sample('impact',.37,.44,-.36);
+   note(197,51,.115,1.3,-.57,.03,true);
+   note(442,207,.042,1.9,.62,.18,true);
+   note(451,201,.037,1.8,-.45,.23,true);
+   cry=now+5;
+  }
   if(urgent&&now>=pulse){
    note(91,36,.25,.29,0);note(76,32,.14,.24,0,.153);
    pulse=now+.81-.41*danger;

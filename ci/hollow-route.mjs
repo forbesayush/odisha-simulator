@@ -22,3 +22,7 @@ const p=start(1);
 p.d=196;
 for(let i=0;i<600;i++)if(advance(p,1/60,0,0,false,false)==='caught')break;
 assert.ok(p.gap<1.35);assert.equal(start(1).d,92);assert.equal(start().d,0);
+
+const finish=start(6);
+finish.d=1499.99;assert.equal(near(finish),false);
+finish.d=1500;assert.equal(near(finish),true);

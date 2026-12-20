@@ -1,4 +1,4 @@
-import {advance,savePoint,near,start,flare,center,zone,tunnelAt,tasks,sections,barricades} from './hollow-route.js';
+import {advance,savePoint,near,start,flare,sighting,zone,tunnelAt,tasks,sections,barricades} from './hollow-route.js';
 import {hollowWorld} from './hollow-world.js';
 import {dread} from './dread.js';
 import {sample} from './mix.js';
@@ -27,7 +27,7 @@ export function escapeRoute(root,api,exit,quiet){
    root.innerHTML='<div class="hrPlay"><div class="hrTask"><div class="hrLabel" id="hrArea"></div><strong id="hrGoal"></strong><div id="hrWhere"></div><div class="hrTrack"><i id="hrBar"></i></div></div>'+
     '<div class="hrSettings">'+btn('light','F ◐')+btn('pause','Ⅱ')+'</div><div id="hrThreat" role="status"></div><div id="hrPrompt"></div>'+
     '<div class="hrFoot"><div id="hrEnergy"><i></i></div><span id="hrCount"></span></div>'+
-    '<div class="hrKeys">W A S D  ·  ⇧ '+escape+'  ·  E '+use+'  ·  Q '+repel+'  ·  C '+L('Look back','पीछे देखो','ପଛକୁ ଦେଖନ୍ତୁ')+'  ·  Esc '+pause+'</div>'+
+    '<div class="hrKeys">W A S D  ·  Shift '+escape+'  ·  E '+use+'  ·  Q '+repel+'  ·  C '+L('Look back','पीछे देखो','ପଛକୁ ଦେଖନ୍ତୁ')+'  ·  Esc '+pause+'</div>'+
     '<div class="hrPad">'+btn('up','▲')+btn('left','◀')+btn('down','▼')+btn('right','▶')+'</div>'+
     '<div class="hrTouch">'+btn('rear','↶')+btn('sprint',escape)+btn('flare',repel)+btn('use',use)+'</div></div>';
    hud();return;
@@ -60,7 +60,7 @@ export function escapeRoute(root,api,exit,quiet){
  function complete(){
   sample('bell',.72,p.step%2?.76:1);if(p.step===6){write(0);show('won');return;}
   savePoint(p);write(p.step);prev=-1;
-  say(L('Checkpoint saved','पड़ाव सुरक्षित','ପର୍ଯ୍ୟାୟ ସଞ୍ଚିତ')+'  ·  +2 '+repel);show('run');
+  say(L('Checkpoint saved','पड़ाव सुरक्षित','ପର୍ଯ୍ୟାୟ ସଞ୍ଚିତ')+'  ·  2 '+repel);show('run');
  }
  function action(id){
   if(id==='back'){root.classList.remove('hrHunt');clear();audio.stop();delete root.dataset.road;exit();return;}
@@ -89,17 +89,18 @@ export function escapeRoute(root,api,exit,quiet){
   }
  }
  function hud(){
-  const [d,x]=tasks[p.step],left=d-p.d,z=zone(p.d),dist=Math.ceil(Math.hypot(left,p.x-x));
+  const [d,x]=tasks[p.step],left=d-p.d,z=zone(p.d),dist=Math.ceil(left);
+  const direction=left<8&&Math.abs(x-p.x)>1.25?(x>p.x?'→':'←'):'↑';
   find('Area').textContent='0'+(p.step+1)+' / 07   ·   '+name(sections[z]);
   find('Goal').textContent=name(tasks[p.step]);find('Bar').style.width=p.d/15+'%';
-  find('Where').textContent=(left<8?(x>p.x?'→':'←'):'↑')+' '+dist+' m   /   '+Math.floor(p.d)+' m · 1,500 m';
+  find('Where').textContent=(near(p)?'◆':direction+' '+(direction==='↑'?dist:Math.ceil(Math.abs(x-p.x)))+' m')+'   /   '+Math.floor(p.d)+' m · 1,500 m';
   find('Energy').firstChild.style.width=p.breath+'%';
   find('Count').textContent=(p.step>=6?2:p.step>=2?1:0)+' / 2  ◈     Q  ·  '+repel+' × '+p.charges;
   const urgent=p.chase>=0;
   root.classList.toggle('hrHunt',urgent);
   find('Threat').textContent=urgent?(p.stun>0?'✦ '+p.stun.toFixed(1)+' s':L('Behind you','पीछे देखो','ପଛରେ')+'  ·  '+Math.ceil(p.gap)+' m'):'';
   const obstacle=barricades.find(o=>o.d>p.d&&o.d-p.d<15);
-  find('Prompt').textContent=near(p)?'E  ·  '+name(tasks[p.step]):left<6?(x>p.x?'→':'←')+' '+dist+' m':obstacle?(obstacle.side>0?'◀  ':'  ▶')+' '+L('Dodge','बचो','ବାଟ ବଦଳାନ୍ତୁ'):tipUntil>p.t?tip:'';
+  find('Prompt').textContent=near(p)?'E  ·  '+name(tasks[p.step]):left<6?direction+' '+(direction==='↑'?dist:Math.ceil(Math.abs(x-p.x)))+' m':obstacle?(obstacle.side>0?'◀  ':'  ▶')+' '+L('Dodge','बचो','ବାଟ ବଦଳାନ୍ତୁ'):tipUntil>p.t?tip:'';
   root.dataset.metres=Math.floor(p.d);root.dataset.checkpoint=p.step;
  }
  const keys={KeyW:'up',KeyA:'left',KeyD:'right',KeyS:'down',ArrowUp:'up',ArrowLeft:'left',ArrowDown:'down',ArrowRight:'right',Space:'sprint',ShiftLeft:'sprint',ShiftRight:'sprint',KeyC:'rear'};
@@ -132,7 +133,7 @@ export function escapeRoute(root,api,exit,quiet){
      }
     }
     if(mode==='run'){
-     audio.update(p.chase<0?0:Math.max(.17,1-p.gap/35),p.speed,tunnelAt(p.d)+1,quiet(),p.foeX>p.x?.68:-.68);
+     audio.update(p.chase<0?0:Math.max(.17,1-p.gap/35),p.speed,tunnelAt(p.d)+1,quiet(),Math.max(-.78,Math.min(.78,(p.foeX-p.x)*.5+Math.sin(p.t*1.45)*.32)),sighting(p.d));
      if(p.chase!==prev&&p.chase>=0)say('Q  ·  '+repel+'   /   ⇧  '+escape,3.8);
      prev=p.chase;hud();
     }

@@ -28,7 +28,8 @@ export function start(step=0){
  const d=step?tasks[step-1][0]:0;
  return {d,step,x:0,t:0,phase:0,speed:0,face:0,breath:100,charges:step?2:1,stun:0,chase:-1,finished:-1,gap:32,trail:[],foeX:0,focus:false,action:0,bump:0,exhausted:false,look:false,lantern:true};
 }
-export const near=p=>{const [d,x]=tasks[p.step];return Math.hypot(p.d-d,p.x-x)<2.65};
+export const sighting=d=>[66,157,362,646,861,1151,1376].find(v=>v>d+3&&v-d<24);
+export const near=p=>{if(p.step===6&&p.d<1500)return false;const [d,x]=tasks[p.step];return Math.hypot(p.d-d,p.x-x)<2.65};
 export function savePoint(p){
  p.step++;p.charges=2;p.breath=100;p.exhausted=false;p.chase=-1;p.stun=0;p.action=0;
 }

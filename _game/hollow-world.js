@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {human} from './stride.js';
 import {apparition} from './mohini.js';
 import {prop} from './odisha-models.js';
-import {center as X,tunnels,tunnelAt,tasks,barricades,clamp} from './hollow-route.js';
+import {center as X,tunnels,tunnelAt,tasks,barricades,sighting,clamp} from './hollow-route.js';
 
 const tau=Math.PI*2;
 function paint(w,h,draw){
@@ -166,12 +166,26 @@ export function hollowWorld(){
   const light=new T.Mesh(new T.OctahedronGeometry(.14),chalk);light.position.y=1.83;g.add(light);
   glow(g,0,1.12,0,2.4);locations.push({g,light});
  }
- for(const [k,name] of ['brass_diya_lantern','brass_pot_01','thali'].entries()){
+ // Flared brass lip, crown, engraved bands and a suspension ring.
+ const brass=new T.MeshStandardMaterial({color:0xe9ab44,metalness:.52,roughness:.34,emissive:0x371603,side:T.DoubleSide});
+ const bell=new T.LatheGeometry([[.21,0],[.23,.01],[.23,.03],[.185,.055],[.155,.11],[.12,.24],[.115,.3],[.096,.34],[.034,.36],[0,.36]].map(a=>new T.Vector2(...a)),32);
+ for(const i of [1,5,6]){
+  for(const sign of i===6?[-1,1]:[0]){
+   const m=new T.Mesh(bell,brass);m.position.set(sign*.14,.84,0);m.scale.setScalar(i===6?.58:1.22);
+   for(const [r,y] of [[.19,.05],[.124,.234],[.12,.257],[.05,.409]]){
+    const ring=new T.Mesh(new T.TorusGeometry(r,.009,7,28),brass);
+    if(y<.4)ring.rotation.x=Math.PI/2;
+    ring.position.y=y;m.add(ring);
+   }
+   locations[i].g.add(m);
+  }
+ }
+ for(const [k,name] of ['brass_diya_lantern','thali'].entries()){
   loader.load('./assets/lanes/'+name+'.glb',({scene:m})=>{
    const b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3());
    m.position.sub(c);m.position.y+=size.y/2;
    locations.forEach(({g},i)=>{
-    if([0,1,2,0,2,1,2][i]!==k)return;
+    if([0,-1,1,0,1,-1,-1][i]!==k)return;
     const group=new T.Group();group.add(m.clone());group.scale.setScalar(.61/Math.max(size.x,size.y,size.z));group.position.y=.82;g.add(group);
    });
   });
@@ -223,7 +237,7 @@ export function hollowWorld(){
    if(id===hero)o.pose(p.phase,Math.min(1,p.speed/4),p.speed>5?1:0,false,'',0,0,t);
   }
   pool.visible=player.visible;pool.position.set(c,tunnelAt(d)===1?.14:.061,-d);
-  const encounter=[66,157,362,646,861,1151,1376].find(v=>v>d+3&&v-d<24);
+  const encounter=sighting(d);
   const visible=menu||caught||p.chase>=0||!!encounter;
   const ghost=ghosts[menu||step%2===0?0:1]||ghosts[0];
   ghosts.forEach(o=>o.root.visible=false);haunt.intensity=0;
@@ -245,9 +259,9 @@ export function hollowWorld(){
   }else if(caught){
    camera.position.set(c,1.54,-d-.65);camera.lookAt(c,1.63,-d-1.8);
   }else{
-   const back=portrait?3.85:p.focus?2.28:3.36;
+   const back=rear?2.75:Math.min(portrait?3.85:3.36,p.chase<0?4:Math.max(1.95,p.gap-.83));
    const offset=portrait?.28:.67;
-   camera.position.set(clamp(c+offset*sign,X(d-back*sign)-3.94,X(d-back*sign)+3.94),p.focus?1.75:1.97,-d+back*sign);
+   camera.position.set(clamp(c+offset*sign,X(d-back*sign)-3.94,X(d-back*sign)+3.94),1.97,-d+back*sign);
    eye.set(X(d+6*sign)+x*.69,1.18,-d-6*sign);
    camera.lookAt(eye);
   }

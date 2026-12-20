@@ -77,7 +77,17 @@ await call('Page.enable');await call('Runtime.enable');await open();
 const act=id=>run("document.querySelector('button[data-road="+id+"]').click()");
 const status=()=>run("document.querySelector('#conch').dataset.road");
 await wait(2100);console.log('opened',await status(),errors.slice(-1));await snap('entry');
-await act("start");await wait(1300);await snap("path");
+assert.equal(await status(),'intro');
+await act("start");await wait(1300);
+assert.equal(await status(),'run');
+const peak=await run(`(async()=>{
+ const {channel}=await import('./mix.js'),bus=channel('effects');
+ if(!bus)return 0;
+ const a=bus.context.createAnalyser();bus.connect(a);
+ await new Promise(r=>setTimeout(r,650));const data=new Float32Array(a.fftSize);
+ a.getFloatTimeDomainData(data);bus.disconnect(a);return Math.max(...data.map(Math.abs));
+})()`);
+console.log('effects peak',peak);assert.ok(peak>.0001);await snap("path");
 await key("KeyW","w",1450);
 console.log("advance",await run("document.querySelector('#conch').dataset.metres"));
 await act('pause');await act("back");
@@ -86,8 +96,15 @@ await nc('mohini');await wait(1400);if(await run("!!document.querySelector('[dat
 await nc('pause');await nc('back');await click('nightStart');
 for(const i of [1,2,3,4,5,6]){
  await run("localStorage.setItem('odisha-hollow-1','"+i+"')");
- await nc('forest');await act('resume');await wait(450);await snap('zone'+i);
+ if(i===4){
+  await call("Emulation.setDeviceMetricsOverride",{width:820,height:390,deviceScaleFactor:1,mobile:true});
+  await call("Emulation.setTouchEmulationEnabled",{enabled:true});
+ }else if(i===5){
+  await call('Emulation.clearDeviceMetricsOverride');await call("Emulation.setTouchEmulationEnabled",{enabled:false});
+ }
+ await nc('forest');await act('resume');await wait(450);assert.equal(await status(),'run');await snap('zone'+i);
  await act('pause');await act('back');
 }
 console.log('test complete',JSON.stringify(errors).slice(0,490));
+assert.equal(errors.length,0);
 }finally{socket?.close();browser.kill();server.kill()}
