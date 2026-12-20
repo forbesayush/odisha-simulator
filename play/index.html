@@ -176,6 +176,14 @@
     <button id="quitSprint" hidden data-t="quit"></button><div class="garageRow"><button data-body="touring-car" data-t="hatch">City hatch</button><button data-body="ghats-suv" data-t="suv">Thar Roxx</button></div>
     <div class="garageRow" id="paints"></div>
     <div class="garageRow"><button data-scooter="ola">OLA Electric</button><button data-scooter="urban">Urban Scooty</button></div>
+    <details class="archive" id="localModels">
+     <summary>Personal models · अपने मॉडल · ନିଜ ମଡେଲ</summary>
+     <p>Tank house, kirana shop, railway station, handpump, trishul and community complex. Select the original GLBs once. Files stay in this browser.</p>
+     <input id="localGlb" type="file" accept=".glb" multiple aria-label="Personal GLB models" style="max-width:100%">
+     <p id="localCount" role="status"></p>
+     <button type="button" id="localRefresh" hidden>Reload to apply</button>
+     <button type="button" id="localClear">Clear personal models</button>
+    </details>
     <a href="./assets/collection/CREDITS.md" target="_blank" rel="noopener" style="color:inherit">3D model credits ↗</a><p data-t="lookHelp"></p>
   </section><section id="destinations" hidden>
     <h3 data-t="district"></h3><div id="addresses"></div>

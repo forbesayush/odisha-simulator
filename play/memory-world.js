@@ -1,3 +1,4 @@
+import {prop} from './odisha-models.js';
 import * as T from 'three';
 import {human} from './stride.js';
 import {apparition} from './mohini.js';
@@ -118,6 +119,7 @@ function room(level){
   g.fillText(['PURI   /   02','KALINGA   TALKIES','CYCLONE   SHELTER'][level],w/2,119);
   g.font='bold 48px sans-serif';g.fillText(['LAST TRAIN    23 . 17','FINAL SHOW    23 . 17','ROLL CALL    23 . 17'][level],w/2,198);
  });
+ if(platform)prop(root,'railway',40.5,-.07,-10,0,30).catch(console.warn);
  const sign=new T.Mesh(new T.PlaneGeometry(6,1.5),new T.MeshBasicMaterial({map:poster,side:T.DoubleSide}));
  sign.position.set(40.5,3.5,54);root.add(sign);
  return root;
@@ -137,10 +139,13 @@ export function memoryWorld(){
   const root=new T.Group();scene.add(root);cast[id]={root};
   human(id).then(body=>{if(body){cast[id].body=body;root.add(body.model);}});
  }
- let spirit;
+ let mohini,vimla;
  const ghost=new T.Group();scene.add(ghost);
- apparition().then(o=>{spirit=o;ghost.add(o.root);document.documentElement.dataset.mohini='ready';})
+ apparition().then(o=>{mohini=o;ghost.add(o.root);document.documentElement.dataset.mohini='ready';})
  .catch(e=>{console.warn('Mohini missing',e);document.documentElement.dataset.mohini='failed';});
+ apparition(true).then(o=>{
+  vimla=o;ghost.add(o.root);document.documentElement.dataset.vimla='ready';
+ }).catch(e=>console.warn('Second apparition unavailable',e));
  const marker=new T.Mesh(new T.OctahedronGeometry(.29),new T.MeshBasicMaterial({color:gold}));scene.add(marker);
  const circle=new T.Mesh(new T.RingGeometry(1.23,1.33,48),new T.MeshBasicMaterial({color:gold}));circle.rotation.x=-Math.PI/2;scene.add(circle);
  const moon=new T.DirectionalLight(0xa4d9fc,1.34);moon.position.set(6,10,-6);
@@ -192,6 +197,9 @@ export function memoryWorld(){
   const dim=!calm&&m.fright>0;
   fog.density=close?.046:bright?.023:.037;
   skyLight.intensity=(bright?1.32:.73)*(dim?.4:1);moon.intensity=close?.89:1.41;
+  const spirit=l===1&&vimla?vimla:mohini;
+  if(mohini)mohini.root.visible=spirit===mohini;
+  if(vimla)vimla.root.visible=spirit===vimla;
   ghost.visible=!!spirit;ghost.position.set(p.shadow.x,0,p.shadow.z);ghost.rotation.y=m.foeYaw;
   torch.position.set(u,1.95,v+.47);torch.intensity=p.lamp&&!p.hidden?11:1.7;
   track.position.set(u,1.78,v);track.target.position.set(u+Math.sin(p.yaw)*6,.28,v+Math.cos(p.yaw)*6);

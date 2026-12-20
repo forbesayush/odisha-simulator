@@ -1,3 +1,4 @@
+import {prop} from './odisha-models.js';
 import * as T from 'three';
 import {decorate} from './lanes.js';
 import {rites} from './conch.js';
@@ -73,6 +74,7 @@ export function nightWorld(){
  rod(amber,0,31.8,-22,.066,6.6,.066);
  const flag=new T.Mesh(new T.PlaneGeometry(5.4,1.46,16,2),new T.MeshBasicMaterial({color:0xff4121,side:T.DoubleSide}));
  flag.position.set(-2.7,34,-22);scene.add(flag);
+ for(const side of [-1,1])prop(scene,'trishul',side*3.2,.025,3.8,0,2.8,true).catch(console.warn);
  for(let i=0;i<7;i++)box(i%2?0xf0aa4e:0xffeac7,0,7.5+i*.73,-9,15-i*1.8,.8,10-i*1.18);
  for(const side of [-1,1]){
   box(stone,side*9.2,2.5,-8,10,5,4);
