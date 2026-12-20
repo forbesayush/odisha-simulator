@@ -164,3 +164,72 @@ body.nightActive>main,body.nightActive>header{display:none!important}
  .ncEncounter h2{margin-bottom:.35em}
  .ncDeal{margin-top:1em}
 }
+
+#conch .ncRoad{display:block;width:100%;border:1px solid #b15034;background:#461a18;color:#ffd6b1;text-align:left;letter-spacing:.07em}
+#conch[data-stage=menu] .ncPanel{background:linear-gradient(126deg,#150d0ff5,#0c1217ef);border-radius:5px;border-color:#94563b77}
+#conch[data-stage=road]{--gold:#ecaf74;--red:#ef6346;--mint:#99e2c8;background:radial-gradient(ellipse,#03060800 40%,#020509aa);font-family:system-ui,sans-serif}
+#conch[data-road=run]{touch-action:none}
+#conch[data-road=run].hrHunt{background:radial-gradient(ellipse,transparent 52%,#4b0409ba)}
+#conch .hrScreen{position:absolute;inset:0;overflow:auto;display:grid;align-items:center;padding:4vh 7vw;background:linear-gradient(90deg,#06090bf7,#100c10cc 39%,#160e1000 80%);touch-action:pan-y}
+.hrScreen article{max-width:440px;width:45vw}
+.hrLabel{font-size:.74em;letter-spacing:.19em;text-transform:uppercase;color:#f3b483;font-weight:750}
+.hrLabel:before{content:'';display:inline-block;width:22px;height:1px;background:#d86846;vertical-align:middle;margin-right:10px}
+#conch .hrScreen h2{font-size:clamp(36px,5.8vw,88px);line-height:1.01;margin:.32em 0;font-weight:400;text-wrap:balance;text-shadow:0 2px 16px #050607}
+#conch .hrScreen p{font-size:1.04em;line-height:1.55;max-width:37ch;color:#e0d6c7}
+#conch[data-stage=road] button{border-radius:4px;background:#0b1217c9;color:#f7e5ce;border-color:#ffebd239;padding:10px 16px;min-height:42px}
+#conch[data-stage=road] button:active{background:#7c241e}
+.hrChoices,.hrOptions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+#conch .hrChoices button.hrMain{background:#ac3926;border-color:#df6b48;padding:13px 27px;color:#fff4dd}
+#conch .hrChoices button.hrExit{background:none;border:0;color:#d4c8b8;text-decoration:underline;text-underline-offset:5px}
+#hrCode{font:32px Georgia;color:#ffbd83;letter-spacing:.24em}
+.hrPlay{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0007,transparent 25%,transparent 74%,#0008)}
+.hrPlay button{pointer-events:auto;touch-action:none}
+.hrTask,.hrFoot,.hrSettings,.hrTouch,.hrPad,.hrKeys,#hrPrompt,#hrThreat{position:absolute}
+.hrTask,.hrFoot{left:3vw;max-width:min(44vw,420px);text-shadow:0 2px 5px #000}
+.hrTask{top:5vh;padding:10px 22px 12px 14px;border-left:2px solid #b04129;background:linear-gradient(90deg,#06090dea,#06090d82 85%,transparent)}
+.hrTask strong{display:block;font:clamp(17px,1.65vw,26px)/1.23 Georgia,serif;color:#ffefd8;margin:6px 0}
+#hrWhere,#hrCount,.hrKeys{font-size:.81em;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.hrTrack,#hrEnergy{height:3px;background:#f8efe640;margin:8px 0 2px}
+.hrTrack i,#hrEnergy i{display:block;height:100%;background:#e58a56}
+#hrEnergy{width:156px;height:5px;margin-bottom:8px}
+#hrEnergy i{background:#accbb9}
+.hrFoot{bottom:5vh}
+.hrKeys,#hrPrompt,#hrThreat{left:50%;transform:translateX(-50%);text-align:center}
+.hrKeys{bottom:5vh;color:#e4dacb;text-shadow:1px 1px 3px #000;white-space:nowrap}
+#hrPrompt:not(:empty),#hrThreat:not(:empty){padding:9px 16px;background:#090c0ded;box-shadow:0 5px 28px #0005}
+#hrPrompt{bottom:17vh;font-size:1em}
+#hrThreat{top:7vh;color:#ff886e;letter-spacing:.12em;text-transform:uppercase;font-size:.85em}
+.hrSettings{top:5vh;right:3vw;display:flex;gap:7px}
+.hrTouch,.hrPad{display:none}
+@media(pointer:coarse),(max-width:910px){
+ .hrKeys{display:none}
+ .hrPad,.hrTouch{display:grid;bottom:4vh;gap:4px}
+ .hrPad{left:2vw;grid-template-columns:repeat(3,46px)}
+ .hrPad button:first-child{grid-column:2}
+ .hrPad button:nth-child(2){grid-column:1}
+ .hrTouch{right:2vw;grid-template-columns:1fr 1fr}
+ #conch .hrPlay button{padding:6px 10px}
+ .hrFoot{bottom:calc(5vh + 92px);font-size:12px}
+ .hrTask{top:3vh;font-size:12px;padding:7px 11px}
+ .hrTask strong{font-size:16px}
+ #hrThreat{top:27vh}
+ #hrPrompt{bottom:15vh;font-size:12px;max-width:40vw}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #conch .hrScreen{padding:3vh 5vw}
+ .hrScreen article{width:56vw}
+ #conch .hrScreen h2{font-size:34px}
+ #conch .hrScreen p{font-size:13px;margin:9px 0}
+ .hrOptions,.hrChoices{margin-top:8px;gap:6px}
+ #conch .hrScreen button{font-size:12px;padding:7px 10px;min-height:38px}
+ #hrThreat{top:7vh;left:58%;font-size:11px}
+ .hrTask{max-width:41vw}
+}
+@media(max-aspect-ratio:4/5){
+ #conch .hrScreen{align-items:end;padding:5vw;background:linear-gradient(0deg,#040607fa 15%,#07080be0 45%,transparent 73%)}
+ .hrScreen article{width:100%}
+ .hrTask{max-width:61vw}
+ .hrSettings{top:3vh}
+ #hrPrompt{bottom:27vh;max-width:90vw;width:max-content}
+ #hrThreat{top:23vh}
+}

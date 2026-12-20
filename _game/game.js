@@ -1271,7 +1271,7 @@ let previousVehicle=null,lastVehicle=null;
 const angleLerp=(a,b,alpha)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*alpha;
 let telemetryFormatter;
 const night=chapter(nightRecord,{
- text:label,hero:()=>character,reduced:reduceMotion,save,account,
+ toggle:toggleSound,autoAudio:()=>{if(!audio&&loaded.soundEnabled!==false)toggleSound();},text:label,hero:()=>character,reduced:reduceMotion,save,account,
  audio:()=>sound?audio?.ac:null,stop:audioFX.stopVoice,
  speak:(id,line)=>{
   const code=journey.hindi?'hi':lang;
@@ -1525,5 +1525,8 @@ try{
  resize();window.addEventListener('resize',resize);
  ready=true;$('nightStart').disabled=false;$('sandRun').disabled=false;$('start').disabled=false;$('explore').disabled=false;$('craftRun').disabled=false;localize();
  document.documentElement.dataset.game='ready';
+ if(new URLSearchParams(location.search).get('horror')==='run'){
+  night.open(true);document.body.classList.add('nightActive');
+ }
  requestAnimationFrame(render);
 }catch(error){console.error(error);fail();}

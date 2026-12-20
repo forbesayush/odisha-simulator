@@ -1,0 +1,70 @@
+import {channel,sample} from './mix.js';
+export function dread(api){
+ let ctx,bus,drone,echo,wind,pulse=0,cry=0,step=0,was=false,last=-1;
+ const nodes=[];
+ function stop(){
+  if(bus){
+   const old=bus;old.gain.setTargetAtTime(0,ctx.currentTime,.025);
+   nodes.splice(0).forEach(n=>n.stop(ctx.currentTime+.14));
+   setTimeout(()=>old.disconnect(),190);
+  }
+  bus=null;was=false;
+ }
+ function init(ac){
+  ctx=ac;bus=ctx.createGain();bus.gain.value=.66;bus.connect(channel('effects'));
+  drone=ctx.createGain();drone.gain.value=.004;drone.connect(bus);
+  for(const f of [46,46.61,69,93.1,138.75]){
+   const osc=ctx.createOscillator();osc.frequency.value=f;osc.connect(drone);osc.start();nodes.push(osc);
+  }
+  const noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
+  const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+  const src=ctx.createBufferSource();src.buffer=noise;src.loop=true;
+  wind=ctx.createBiquadFilter();wind.type='lowpass';wind.frequency.value=200;
+  src.connect(wind).connect(drone);src.start();nodes.push(src);
+  echo=ctx.createGain();echo.gain.value=.1;
+  const delay=ctx.createDelay();delay.delayTime.value=.263;
+  delay.connect(echo).connect(bus);echo.connect(delay);
+  bus.delaySend=delay;pulse=cry=step=ctx.currentTime;
+ }
+ function note(f,end,vol,len,pan,delay=0,voice=false){
+  const t=ctx.currentTime+delay,o=ctx.createOscillator(),v=ctx.createGain(),st=ctx.createStereoPanner();
+  st.pan.value=pan;o.type=voice?'triangle':'sine';
+  o.frequency.setValueAtTime(f,t);
+  if(voice){
+   o.frequency.linearRampToValueAtTime(f*1.23,t+len*.39);
+   o.frequency.linearRampToValueAtTime(f*.98,t+len*.43);
+  }
+  o.frequency.exponentialRampToValueAtTime(end,t+len);
+  v.gain.setValueAtTime(.00001,t);v.gain.exponentialRampToValueAtTime(vol,t+(voice?.26:.016));
+  v.gain.exponentialRampToValueAtTime(.00001,t+len);
+  o.connect(v).connect(st).connect(bus);st.connect(bus.delaySend);o.start(t);o.stop(t+len+.02);
+  o.onended=()=>{o.disconnect();v.disconnect();st.disconnect();};
+ }
+ function update(danger,speed,tunnel,quiet=false,side=0){
+  const ac=api.audio();
+  if(!ac||!channel('effects')||document.hidden){stop();return;}
+  if(!bus)init(ac);
+  const now=ac.currentTime;
+  const urgent=danger>0;
+  drone.gain.setTargetAtTime(.027+danger*.035,now,.18);
+  wind.frequency.setTargetAtTime(160+speed*55+Math.cos(now)*80,now,.14);
+  echo.gain.setTargetAtTime(tunnel?.39:.135,now,.13);
+  if(tunnel!==last){if(tunnel)sample('impact',.27,.42);last=tunnel;}
+  if(urgent&&now>=pulse){
+   note(91,36,.25,.29,0);note(76,32,.14,.24,0,.153);
+   pulse=now+.81-.41*danger;
+  }
+  if(!quiet&&((urgent&&!was)||now>=cry)){
+   const pan=side||Math.sin(now*.92)*.77;
+   const f=urgent?338:214;
+   for(const ratio of [1,1.018,1.49,2.02])note(f*ratio,f*.41*ratio,(urgent?.075:.029)/ratio,2.7,pan,.12*ratio,true);
+   cry=now+(urgent?4.8:10)+Math.random()*4;
+  }
+  if(speed>1&&now>=step){
+   sample(tunnel===2?'splash':tunnel?'step':'gravel',.24,.8+Math.random()*.18,Math.sin(now*10)*.34);
+   step=now+(speed>5?.25:.39);
+  }
+  was=urgent;
+ }
+ return {update,stop};
+}
