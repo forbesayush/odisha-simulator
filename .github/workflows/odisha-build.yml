@@ -33,6 +33,7 @@ jobs:
           bash art/people.sh
           python3 art/nature.py
           python3 art/patrol.py
+          python3 art/night_sources.py
           test -s _game/assets/collection/traffic-officer.glb
       - name: Export Blender models
         run: |
