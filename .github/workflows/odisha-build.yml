@@ -5,6 +5,9 @@ on:
     branches: [odisha-survival]
     paths:
       - '.github/workflows/odisha-build.yml'
+      - 'Play-Odisha.cmd'
+      - 'open-ready.mjs'
+      - 'serve.mjs'
       - 'art/**'
       - 'engine/**'
       - '_game/**'
@@ -81,6 +84,8 @@ jobs:
           path: |
             _game/
             serve.mjs
+            open-ready.mjs
+            Play-Odisha.cmd
             README.md
             PRD.md
           if-no-files-found: error
@@ -108,6 +113,10 @@ jobs:
         with:
           name: odisha-blender-project
           path: extracted/blender
+      - name: Check the local launcher in the extracted archive
+        run: |
+          test -s extracted/browser/Play-Odisha.cmd
+          node extracted/browser/open-ready.mjs --check
       - name: Verify the packaged game in Chromium
         env:
           CHROME_BIN: /usr/bin/google-chrome

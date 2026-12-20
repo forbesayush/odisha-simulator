@@ -17,7 +17,9 @@ Choose **Journal** to change weather, audio preferences, view archived news and 
 
 ## Play locally
 
-Run `node serve.mjs` from the repository root and open <http://127.0.0.1:4173/> in a browser with WebGL 2. Node.js 20 or later is sufficient. Alternatively, serve `_game/` through any static HTTP server. The game assets and engine are included.
+Use Node.js 20 or later and a browser with WebGL 2. On Windows, extract the whole download and double-click **Play-Odisha.cmd**. Keep the server window open while playing.
+
+On any platform, run `node open-ready.mjs` from the extracted folder. Open [Roads of Home](http://127.0.0.1:4173/) or [Jungle Escape](http://127.0.0.1:4173/?horror=jungle). The launcher uses `play/` in the main branch and `_game/` in the browser release.
 
 | Control | Action |
 | --- | --- |
