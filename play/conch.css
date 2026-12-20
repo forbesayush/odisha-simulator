@@ -130,3 +130,12 @@ body.nightActive>main,body.nightActive>header{display:none!important}
  #conch:is([data-stage=flame],[data-stage=petals],[data-stage=water]) .ncVeil{align-items:flex-end;background:linear-gradient(transparent 10%,#0e0c16ad 74%);padding:3vw}
  #conch:is([data-stage=flame],[data-stage=petals],[data-stage=water]) .ncPanel{margin:auto auto 0;max-height:78dvh}
 }
+
+#conch .ncReveal{display:flex;padding:2vh 5vw;align-items:end;gap:1em;background:linear-gradient(transparent 58%,#03090fef)}
+#conch .ncReveal p{margin:.36em 0;font-size:clamp(14px,1.65vw,20px);text-shadow:0 1px 4px black}
+#conch .ncReveal button{position:absolute;right:4vw;top:3vh}
+#conch .ncTicket{border-left:2px solid #de805c;padding-left:.8em;color:#fecaa8}
+#conch [data-do=mohini]{background:#562335;border-color:#ae645b;color:#ffebd1}
+#ticketLock{font-size:1.32em;color:var(--gold);text-align:center;white-space:pre}
+#ncMap[height="168"]{width:clamp(108px,13vw,162px)}
+@media(max-width:600px),(max-height:520px){#ncMap[height="168"]{width:86px}}
