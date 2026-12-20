@@ -46,3 +46,6 @@ The following models and their PBR maps are from Poly Haven under [CC0](https://
 * [Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01)
 
 The masked collector and marigold offering plate are original Blender assets made by art/midnight.py. The fictional puzzles outside the temple are part of the story. They do not describe religious practices at Jagannath Temple.
+
+### The Last Conch • Mohini
+- [Mohini-indian Horror character - Female](https://sketchfab.com/3d-models/mohini-indian-horror-character-female-650e240f9cd34f06b5fed0718828c376) by [unalien.gaming](https://sketchfab.com/unalien.gaming), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Uploaded GLB distributed unchanged in `assets/lanes/mohini.glb`. The game rescales and recolours the model, adds a skeleton with skin weights and animates the torso, head, arms and sari at runtime.

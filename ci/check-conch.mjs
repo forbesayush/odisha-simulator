@@ -3,9 +3,11 @@ import {ritual,pattern,record,spawn,goal,targets,action,puzzle,tool,point,tick,f
 const data=record(),account={cash:250};
 const go=(p,id)=>{const [,x,z]=point(id);Object.assign(p,{x,z});assert.equal(nearby(p)?.[0],id);return action(p);};
 const frames=(p,n,x=0,z=0,run=false,sneak=false)=>{for(let i=0;i<n;i++)tick(p,1/60,{x,z,run,sneak});};
-const tune=p=>{
+const tune=(p,market=true)=>{
  assert.equal(go(p,'radio'),'radio');assert.equal(puzzle(p,2),'static');
  for(let i=0;i<3;i++)puzzle(p,3);assert.equal(puzzle(p,2),'signal');
+ assert.equal(p.status,'reveal');assert.equal(p.memory.level,0);
+ if(market){p.r.reel=21;delete p.memory;Object.assign(p,spawn({run:p.r}));}
 };
 for(const mode of [0,1,2]){
  const p=spawn(data,mode);assert.equal(goal(p)[0],'radio');
@@ -51,3 +53,53 @@ frames(q,30,0,-1,false,true);assert.ok(q.noise<.2);
 assert.equal(record({run:{radio:true,items:[]}}).run,null);
 const stuck=spawn(record());stuck.x=-3.7;frames(stuck,400,0,-1);assert.ok(stuck.z>45);
 console.log('Conch chapter passed both lamp orders, movement, cover, capture, checkpoints, sanctuary, two endings, seven badges and one-time payouts.');
+
+import {path,tile,position,unit,answer,nextStop,fields,openTile} from '../_game/return-ticket.js';
+import {lines,copy} from '../_game/conch-lines.js';
+const player=spawn(record(),0);tune(player,false);
+let metres=0;
+for(let index=0;index<21;index++){
+ const m=player.memory;
+ if(!m.step)assert.equal(player.status,'reveal');
+ player.status='play';
+ const clone=spawn(record({run:structuredClone(player.r)}));
+ assert.deepEqual(nextStop(clone),nextStop(player));
+ const route=path(m.field,tile(player),m.field.spots[m.step]);
+ assert.ok(route.length>1);metres+=unit*(route.length-1);
+ assert.ok(copy[nextStop(player)[0]].or);
+ for(const cell of route.slice(1)){
+  const pt=position(cell);
+  for(let j=0;j<100&&Math.hypot(pt.x-player.x,pt.z-player.z)>.05;j++){
+   const dx=pt.x-player.x,dz=pt.z-player.z,d=Math.hypot(dx,dz);frames(player,1,dx/d,dz/d);
+  }
+  assert.equal(tile(player),cell);
+ }
+ let result=action(player);
+ if(result==='cipher'){
+  const seq=[[2,1,3],[3,1,2],[1,3,2]][m.level];
+  assert.equal(answer(player,seq[1]),'miss');
+  for(const k of seq)result=answer(player,k);
+ }
+ assert.equal(player.r.reel,index+1);
+ if(player.status==='play')assert.ok(lines[result]?.hi);
+}
+assert.equal(player.memory,null);assert.equal(goal(player)[0],'west');assert.equal(player.r.extra,player.r.seconds);
+assert.ok(metres>=1200);
+console.log('Walked '+metres+' m across 21 tasks in '+Math.round(player.r.seconds)+' seconds, with three code puzzles and all checkpoints restored.');
+for(const [level,f] of fields.entries()){
+ const hunter=spawn(record(),1);tune(hunter,false);
+ hunter.r.reel=level*7+6;
+ const chase=spawn({run:hunter.r});
+ for(const a of f.hides)assert.ok(path(f,tile(chase),a).length);
+ const legacy={...hunter.r};delete legacy.reel;
+ assert.equal(spawn(record({run:legacy})).memory,undefined);
+ assert.equal(tool(chase,'lure'),'lure');frames(chase,30);assert.equal(chase.memory.hunt.at(-1),chase.memory.target);
+ Object.assign(chase,position(f.hides[0]));assert.equal(action(chase),'hidden');frames(chase,900);
+ assert.equal(chase.status,'play');assert.equal(action(chase),'leave');
+ for(let n=0;n<3600&&chase.status==='play';n++){
+  frames(chase,1);assert.ok(f.walkable(tile(chase.shadow)));
+ }
+ assert.equal(chase.status,'caught');assert.equal(chase.r.caught,1);
+ const again=spawn({run:chase.r});assert.equal(again.memory.step,6);assert.equal(again.status,'play');
+ assert.ok(openTile(again,again.x,again.z));
+}

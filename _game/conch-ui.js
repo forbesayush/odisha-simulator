@@ -1,3 +1,23 @@
+import {memoryWorld} from './memory-world.js';
+import {enterMemory,answer,chapters,nextTo,nextStop,position,N,unit} from './return-ticket.js';
+const intros=['arrival','showing','rollcall'];
+function memoryMap(c,p,g,hints){
+ const m=p.memory,k=168/N,X=x=>(x/unit+.5)*k;
+ const dot=({x,z},radius,color)=>{
+  c.fillStyle=color;c.beginPath();c.arc(X(x),X(z),radius,0,Math.PI*2);c.fill();
+ };
+ c.fillStyle='#52616d';
+ for(const i of m.field.walls)c.fillRect(i%N*k,Math.floor(i/N)*k,k+.5,k+.5);
+ if(hints){
+  c.strokeStyle='#edc076';c.lineWidth=2;c.setLineDash([3,2]);c.beginPath();c.moveTo(X(p.x),X(p.z));
+  for(const i of m.route){const a=position(i);c.lineTo(X(a.x),X(a.z));}
+  c.stroke();
+ }
+ for(const i of m.field.hides)dot(position(i),4.1,'#47f5dc');
+ dot({x:g[1],z:g[2]},7,'#ffbf50');
+ if(p.r.difficulty)dot(p.shadow,6,'#ff4557');
+ dot(p,5,'white');
+}
 import {ritual,pattern,rites,spawn,goal,tick,finish,action,nearby,collected,tool,puzzle,places,badges,distance,melody} from './conch.js';
 import {copy,lines} from './conch-lines.js';
 import {nightWorld} from './conch-world.js';
@@ -8,7 +28,7 @@ const held={Space:'run',ShiftLeft:'run',ShiftRight:'run',KeyZ:'sneak',KeyW:'up',
 export function chapter(book,api){
  const shell=document.createElement('section');shell.id='conch';shell.hidden=true;document.body.append(shell);
  const L=k=>api.text(copy[k]||lines[k])||k;
- let p,draw,stage='closed',difficulty=book.run?.difficulty??1,sceneTime=0,shot=0,day=0,view=0,
+ let drawMemory,p,draw,stage='closed',difficulty=book.run?.difficulty??1,sceneTime=0,shot=0,day=0,view=0,
   line='',subtitle=0,voice='',notice='',timer=0,showMap=true,guide=0,reward=0,toneAt=0,stepAt=0,warning=false;
  let ax=0,az=0,stickId,uiTime=0;
  const down=new Set(),touch=new Map();
@@ -67,13 +87,19 @@ export function chapter(book,api){
   const settings=()=>'<p>'+L('help')+'</p>'+toggles();
   const stats=()=>'<div class="ncStats">◷ '+clock(p.r.seconds)+'   ·   ✉ '+collected(p.r)+'/3   ·   '+'☾'+' × '+p.r.caught+'</div>';
   if(stage==='menu'){
-   panel(L('title'),'<p>'+L('warning')+'</p><div class="ncChoices">'+['story','chase','hard'].map((k,i)=>'<button data-do="diff'+i+'" aria-pressed="'+(difficulty===i)+'" '+(i===2&&!book.awards.includes('dawn')?'disabled':'')+'>'+L(k)+'<small>'+(book.best[i]?'★ '+clock(book.best[i]):i===2&&!book.awards.includes('dawn')?'◇ '+L('dawn'):['○','○ ○','○ ○ ○'][i])+'</small></button>').join('')+'</div>'+
-    (book.run?buttons('resume','restart','back'):buttons('play','back'))+settings()+badgesRow());
-  }else if(stage==='confirm')panel(L('confirm'),buttons('play','menu'));
+   panel(L('title'),'<p>'+L('warning')+'</p><p class="ncTicket">'+L('route')+'</p><div class="ncChoices">'+['story','chase','hard'].map((k,i)=>'<button data-do="diff'+i+'" aria-pressed="'+(difficulty===i)+'" '+(i===2&&!book.awards.includes('dawn')?'disabled':'')+'>'+L(k)+'<small>'+(book.best[i]?'★ '+clock(book.best[i]):i===2&&!book.awards.includes('dawn')?'◇ '+L('dawn'):['○','○ ○','○ ○ ○'][i])+'</small></button>').join('')+'</div>'+
+    (book.run?buttons('resume','restart','back'):buttons('play','mohini','back'))+settings()+badgesRow());
+  }else if(stage==='confirm')panel(L('confirm'),buttons('play','mohini','menu'));
   else if(stage==='pause'){
    panel(L('pause'),stats()+buttons('resume','back')+settings()+
     '<p class="ncKeys">WASD · Shift '+L('run')+' · Z '+L('sneak')+' · Q '+L('pulse')+' · G '+L('lure')+' · F '+L('lamp')+' · C '+L('view')+' · M '+L('map')+'</p>'+
     p.r.items.filter(k=>k.startsWith('note')).map(k=>'<p>'+L(k)+'</p>').join('')+badgesRow());
+  }else if(stage==='reveal'||stage==='snare'){
+   const i=p.memory.level;
+   shell.innerHTML='<div class="ncFilm ncReveal">'+(stage==='reveal'?'<div><small>0'+(i+1)+' / 03   ·   '+L(chapters[i])+'</small><p>'+L(intros[i])+'</p></div>':'')+button('skip',L('skip')+'  E')+'</div>';
+  }else if(stage==='cipher'){
+   const i=p.memory.level,choices=[['●●','●●●','●'],['alarm','haven','sea'],['low','mid','high']][i];
+   panel(L(nextStop(p)[0]),'<p>'+L(['depth','tape11','tape18'][i])+'</p><div class="ncChoices">'+choices.map((k,j)=>button('stamp'+(j+1),(j+1)+'<small>'+(i?L(k):k)+'</small>')).join('')+'</div><p id="ticketLock" role="status">◇ ◇ ◇</p>'+button('cancel',L('back'))+' '+button('replay','↻ '+L('replay')));
   }else if(stage==='film'){
    shell.innerHTML='<div class="ncFilm"><div><small>'+L('type')+'</small><h2>'+L('title')+'</h2><p>'+L('intro')+'</p></div>'+button('skip',L('skip')+'  E')+'</div>';
   }else if(stage==='play'){
@@ -85,6 +111,7 @@ export function chapter(book,api){
     <div id="ncSpeech" role="status"><span></span>${button('replay','↻')}</div>
     <div id="ncStick"><div id="ncKnob"></div></div>
     <div class="ncPad">${[['use','E'],['pulse','Q'],['lure','G'],['lamp','F'],['run','⇧'],['sneak','Z']].map(([id,key])=>button(id,'<kbd>'+key+'</kbd> '+L(id))).join('')}</div>`;
+   if(p.memory)$('ncMap').height=168;
    $('ncMap').hidden=!showMap;hud();
   }else if(rites.includes(stage)){
    const petal=stage==='petals',water=stage==='water';
@@ -137,7 +164,7 @@ export function chapter(book,api){
  }
  function hud(){
   if(stage!=='play')return;
-  const r=p.r,g=goal(p),next=nearby(p),dist=distance(p,g);
+  const r=p.r,m=p.memory,g=m?nextStop(p):goal(p),next=m?nextTo(p):nearby(p),dist=distance(p,g);
   const prompt=p.hidden?'leave':next?next[0].replace(/[123]$/,''):'';
   shell.style.setProperty('--alarm',calm()?0:p.chase*.62);
   const dir=Math.atan2(g[1]-p.x,p.z-g[2]);
@@ -145,6 +172,11 @@ export function chapter(book,api){
   $('ncTime').textContent='PURI    /    '+clock(r.seconds)+'   ·   ✉ '+collected(r)+'/3';
   $('ncGoal').textContent=L(g[0]);$('ncDist').textContent=(book.hints||guide>sceneTime?arrow+'  '+Math.round(dist)+' m    ':'')+'✦ '+((r.lights&1)+((r.lights&2)>>1))+'/2';
   $('ncExtra').textContent=r.bell?L('wards')+'  '+r.wards+' / 3'+(!r.rescue?'   ◇ '+L('rescue'):''):'';
+  if(m){
+   $('ncTime').textContent=(m.level+1)+'/3  ·  '+L(chapters[m.level])+'   '+clock(r.seconds);
+   $('ncDist').textContent=(book.hints||guide>sceneTime?arrow+'  '+Math.round(dist)+' m   ·   ':'')+(m.step+1)+' / 7';
+   $('ncExtra').textContent=m.step===6&&r.difficulty?'⚠  '+L('run'):'';
+  }
   $('ncenergy').value=p.breath;$('nclamp').value=p.charge;$('ncfear').value=p.fear;
   $('ncWarn').textContent=timer>sceneTime?notice:p.hidden?L('hidden'):p.ward?'✦ '+L('refuge'):p.chase>.38?L('danger'):'';
   $('ncUse').textContent=prompt?'E  ·  '+L(prompt):'';
@@ -156,6 +188,7 @@ export function chapter(book,api){
   btn('pulse').disabled=p.charge<32;
   if(!showMap)return;
   const c=$('ncMap').getContext('2d');c.clearRect(0,0,168,276);c.fillStyle='#102330dd';c.fillRect(0,0,168,276);
+  if(m)return memoryMap(c,p,g,book.hints||guide>sceneTime);
   const X=x=>84+x*7,Z=z=>12+z*4.28;
   const dot=(x,z,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(X(x),Z(z),r,0,Math.PI*2);c.fill();};
   c.fillStyle='#ffd98844';c.fillRect(0,0,168,Z(5.4));
@@ -167,10 +200,19 @@ export function chapter(book,api){
   if(r.radio&&r.difficulty&&!p.ward)dot(p.shadow.x,p.shadow.z,'#ff5656',6);
   dot(p.x,p.z,'#fff',6);
  }
- function start(resume){
+ function reveal(){
+  shot=0;timer=guide=0;view=0;
+  api.save();screen('reveal');say(intros[p.memory.level]);anklets();
+ }
+ function start(resume,shortcut=false){
   if(!resume)book.run=null;
   p=spawn(book,difficulty);view=0;warning=false;sceneTime=shot=day=timer=guide=stepAt=toneAt=0;
-  line=voice='';api.save();screen(resume||calm()?'play':'film');
+  line=voice='';
+  if(shortcut){
+   p.r.radio=true;p.r.marker='radio';enterMemory(p,true);reveal();return;
+  }
+  api.save();screen(resume||calm()?'play':'film');
+  if(p.memory){say(p.memory.step?'tape'+(p.r.reel-1):intros[p.memory.level]);return;}
   say(p.r.wards?['','woven','filled','lit'][p.r.wards]:p.r.rescue?'rescue':p.r.bell?'ring':p.r.radio?'signal':'intro');
  }
  function perform(id){
@@ -178,6 +220,24 @@ export function chapter(book,api){
   if(id.startsWith('diff')){difficulty=Number(id.at(-1));screen('menu');return;}
   if(id==='menu'){screen('menu');return;}
   if(id==='restart'){screen(book.run?'confirm':'menu');return;}
+  if(id==='mohini'&&(!book.run||stage==='confirm')){start(false,true);return;}
+  if(stage==='snare'||stage==='reveal'){
+   if(id!=='skip')return;
+   shot=0;
+   if(stage==='snare'){p.status='caught';screen('caught');say('caught');}
+   else{p.status='play';screen('play');}
+   return;
+  }
+  if(stage==='cipher'&&id==='replay'){say('tape'+(p.r.reel-1));return;}
+  if(stage==='cipher'&&id.startsWith('stamp')){
+   const k=Number(id.at(-1)),result=answer(p,k);
+   if(result==='miss')sound(125,.46,.11,0,42);else chime(k);
+   if(p.status==='play'){
+    api.save();screen('play');say(result);notify('✓ '+L('save'));anklets();return;
+   }
+   $('ticketLock').textContent=result==='miss'?'↺ '+L('tryAgain'):[0,1,2].map(i=>p.memory.lock[i]||'◇').join('  ');
+   return;
+  }
   if(id==='play'){start(false);return;}
   if(id==='retry'||id==='resume'&&stage==='menu'){start(true);return;}
   if(stage==='sunrise'){if(id==='skip')end();return;}
@@ -200,6 +260,7 @@ export function chapter(book,api){
   if(id.startsWith('num')){
    const key=Number(id.at(-1));if(stage==='bell')chime(key);else sound(280,.15);
    const result=puzzle(p,key);
+   if(p.status==='reveal'){reveal();return;}
    if(p.status==='play'){
     if(result==='signal'&&p.blackout&&!calm())sound(270,2.25,.098,0,42);
     api.save();screen('play');say(result);notify('✓ '+L('save'));return;}
@@ -214,12 +275,15 @@ export function chapter(book,api){
   if(id==='replay'){say(voice);return;}
   if(id==='use'){
    const event=action(p);
+   if(p.status==='reveal'){reveal();return;}
+   if(event==='ticketHome'){view=0;screen('play');}
+   if(p.memory?.fright>2.6&&event.startsWith('tape'))anklets();
    if(event==='won'){
     reward=finish(book,api.account);api.save();day=.01;screen('sunrise');say('safe');
     [220,330,440].forEach((f,i)=>sound(f,3,.108,i*.27));return;
    }
    if(p.status!=='play'){screen(p.status);return;}
-   if(event==='guide'){guide=sceneTime+5;notify('↝  '+L(goal(p)[0]));return;}
+   if(event==='guide'){guide=sceneTime+5;notify('↝  '+L((p.memory?nextStop(p):goal(p))[0]));return;}
    if(lines[event]){say(event);chime(2);notify('✓ '+L('save'));}
    if(event.startsWith('note')){line=L(event);subtitle=sceneTime+7;}
    if(event==='cell'){notify('100%');sound(490,.5,.1,0,870);}
@@ -262,6 +326,10 @@ export function chapter(book,api){
   if(stage==='play'&&held[code]){down.add(held[code]);return;}
   if(e.repeat)return;
   if(stage==='play'){if(keys[code])perform(keys[code]);}
+  else if(stage==='cipher'){
+   if(/^(Digit|Numpad)[1-3]$/.test(code))perform('stamp'+code.at(-1));
+   else if(code==='Escape')perform('cancel');else if(code==='KeyR')perform('replay');
+  }
   else if(rites.includes(stage)){
    const input=/^(Digit|Numpad)[1-6]$/.test(code)?Number(code.at(-1)):stage==='flame'&&['Space','KeyE','Enter'].includes(code)?1:0;
    if(input)perform('ward'+input);else if(code==='Escape')perform('cancel');else if(code==='KeyR')say(stage);
@@ -269,7 +337,7 @@ export function chapter(book,api){
   else if(stage==='radio'||stage==='bell'){
    const digit={ArrowLeft:1,ArrowRight:3,KeyE:2,Enter:2,Digit1:1,Digit2:2,Digit3:3}[code];
    if(digit)perform('num'+digit);else if(code==='Escape')perform('cancel');
-  }else if(['film','sunrise'].includes(stage)&&['Escape','KeyE','Space','Enter'].includes(code))perform('skip');
+  }else if(['film','sunrise','reveal','snare'].includes(stage)&&['Escape','KeyE','Space','Enter'].includes(code))perform('skip');
   else if(code==='Escape')perform(stage==='pause'?'resume':stage==='confirm'?'menu':'back');
  }
  window.addEventListener('keydown',key,true);window.addEventListener('keyup',key,true);
@@ -283,7 +351,11 @@ export function chapter(book,api){
    p=spawn({run:null},difficulty);day=shot=sceneTime=0;view=0;screen('menu');
   },
   frame(renderer,dt){
-   if(stage==='film'){
+   if(stage==='reveal'||stage==='snare'){
+    const prev=shot;shot+=dt;sceneTime+=dt;
+    if(!calm()&&prev<=5.3&&shot>5.3){sound(162,1.4,.15,0,33);sound(1430,.59,.038,0,210);}
+    if(shot>=(stage==='snare'?1.13:calm()?3.6:7.28))perform('skip');
+   }else if(stage==='film'){
     shot+=dt;sceneTime+=dt;
     if(shot>1.85&&toneAt===0){sound(144,1.8,.16,0,42);toneAt=1;}
     if(shot>=4.35){shot=0;screen('play');}
@@ -300,9 +372,12 @@ export function chapter(book,api){
     const steps=Math.ceil(dt*60);
     for(let j=0;j<steps;j++)tick(p,dt/steps,move);
     if(p.status==='caught'){
-     api.save();screen('caught');say('caught');if(!calm())sound(124,1,.18,0,36);
+     api.save();
+     if(p.memory&&!calm()){shot=0;p.status='snare';screen('snare');}
+     else{screen('caught');say('caught');}
+     if(!calm())sound(124,1,.18,0,36);
     }else{
-     if(p.ward&&p.z<=5.4&&!warning){
+     if(!p.memory&&p.ward&&p.z<=5.4&&!warning){
       warning=true;say('safe');
       for(const harmonic of [1,2,3,4])sound(172*harmonic,3.4,.18/harmonic,0,211*harmonic);
      }
@@ -315,7 +390,10 @@ export function chapter(book,api){
      uiTime-=dt;if(uiTime<=0){hud();uiTime=.08;}
     }
    }
-   draw(renderer,p,sceneTime,api.hero(),view,calm(),shot,day,book.contrast);
+   if(p.memory){
+    drawMemory??=memoryWorld();
+    drawMemory(renderer,p,sceneTime,api.hero(),view,calm(),shot,book.contrast,book.hints||guide>sceneTime);
+   }else draw(renderer,p,sceneTime,api.hero(),view,calm(),shot,day,book.contrast);
   }
  };
 }

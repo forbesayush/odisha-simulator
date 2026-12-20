@@ -9,7 +9,7 @@ on:
       build_run:
         description: Successful build run containing the browser game archive
         required: true
-        default: '50569942204'
+        default: '50572845233'
         type: string
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
           name: odisha-survival-browser
           path: ${{ runner.temp }}/odisha-release
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.build_run || '50569942204' }}
+          run-id: ${{ inputs.build_run || '50572845233' }}
           github-token: ${{ github.token }}
       - name: Stage the verified game for Pages
         env:
@@ -60,6 +60,9 @@ jobs:
           test -s "$GAME_RELEASE/assets/voices/conch-home-hi.wav"
           test -s "$GAME_RELEASE/conch-world.js"
           grep -q nightStart "$GAME_RELEASE/index.html"
+          test -s "$GAME_RELEASE/assets/lanes/mohini.glb"
+          test -s "$GAME_RELEASE/assets/voices/conch-arrival-hi.wav"
+          test -s "$GAME_RELEASE/memory-world.js"
           for model in thali collector brass_diya_lantern brass_pot_01 dry_branches_medium_01; do test -s "$GAME_RELEASE/assets/lanes/$model.glb"; done
           test -s "$GAME_RELEASE/assets/voices/conch-petals-hi.wav"
           test -s "$GAME_RELEASE/lanes.js"
@@ -92,7 +95,7 @@ jobs:
             test -s "$GAME_RELEASE/$file"
           done
           test "$(find "$GAME_RELEASE/assets/sound" -name '*.ogg' | wc -l)" -eq 32
-          test "$(find "$GAME_RELEASE/assets/voices" -name '*.wav' | wc -l)" -ge 198
+          test "$(find "$GAME_RELEASE/assets/voices" -name '*.wav' | wc -l)" -ge 264
           grep -q 'mixPower' "$GAME_RELEASE/index.html"
           while read -r sha path; do
             test -s "$GAME_RELEASE/assets/nature/$(basename "$path")"
@@ -115,12 +118,12 @@ jobs:
         if: ${{ hashFiles('index.html') != '' }}
         run: |
           set -euo pipefail
-          grep -q 'odisha-release" content="50569942204"' index.html || exit 0
+          grep -q 'odisha-release" content="50572845233"' index.html || exit 0
           site='https://forbesayush.github.io/odisha-simulator'
           for attempt in {1..24}; do
             if curl -fsSL --max-time 10 "$site/?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/odisha-home.html" \
               && grep -q 'url=play/' "$RUNNER_TEMP/odisha-home.html" \
-              && grep -q 'odisha-release" content="50569942204"' "$RUNNER_TEMP/odisha-home.html" \
+              && grep -q 'odisha-release" content="50572845233"' "$RUNNER_TEMP/odisha-home.html" \
               && curl -fsSL --max-time 10 "$site/play/?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/odisha-live.html" \
               && grep -q 'odisha-build.*rust-blender' "$RUNNER_TEMP/odisha-live.html" \
               && grep -q 'templeTrail' "$RUNNER_TEMP/odisha-live.html" \
@@ -129,7 +132,7 @@ jobs:
               && curl -fsSL --max-time 10 "$site/play/assets/collection/thar.glb?check=$GITHUB_RUN_ID" -o /dev/null \
               && curl -fsSL --max-time 10 "$site/play/districts.js?check=$GITHUB_RUN_ID" -o /dev/null \
               && curl -fsSL --max-time 10 "$site/play/assets/districts/tree_detailed.glb?check=$GITHUB_RUN_ID" -o /dev/null \
-              && curl -fsSL --max-time 12 "$site/play/assets/lanes/collector.glb?check=$GITHUB_RUN_ID" -o /dev/null \
+              && curl -fsSL --max-time 12 "$site/play/assets/lanes/mohini.glb?check=$GITHUB_RUN_ID" -o /dev/null \
               && grep -q 'nightStart' "$RUNNER_TEMP/odisha-live.html" \
               && grep -q 'taleList' "$RUNNER_TEMP/odisha-live.html" \
               && grep -q 'sceneLang' "$RUNNER_TEMP/odisha-live.html" \

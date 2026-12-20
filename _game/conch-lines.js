@@ -1,5 +1,6 @@
+import {narration,ticketWords} from './ticket-lines.js';
 const l=(en,hi,or)=>({en,hi,or});
-export const lines={
+export const lines={...narration,
  petals:l('The wind stole the chalk lines. Join the six petals, starting with the gold one.','हवा ने रेखाएँ मिटा दीं। सुनहरी पंखुड़ी से शुरू करके छह पंखुड़ियाँ जोड़ो।','ପବନ ଗାର ଲିଭାଇ ଦେଲା। ସୁନେଲି ପାଖୁଡ଼ାରୁ ଆରମ୍ଭ କରି ଛଅଟି ପାଖୁଡ଼ା ଯୋଡ଼।'),
  water:l('Two brass pots. Leave four measures in the large one. Don’t look into the water.','दो पीतल के घड़े हैं। बड़े में चार माप पानी रखो। पानी में मत झाँकना।','ଦୁଇଟି ପିତଳ ଗରା। ବଡ଼ ଗରାରେ ଚାରି ମାପ ପାଣି ରଖ। ପାଣିକୁ ଅନାଇବନି।'),
  flame:l('Three gusts before dawn. Shield the lamp when the needle reaches the centre.','सुबह से पहले हवा के तीन झोंके आएँगे। सुई बीच में आए तो दीया बचाना।','ଭୋର ଆଗରୁ ତିନି ଥର ପବନ ବହିବ। କଣ୍ଟା ମଝିରେ ଥିଲେ ଦୀପକୁ ଘୋଡ଼ାଇ ରଖ।'),
@@ -17,7 +18,7 @@ export const lines={
  alone:l('The road is quiet. In the distance, a radio still calls for help.','सड़क सुनसान है। दूर कहीं रेडियो से अब भी मदद की पुकार आ रही है।','ରାସ୍ତା ନିରବ। ଦୂରରୁ ରେଡିଓରେ ଏବେ ବି ସାହାଯ୍ୟ ପାଇଁ ଡାକ ଶୁଭୁଛି।'),
  caught:l('That was not your friend. Go back to the last light.','वो तुम्हारा साथी नहीं था। पिछली रोशनी तक लौट जाओ।','ସେ ତୁମ ସାଥୀ ନଥିଲା। ପଛ ଆଲୁଅ ପାଖକୁ ଫେରିଯାଅ।')
 };
-export const copy={
+export const copy={...ticketWords,
  petals:l('The flower path','फूलों का रास्ता','ଫୁଲର ବାଟ'),water:l('The brass vessels','पीतल के घड़े','ପିତଳ ଗରା'),flame:l('The last diya','आखिरी दीया','ଶେଷ ଦୀପ'),
  draw:l('Connect the gold petals in order.','सुनहरी पंखुड़ियाँ क्रम से जोड़ें।','ସୁନେଲି ପାଖୁଡ଼ା କ୍ରମରେ ଯୋଡ଼ନ୍ତୁ।'),
  measure:l('Leave 4 in the big pot. Pour until the small pot fills or the big pot empties.','बड़े घड़े में 4 रखें। छोटा भरने या बड़ा खाली होने तक पानी डालें।','ବଡ଼ ଗରାରେ ୪ ରଖନ୍ତୁ। ଛୋଟ ଗରା ଭରିବା ବା ବଡ଼ଟି ଖାଲି ହେବା ଯାଏ ଢାଳନ୍ତୁ।'),
