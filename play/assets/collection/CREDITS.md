@@ -36,3 +36,13 @@ Both packs are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Th
 ### Traffic officer
 
 The traffic officer adapts [Indian Man](https://sketchfab.com/3d-models/indian-man-aa1cb70d9c4f4573a3ff7ae0a5bf82dd) by [Pixel_Monster](https://sketchfab.com/ar.jethin), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game uses a new fitted uniform, cap, high-visibility vest and animated hand signals on the existing face, bones and lower body. The uniform is fictional.
+
+### The Last Conch · Night market
+
+The following models and their PBR maps are from Poly Haven under [CC0](https://polyhaven.com/license). The build combines each glTF mesh, buffer and 1K textures into one local GLB and verifies the resulting file.
+
+* [Brass Diya Lantern](https://polyhaven.com/a/brass_diya_lantern) by Bhargav Kubal
+* [Brass Pot 01](https://polyhaven.com/a/brass_pot_01) by Rico Cilliers
+* [Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01)
+
+The masked collector and marigold offering plate are original Blender assets made by art/midnight.py. The fictional puzzles outside the temple are part of the story. They do not describe religious practices at Jagannath Temple.

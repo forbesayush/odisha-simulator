@@ -1,5 +1,7 @@
 // Coordinates are metres along a fictional waterfront lane. Negative Z leads to safety.
+export const rites=['petals','water','flame'];
 export const places=[
+ ['petals',-1.1,16.8],['water',1.1,12],['flame',0,7.7],
  ['radio',0,49],['west',-6,40],['east',6,31],['bell',0,21],['rescue',-6,12],['gate',0,1],
  ['note1',6,51],['note2',-6,29],['note3',6,16],
  ['cell1',6,43],['cell2',-6,23],['cell3',5,8],
@@ -10,13 +12,15 @@ export const blocks=[[-3.7,45,1.45,.72],[3.9,36,1.7,.86],[-3.8,33,1.36,.83],[4,2
 export const distance=(p,[,x,z])=>Math.hypot(p.x-x,p.z-z);
 const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const melody=[1,3,2];
-const newRun=difficulty=>({difficulty,lights:0,radio:false,bell:false,rescue:false,items:[],seconds:0,caught:0,pulses:0,marker:null});
+const newRun=difficulty=>({difficulty,lights:0,wards:0,radio:false,bell:false,rescue:false,items:[],seconds:0,caught:0,pulses:0,marker:null});
 export function record(raw){
  const r=raw?.run;
  const valid=r&&[0,1,2].includes(r.difficulty)&&Number.isInteger(r.lights)&&r.lights>=0&&r.lights<=3&&
   [r.radio,r.bell,r.rescue].every(v=>typeof v==='boolean')&&(!r.lights||r.radio)&&(!r.bell||r.lights===3)&&(!r.rescue||r.bell)&&
   [r.seconds,r.caught,r.pulses].every(n=>Number.isFinite(n)&&n>=0)&&Array.isArray(r.items)&&r.items.every(id=>typeof id==='string'&&/^(note|cell)[1-3]$/.test(id))&&
-  (!r.marker||['radio','west','east','bell','rescue'].includes(r.marker));
+  [0,1,2,3].includes(r.wards??0)&&(!r.wards||r.bell)&&
+  (!r.marker||['radio','west','east','bell','rescue',...rites].includes(r.marker));
+ if(valid)r.wards??=0;
  return {run:valid?r:null,best:[0,1,2].map(i=>Number.isFinite(raw?.best?.[i])&&raw.best[i]>0?raw.best[i]:0),
   awards:Array.isArray(raw?.awards)?raw.awards.filter(a=>badges.includes(a)):[],
   hints:raw?.hints!==false,quiet:!!raw?.quiet,contrast:!!raw?.contrast,large:!!raw?.large};
@@ -33,7 +37,7 @@ export function targets(r){
  if(!r.radio)return ['radio'];
  if(r.lights!==3)return ['west','east'].filter((id,i)=>!(r.lights&(i+1)));
  if(!r.bell)return ['bell'];
- return ['gate'];
+ return [rites[r.wards]||'gate'];
 }
 export function goal(p){
  return targets(p.r).map(point).sort((a,b)=>distance(p,a)-distance(p,b))[0];
@@ -58,6 +62,9 @@ export function action(p){
  if(p.hidden){p.hidden=false;p.grace=1.8;return 'leave';}
  const [id]=nearby(p)||[];
  if(!id)return 'guide';
+ if(rites.includes(id)){
+  p.status=id;p.index=0;p.pots=[0,0];p.beat=-.75;return id;
+ }
  if(id==='radio'||id==='bell'){p.status=id;p.index=0;return id;}
  if(id==='gate'){p.status='won';return 'won';}
  if(id.startsWith('hide')){p.hidden=true;p.lamp=false;return 'hidden';}
@@ -78,6 +85,32 @@ export function puzzle(p,key){
   if(++p.index<3)return 'note';
   checkpoint(p,'bell');return 'ring';
  }
+}
+// Fictional puzzles. Only completed stations are saved, never half-entered input.
+export const pattern=[1,3,5,6,4,2];
+export function ritual(p,key,easy=false){
+ const id=p.status;
+ if(!rites.includes(id)||rites[p.r.wards]!==id||!p.r.bell)return;
+ if(id==='petals'){
+  if(key!==pattern[p.index])return 'miss';
+  if(++p.index<pattern.length)return 'ok';
+ }else if(id==='water'){
+  let [a,b]=p.pots;
+  if(key===1)a=5;
+  else if(key===2){
+   const amount=Math.min(3-b,a);
+   a-=amount;b+=amount;
+  }else if(key===3)b=0;
+  else if(key===4){a=0;b=0;}
+  else return;
+  p.pots=[a,b];if(a!==4)return 'ok';
+ }else{
+  if(key!==1)return;
+  if(!easy&&Math.abs(Math.sin(p.beat*2.1))>.49)return 'miss';
+  p.beat=-.75;if(++p.index<3)return 'ok';
+ }
+ p.r.wards++;checkpoint(p,id);p.stun=4;p.grace=4;p.breath=100;
+ return ['woven','filled','lit'][p.r.wards-1];
 }
 export function tool(p,id){
  if(p.hidden||p.status!=='play')return;
@@ -124,7 +157,7 @@ export function tick(p,dt,input){
  if(len){
   const dir=Math.atan2(dx,dz)-p.yaw;
   p.yaw+=Math.atan2(Math.sin(dir),Math.cos(dir))*(1-Math.exp(-17*dt));
-  const nx=limit(x+v*dt*dx/len,-9,9),nz=limit(z+v*dt*dz/len,r.bell?.6:6.5,58);
+  const nx=limit(x+v*dt*dx/len,-9,9),nz=limit(z+v*dt*dz/len,r.wards===3?.6:6.1,58);
   if(open(nx,z))p.x=nx;if(open(p.x,nz))p.z=nz;
  }
  const moved=Math.hypot(p.x-x,p.z-z);
