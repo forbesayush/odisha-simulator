@@ -1,4 +1,4 @@
-import {spawn,goal,tick,finish,action,nearby,collected,tool,puzzle,places,badges,distance,melody} from './conch.js';
+import {ritual,pattern,rites,spawn,goal,tick,finish,action,nearby,collected,tool,puzzle,places,badges,distance,melody} from './conch.js';
 import {copy,lines} from './conch-lines.js';
 import {nightWorld} from './conch-world.js';
 import {channel} from './mix.js';
@@ -31,6 +31,22 @@ export function chapter(book,api){
   if(!lines[key])return;
   voice=key;line=L(key);subtitle=sceneTime+Math.max(5,line.length*.078);
   api.speak(key,lines[key]);
+ }
+ function anklets(){
+  if(calm()||!p.r.difficulty)return;
+  const ac=api.audio();if(!ac||!channel('effects'))return;
+  const pan=ac.createStereoPanner?.();
+  if(!pan)return;
+  pan.connect(channel('effects'));
+  pan.pan.setValueAtTime(-.91,ac.currentTime);
+  pan.pan.linearRampToValueAtTime(.86,ac.currentTime+1.7);
+  for(let i=0;i<12;i++){
+   const o=ac.createOscillator(),g=ac.createGain(),at=ac.currentTime+Math.floor(i/3)*.41+(i%3)*.053;
+   o.frequency.value=[1479,2230,2917][i%3]+13*Math.sin(i);
+   g.gain.setValueAtTime(.019,at);g.gain.exponentialRampToValueAtTime(.0001,at+.46);
+   o.connect(g).connect(pan);o.start(at);o.stop(at+.48);
+   o.onended=()=>{g.disconnect();o.disconnect();if(i===11)pan.disconnect();};
+  }
  }
  function notify(msg){notice=msg;timer=sceneTime+2.4;}
  function clear(){
@@ -70,6 +86,15 @@ export function chapter(book,api){
     <div id="ncStick"><div id="ncKnob"></div></div>
     <div class="ncPad">${[['use','E'],['pulse','Q'],['lure','G'],['lamp','F'],['run','⇧'],['sneak','Z']].map(([id,key])=>button(id,'<kbd>'+key+'</kbd> '+L(id))).join('')}</div>`;
    $('ncMap').hidden=!showMap;hud();
+  }else if(rites.includes(stage)){
+   const petal=stage==='petals',water=stage==='water';
+   const board=petal?
+    '<div class="lotus">'+pattern.map((n,i)=>'<button data-do="ward'+n+'" style="--i:'+i+'">'+n+'</button>').join('')+'</div>':
+    water?'<div class="vessels"><b></b><b></b></div><div class="potKeys">'+['fill','pour','emptyPot','resetPot'].map((k,i)=>button('ward'+(i+1),(i+1)+' · '+L(k))).join('')+'</div>':
+    '<div class="lampDial"><div id="wick">◈</div><div class="breeze"><i></i></div>'+button('ward1','E  ·  '+L('shield'),'primary')+'</div>';
+   const tip=petal?'draw':water?'measure':gentle()?'guided':'steady';
+   panel(L(stage),'<p>'+L(tip)+'</p>'+board+'<p id="wardState" role="status"></p><div class="ncActions">'+button('cancel',L('back'))+button('replay','↻ '+L('replay'))+'</div>');
+   paintWard();say(stage);
   }else if(stage==='radio'||stage==='bell'){
    panel(L(stage),(stage==='radio'?'<p>◉ 89.5 MHz</p><div class="ncDial" id="ncDial"></div>':'<p>♪  1  ·  3  ·  2</p><div class="ncDial" id="ncDial"></div>')+
     '<div class="ncChoices">'+(stage==='radio'?['−','◎','+']:['1 ♪','2 ♪','3 ♪']).map((s,i)=>button('num'+(i+1),s)).join('')+'</div>'+
@@ -78,6 +103,34 @@ export function chapter(book,api){
   }else if(stage==='caught')panel(L('danger'),'<p>'+L('caught')+'</p>'+buttons('retry','back'));
   else if(stage==='won')panel(L('dawn'),'<p>'+L(p.r.rescue?'home':'alone')+'</p>'+stats()+'<b>+₹'+reward+'</b>'+badgesRow()+buttons('back','restart'));
   else if(stage==='sunrise')shell.innerHTML='<div class="ncFilm"><div><small>'+L('gate')+'</small><h2>'+L('refuge')+'</h2></div>'+button('skip')+'</div>';
+ }
+ function gentle(){return calm()||p.r.difficulty===0;}
+ function needle(){
+  const pos=gentle()?0:Math.sin(p.beat*2.1);
+  const pin=shell.querySelector('.breeze i');
+  pin.style.left=(50+pos*49)+'%';
+  pin.classList.toggle('ready',Math.abs(pos)<=.49);
+ }
+ function paintWard(miss=false){
+  let value;
+  if(stage==='petals'){
+   for(const [i,b] of shell.querySelectorAll('.lotus button').entries()){
+    b.classList.toggle('lit',i<p.index);b.disabled=i<p.index;
+    b.setAttribute('aria-pressed',i===p.index);
+   }
+   value=p.index+' / 6';
+  }else if(stage==='water'){
+   for(const [i,b] of shell.querySelectorAll('.vessels b').entries()){
+    const capacity=i?3:5;
+    b.textContent=p.pots[i]+' / '+capacity;
+    b.style.setProperty('--water',100*p.pots[i]/capacity+'%');
+   }
+   value='◉  4 / 5';
+  }else{
+   needle();value='✦  '+p.index+' / 3';
+   $('wick').textContent='✦'.repeat(p.index)+'◇'.repeat(3-p.index);
+  }
+  $('wardState').textContent=(miss?'↺ '+L('tryAgain')+'   ':'')+value;
  }
  function dial(){
   $('ncDial').textContent=stage==='radio'?(p.channel/10).toFixed(1)+' MHz':melody.map((n,i)=>i<p.index?'●':'○').join('   ');
@@ -91,7 +144,7 @@ export function chapter(book,api){
   const arrow='↑↗→↘↓↙←↖'[(Math.round(dir*4/Math.PI)+8)%8];
   $('ncTime').textContent='PURI    /    '+clock(r.seconds)+'   ·   ✉ '+collected(r)+'/3';
   $('ncGoal').textContent=L(g[0]);$('ncDist').textContent=(book.hints||guide>sceneTime?arrow+'  '+Math.round(dist)+' m    ':'')+'✦ '+((r.lights&1)+((r.lights&2)>>1))+'/2';
-  $('ncExtra').textContent=r.bell&&!r.rescue?'◇ '+L('rescue')+'  ↖':'';
+  $('ncExtra').textContent=r.bell?L('wards')+'  '+r.wards+' / 3'+(!r.rescue?'   ◇ '+L('rescue'):''):'';
   $('ncenergy').value=p.breath;$('nclamp').value=p.charge;$('ncfear').value=p.fear;
   $('ncWarn').textContent=timer>sceneTime?notice:p.hidden?L('hidden'):p.ward?'✦ '+L('refuge'):p.chase>.38?L('danger'):'';
   $('ncUse').textContent=prompt?'E  ·  '+L(prompt):'';
@@ -118,7 +171,7 @@ export function chapter(book,api){
   if(!resume)book.run=null;
   p=spawn(book,difficulty);view=0;warning=false;sceneTime=shot=day=timer=guide=stepAt=toneAt=0;
   line=voice='';api.save();screen(resume||calm()?'play':'film');
-  say(p.r.rescue?'rescue':p.r.bell?'ring':p.r.radio?'signal':'intro');
+  say(p.r.wards?['','woven','filled','lit'][p.r.wards]:p.r.rescue?'rescue':p.r.bell?'ring':p.r.radio?'signal':'intro');
  }
  function perform(id){
   if(id==='back'){api.stop();clear();stage='closed';shell.hidden=true;shell.replaceChildren();api.close();return;}
@@ -129,7 +182,21 @@ export function chapter(book,api){
   if(id==='retry'||id==='resume'&&stage==='menu'){start(true);return;}
   if(stage==='sunrise'){if(id==='skip')end();return;}
   if(id==='resume'||id==='skip'){shot=0;screen('play');if(id==='resume'&&voice&&sceneTime<subtitle)say(voice);return;}
-  if(id==='cancel'){p.status='play';screen('play');return;}
+  if(id==='cancel'){p.scare=0;p.status='play';screen('play');return;}
+  if(id==='replay'&&rites.includes(stage)){say(stage);return;}
+  if(id.startsWith('ward')){
+   const result=ritual(p,Number(id.slice(4)),gentle());
+   if(!result)return;
+   if(result==='miss'){if(!calm()&&p.r.difficulty&&!(p.scare>0)){p.scare=1.6;anklets();}paintWard(true);sound(117,.29,.084,0,53);return;}
+   if(result==='ok'){
+    paintWard();sound(stage==='water'?216+p.pots[0]*46:440+p.index*52,.38,.1,0,590);
+    return;
+   }
+   p.scare=0;api.save();screen('play');say(result);notify('✓ '+L('save'));
+   if(result==='woven')anklets();
+   for(let i=0;i<5;i++)sound(990+i*160,.66,.055,i*.115);
+   return;
+  }
   if(id.startsWith('num')){
    const key=Number(id.at(-1));if(stage==='bell')chime(key);else sound(280,.15);
    const result=puzzle(p,key);
@@ -195,6 +262,10 @@ export function chapter(book,api){
   if(stage==='play'&&held[code]){down.add(held[code]);return;}
   if(e.repeat)return;
   if(stage==='play'){if(keys[code])perform(keys[code]);}
+  else if(rites.includes(stage)){
+   const input=/^(Digit|Numpad)[1-6]$/.test(code)?Number(code.at(-1)):stage==='flame'&&['Space','KeyE','Enter'].includes(code)?1:0;
+   if(input)perform('ward'+input);else if(code==='Escape')perform('cancel');else if(code==='KeyR')say(stage);
+  }
   else if(stage==='radio'||stage==='bell'){
    const digit={ArrowLeft:1,ArrowRight:3,KeyE:2,Enter:2,Digit1:1,Digit2:2,Digit3:3}[code];
    if(digit)perform('num'+digit);else if(code==='Escape')perform('cancel');
@@ -216,6 +287,12 @@ export function chapter(book,api){
     shot+=dt;sceneTime+=dt;
     if(shot>1.85&&toneAt===0){sound(144,1.8,.16,0,42);toneAt=1;}
     if(shot>=4.35){shot=0;screen('play');}
+   }else if(rites.includes(stage)){
+    sceneTime+=dt;p.scare=Math.max(0,(p.scare||0)-dt);
+    if(stage==='flame'){
+     p.beat+=dt;
+     needle();
+    }
    }else if(stage==='sunrise'){day+=dt;if(day>4.6)end();}
    else if(stage==='play'){
     sceneTime+=dt;

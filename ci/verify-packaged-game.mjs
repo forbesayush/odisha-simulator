@@ -152,9 +152,9 @@ try{
 
   const stems=[...chapterIds.flatMap(id=>['open','reply-mousa','reply-mousi','end','handoff'].map(k=>id+'-'+k)),'shore-last','finale-0','finale-1','finale-2'];
   for(const id of ['wick','echo','thread'])for(let k=0;k<4;k++)stems.push('court-'+id+'-'+k);
-  for(const k of ['intro','signal','west','east','ring','rescue','safe','home','alone','caught'])stems.push('conch-'+k);
+  for(const k of ['intro','signal','west','east','ring','rescue','safe','home','alone','caught','petals','water','flame','woven','filled','lit'])stems.push('conch-'+k);
   const speechFiles=stems.flatMap(key=>['or','en','hi'].map(code=>key+'-'+code));
-  assert.equal(speechFiles.length,168);
+  assert.equal(speechFiles.length,186);
   for(const voice of ['market','crossing','coast','kitchen',...speechFiles]){
    const sound=await fetch(new URL('assets/voices/'+voice+'.wav',game));
    assert.equal(sound.status,200,voice);
@@ -575,6 +575,7 @@ try{
   await nightButton('play');
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.voice==='conch-intro-hi'")),'Hindi Puri intro');
   await evaluate("document.querySelector('#conch [data-do=skip]')?.click()");
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.nightModels==='5'")),'Expected all five night market GLBs, including the articulated mask');
   await simulate(460);await thumbnail('nightMarket');
   await nightButton('view');await nightButton('map');await nightButton('pause');await nightButton('back');
   const returned=await saveState();
@@ -583,6 +584,25 @@ try{
   assert.equal(returned.character,prior.character);
   assert.equal(returned.mode,prior.mode);
   console.log('Verified night market, Hindi prologue and return to the temple story.');
+  const seedNight=await call('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('odisha-roads-of-home-v1',JSON.stringify({nightRecord:{run:{difficulty:0,lights:3,wards:0,radio:true,bell:true,rescue:false,items:[],seconds:42,caught:0,pulses:0,marker:'bell'}}}));window.afterBell=true;`});
+  await call('Page.reload');
+  assert.ok(await retry(()=>evaluate("window.afterBell&&document.documentElement.dataset.game==='ready'")));
+  await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:seedNight.identifier});
+  await evaluate("document.getElementById('nightStart').click()");
+  await nightButton('resume');
+  assert.ok(await retry(()=>evaluate("document.documentElement.dataset.nightModels==='5'")));
+  for(const [stage,sequence] of [['petals',[1,3,5,6,4,2]],['water',[1,2,3,2,1,2]],['flame',[1,1,1]]]){
+   for(let i=0;i<10&&!await evaluate("!!document.getElementById('ncUse').textContent");i++){
+    await key('rawKeyDown','KeyW','w');await simulate(380);await key('keyUp','KeyW','w');await simulate(180);
+   }
+   await nightButton('use');
+   assert.equal(await evaluate("document.getElementById('conch').dataset.stage"),stage);
+   await simulate(320);await thumbnail(stage);
+   for(const k of sequence)await nightButton('ward'+k);
+   assert.equal(await evaluate("document.getElementById('conch').dataset.stage"),'play');
+  }
+  assert.equal((await saveState()).nightRecord.run.wards,3);
+  console.log('Verified the three street puzzles with all five GLBs and saved progress.');
   console.log('Walked into three buildings, bought dalma, delivered lunch and rested without losing the ending.');
  }
  if(verifyArt){
