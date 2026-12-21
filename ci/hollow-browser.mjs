@@ -78,6 +78,10 @@ const act=id=>run("document.querySelector('button[data-road="+id+"]').click()");
 const status=()=>run("document.querySelector('#conch').dataset.road");
 await wait(2100);console.log('opened',await status(),errors.slice(-1));await snap('entry');
 assert.equal(await status(),'intro');
+const rigs=()=>run("[document.documentElement.dataset.mohini,document.documentElement.dataset.vimla]");
+for(let i=0;i<60&&(await rigs()).includes('loading');i++)await wait(250);
+assert.deepEqual(await rigs(),['ready','ready']);
+console.log('Both forest ghost rigs loaded');
 await act("start");await wait(1300);
 assert.equal(await status(),'run');
 const peak=await run(`(async()=>{
