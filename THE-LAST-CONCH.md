@@ -38,13 +38,32 @@ A figure in red waits just beyond the radio. The voice is yours.
 
 [Play just the lodge](https://odisha-survival.vercel.app/?horror=jungle&lodge=1) by choosing **Nuanai rest house**. Practice leaves the forest save alone. The full forest route takes you inside after the radio choice.
 
-The night clerk is gone. The last line in the cyclone register lists a nurse and a boat that never reached the far bank. Ring the counter bell and take note of the evacuation time. The rooms on the first landing are still open. Listen for footsteps after yours stop.
+The night clerk is gone. The last line in the cyclone register lists a nurse and a boat that never reached the far bank. Ring the counter bell and take note of the evacuation time. The rooms on the first landing are still open. When the power fails, follow the emergency lights toward the river.
 
 - Drag to look or click the scene with a mouse for free look. Press **V** to switch between shoulder and first-person views, **C** to look behind and **F** to switch the light. **X** faces the river again.
 - **Tab** or **M** opens the floor plan and stops the clock. The arrow marks you. The gold squares mark the next destination.
 - **E** interacts. Use **A/D** or the arrows to change the alarm by ten minutes and **E** to set it. Take the spare fuse from the keeper’s room. Check the security monitor before you touch the mains.
-- Sprint through the open shutter with **Shift**. Listen for three knocks. The matching indicator flashes green and the caption gives its position as seen from the corridor. A false door gives you a moment to change course.
-- **Q** buys a short reprieve. You have three flashes. Each makes the next pursuit faster. If caught, retry at the breaker.
+- Sprint through the open shutter with **Shift**. Listen for three knocks. The matching indicator flashes green and the caption gives its position as seen from the corridor. The first wrong door gives you 1.6 seconds to change course. Repeated tries do not stop the pursuit.
+- **Q** buys a short reprieve. You have three flashes. In Chase mode she moves faster after each flash. Retry at the breaker if she catches you. The correct exit and the patrol call carry over on retry.
+
+#### Two more names in the register
+
+After taking the fuse in room 03, turn into the linen room on the left before the breaker. Look for a book propped against a pile of folded sheets. Press **E** to read it, then use the battery radio below the security monitor. The patrol replies when you get out. This rescue is optional. The blue square on the map marks each stop.
+
+#### Lose the pursuit
+
+![The player watches the pursuit from a linen cupboard](docs/nuanai-linen.jpg)
+
+The lantern exposes you at a distance. Switch it off and walk to make less noise. A sprint can give you away even with the lamp out. Footsteps shift with the camera, so turn and listen before running.
+
+Two linen cupboards face each other beyond the shutter. Press **E** by a green light to hide. If she is close enough to see you, flash **Q** first. Watch her through the slats and press **E** to leave before six seconds pass. Each cupboard works once per attempt. A red strip marks one she has checked.
+
+<details>
+<summary>Show the capture camera (spoiler)</summary>
+
+![Mohini reaches for the player in the corridor](docs/nuanai-capture.jpg)
+
+</details>
 
 ### Scene three · First light
 

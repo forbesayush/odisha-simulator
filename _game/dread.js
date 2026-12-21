@@ -94,9 +94,13 @@ export function dread(api){
    note(451,201,.037,1.8,-.45,.23,true);
    cry=now+5;
   }
-  if(indoor&&urgent&&now>=cry){
+  if(indoor&&urgent&&!indoor.stun&&indoor.t>=indoor.foot){
+   sample('step',(.055+.24*danger)*(indoor.hidden?.58:1),.61+Math.random()*.08,side);
+   indoor.foot=indoor.t+(indoor.alert?.42:.62);
+  }
+  if(indoor&&urgent&&!quiet&&now>=cry){
    sample('cloth',.28+danger*.18,.53,side);
-   sample('gravel',.12+danger*.15,.46,-side*.72);
+   sample('gravel',.08+danger*.12,.46,side*.85);
    cry=now+1.15-danger*.53;
   }
   if(urgent&&now>=pulse){
@@ -109,7 +113,7 @@ export function dread(api){
    for(const ratio of [1,1.018,1.49,2.02])note(f*ratio,f*.41*ratio,(urgent?.04:.013)/ratio,2.7,pan,.12*ratio,true);
    cry=now+(urgent?4.8:10)+Math.random()*4;
   }
-  if(!quiet&&wasMoving&&speed<.4){echoSteps=3;footTime=now+.23;wasMoving=false;}
+  if(!quiet&&!indoor&&wasMoving&&speed<.4){echoSteps=3;footTime=now+.23;wasMoving=false;}
   if(speed>2){wasMoving=true;echoSteps=0;}
   if(echoSteps&&now>=footTime){
    sample(tunnel===2?'splash':'step',.18+(3-echoSteps)*.09,.64,echoSteps%2?.74:-.65);

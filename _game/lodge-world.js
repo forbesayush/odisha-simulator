@@ -129,6 +129,45 @@ export function lodgeWorld(){
    }
   }
  }
+ // A hand-written shift book and battery set remain usable with the mains off.
+ const page=box(gold,-6.16,1.82,-15.73,.78,.56,.085,true);
+ box(wood,-6.16,1.79,-15.87,.88,.72,.16);
+ for(let j=0;j<5;j++)box(iron,-6.22,1.96-.073*j,-15.67,.46-(j%2)*.13,.016,.01);
+ sign('NIGHT LOG',-6.16,2.53,-15.75,1.98,.49);
+ box(wood,-1.94,.86,-17.59,1.36,.5,.33);
+ for(let i=0;i<14;i++)box(iron,-2.49+i*.04,.88,-17.4,.017,.35,.035);
+ const radioLed=box(red,-1.6,.97,-17.4,.45,.11,.04,true);
+ for(let i=0;i<3;i++)box(brass,-1.77+i*.18,.77,-17.4,.11,.1,.06);
+ const vents=[];
+ for(const s of [-1,1]){
+  box(blue,s*2.51,1.33,-22,.24,2.66,1.94);
+  for(const z of [-22.85,-22,-21.15])box(brass,s*2.37,1.32,z,.03,2.6,.034);
+  for(let j=0;j<7;j++)box(iron,s*2.36,1.94-j*.065,-22,.035,.031,1.38);
+  sign('LINEN',s*2.35,2.22,-22,1.49,.35,-s*Math.PI/2);
+  vents.push(box(green,s*2.35,2.56,-22,.05,.085,1.62,true));
+ }
+ // Fans coast to a stop when the shutter trips.
+ const fans=[1,-7,-14,-31].map(z=>{
+  const blades=put(new T.Group(),0,2.95,z);
+  round(iron,0,3.33,z,.041,.6);round(brass,0,2.99,z,.19,.16);
+  for(let j=0;j<3;j++){
+   const pivot=new T.Group(),blade=new T.Mesh(boxGeo,wood);
+   blade.position.x=.64;blade.scale.set(1.01,.03,.24);blade.rotation.x=.1;
+   pivot.add(blade);pivot.rotation.y=j*2*Math.PI/3;blades.add(pivot);
+  }
+  return blades;
+ });
+ // Rain-streaked drapes share a single cloth mesh. Displace only the hem.
+ const curtain=new T.PlaneGeometry(.92,2.39,20,7);
+ const pos=curtain.attributes.position;
+ for(let i=0;i<pos.count;i++)pos.setZ(i,Math.sin(pos.getX(i)*29)*.086);
+ curtain.computeVertexNormals();
+ const fabric=new T.MeshStandardMaterial({color:0x75534b,side:T.DoubleSide,roughness:1});
+ const drapes=[];
+ for(const s of [-1,1])for(const z of [0,-8,-14,-32])for(const edge of [-1,1]){
+  const cloth=put(new T.Mesh(curtain,fabric),s*7.45,1.96,z+edge*1.52);
+  cloth.rotation.order='YXZ';cloth.rotation.y=-s*Math.PI/2;drapes.push(cloth);
+ }
  const indicators=exits.map(x=>{
   box(wood,x,1.42,-35.78,2.33,2.84,.2);
   for(const y of [.71,1.94])box(iron,x,y,-35.64,1.93,1.05,.08);
@@ -140,12 +179,19 @@ export function lodgeWorld(){
  }
  let exposure;
  return (renderer,p,view,player,ghost,calm)=>{
-  scene.add(player);if(ghost)scene.add(ghost.root);
+  if(player.parent!==scene)scene.add(player);
+  if(ghost&&ghost.root.parent!==scene)scene.add(ghost.root);
   const hunting=p.stage===4,black=hunting&&p.wait>0,near=hunting?Math.max(0,1-gap(p)/11):0;
   const yaw=view.yaw+(p.rear?Math.PI:0),s=Math.sin(yaw),c=Math.cos(yaw);
+  page.material=p.found?linen:gold;radioLed.material=p.sent?green:p.found?gold:red;
+  vents.forEach((v,i)=>v.material=p.searched[i]?red:green);
+  const age=p.t-(p.blackoutAt??p.t);
+  const spin=hunting?(p.blackoutAt??p.t)+.43*(1-Math.exp(-age/.43)):p.t;
+  fans.forEach((b,i)=>b.rotation.y=spin*(calm?.7:2.9+i*.41));
+  drapes.forEach((m,i)=>m.rotation.x=calm?0:.075*Math.sin(p.t*1.14+i*.82));
   const sway=calm?0:near*Math.sin(p.t*5)*.019;
   rain.offset.y=p.t*.52;minute.rotation.z=-p.minute*Math.PI/3;spare.visible=p.stage<3;
-  shutter.position.y=hunting?6:1.8;lamps.forEach((m,i)=>{
+  shutter.position.y=hunting?1.8+4.2*Math.min(1,age*3):1.8;lamps.forEach((m,i)=>{
    const z=-2-4*i;
    m.visible=!black&&(hunting?z<p.gz-1:i<5&&z<p.z+6);
    m.material=hunting&&i<7?red:gold;
@@ -160,7 +206,7 @@ export function lodgeWorld(){
   player.position.set(p.x,.02,p.z);player.rotation.y=Math.PI+p.face;player.visible=true;
   if(ghost){
    const g=ghost.root;
-   ghost.pose(p.t,p.stun?0:.89,0,calm);
+   ghost.pose(p.t,p.grab?1.08:p.stun?0:p.alert?.91:.35,p.grab||p.alert?0:.53*Math.sin(p.t*3),calm);
    if(exposure!==p&&p.stage===3&&p.z< -11.1&&Math.abs(p.x)<2.5&&renderer.setRenderTarget){
     g.visible=true;g.position.set(p.x,.01,p.z+1.4);g.rotation.y=Math.PI;
     cctv.position.set(0,2.7,-17.3);cctv.lookAt(p.x,1.2,p.z+.62);
@@ -174,6 +220,22 @@ export function lodgeWorld(){
   const reach=orbit(camera,p.x,p.z,view,p.first?0:2.61,.44,(x,z)=>blocked(p,x,z,.1),0,p.rear?Math.PI:0);
   if(reach<.76){player.visible=false;camera.position.y=1.55;}
   camera.position.y=Math.min(3.21,camera.position.y);
+  if(p.hidden){
+   player.visible=false;
+   camera.position.set(2.31*p.hidden,1.69,-22);
+   camera.lookAt(0,1.48,Math.max(-24,Math.min(-19,p.gz)));
+   camera.fov=78;
+  }
+  if(p.grab&&!calm){
+   // Reverse to the victim's eye line as the rig reaches forward.
+   player.visible=false;
+   const d=Math.max(.001,gap(p)),dx=(p.gx-p.x)/d,dz=(p.gz-p.z)/d;
+   const u=Math.min(1,p.grab*2.7),reach=1.23-.31*u;
+   camera.position.set(p.gx-dx*reach,1.66-.055*u,p.gz-dz*reach);
+   camera.lookAt(p.gx,1.74,p.gz);camera.rotateZ(.065*u);
+   hand.position.set(p.gx-dx*.7,1.76,p.gz-dz*.7);hand.intensity=1.16;
+   camera.fov=76-8*u;
+  }
   camera.rotateZ(sway);camera.updateProjectionMatrix();renderer.render(scene,camera);
  };
 }

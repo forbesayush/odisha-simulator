@@ -2,7 +2,7 @@ name: Hollow Road browser test
 on:
   push:
     branches: [odisha-survival]
-    paths: ['_game/**', 'ci/hollow*', '.github/workflows/hollow-smoke.yml']
+    paths: ['_game/**', 'ci/hollow*', 'ci/lodge-visual.mjs', 'ci/scan-game.mjs', '.github/workflows/hollow-smoke.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node ci/scan-game.mjs
       - run: node ci/hollow-route.mjs
       - run: node ci/check-conch.mjs && node ci/check-passenger.mjs
       - uses: actions/checkout@v4
@@ -22,11 +23,14 @@ jobs:
           ref: main
           path: current
           sparse-checkout: play
-      - name: Check both openings against the current game assets
+      - name: Prepare the current game assets
         run: |
           set -eu
           cp -R current/play ./play-test
           for f in lodge.js lodge-world.js night-camera.js conch.js return-ticket.js ticket-lines.js conch-ui.js game.js conch-world.js memory-world.js conch.css hollow.js hollow-route.js hollow-world.js dread.js; do
             cp _game/$f play-test/
           done
-          node ci/hollow-browser.mjs
+      - name: Render cupboard, capture and escape views
+        run: node ci/lodge-visual.mjs
+      - name: Walk both routes in Chrome
+        run: node ci/hollow-browser.mjs
