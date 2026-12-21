@@ -255,3 +255,13 @@ body.nightActive>main,body.nightActive>header{display:none!important}
 @media(max-width:680px){#conch .hrSettings{display:grid;grid-template-columns:auto auto}#conch .hrTask{max-width:56vw}}
 #conch[data-road=run] .hrPlay{pointer-events:auto;touch-action:none;cursor:grab}
 #conch[data-road=run] .hrPlay:active{cursor:grabbing}
+
+#conch .lodgePlay{pointer-events:auto;touch-action:none;cursor:grab;background:radial-gradient(ellipse,transparent 30%,rgba(16,0,0,calc(.37 + var(--fear,0)*.57)) 96%)}
+.lodgePlay::before,.lodgePlay::after{content:"";position:absolute;inset:0;pointer-events:none}
+.lodgePlay::before{opacity:calc(.07 + var(--fear,0)*.16);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='148' height='148'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h148v148H0z'/%3E%3C/svg%3E")}
+.lodgePlay::after{margin:auto;width:4px;height:4px;border-radius:100%;background:#ffebcbad;box-shadow:0 0 2px #000}
+#conch #hrPlan{position:static;display:block;margin:auto;width:auto;max-width:100%;height:min(43vh,400px)}
+#conch .lodgePlay .hrSettings{max-width:39vw;flex-wrap:wrap}
+#conch .lodgePlay .hrFoot{min-width:0;width:auto}
+@media(max-width:680px){#conch .lodgePlay .hrSettings button{padding:4px;font-size:11px}#conch .lodgePlay .hrFoot{bottom:27vh}#conch .lodgePlay .hrTask{max-width:50vw}}
+@media(max-height:490px){#conch .lodgePlay .hrFoot{bottom:35vh}#conch .lodgePlay .hrSettings{display:grid;grid-template-columns:auto auto}}

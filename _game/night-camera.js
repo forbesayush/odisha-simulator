@@ -10,11 +10,14 @@ export function nightCamera(){
  function release(){pointer=undefined;held.clear();}
  function reset(){release();yaw=pitch=0;zoom=1;}
  function down(e){
-  if(pointer!==undefined||e.button!==0||e.target.closest('button,input,select,#ncStick'))return;
+  if(document.pointerLockElement||pointer!==undefined||e.button!==0||e.target.closest('button,input,select,#ncStick'))return;
   pointer=e.pointerId;x=e.clientX;y=e.clientY;
   e.target.setPointerCapture(pointer);e.preventDefault();
  }
  function move(e){
+  if(document.pointerLockElement&&document.pointerLockElement.contains(e.target)){
+   turn(-e.movementX*.0037,e.movementY*.0029);return;
+  }
   if(pointer!==e.pointerId)return;
   turn((x-e.clientX)*Math.PI*2/Math.max(285,innerWidth*.72),(e.clientY-y)*2/innerHeight);
   x=e.clientX;y=e.clientY;e.preventDefault();

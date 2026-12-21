@@ -5,6 +5,8 @@ import {hollowWorld} from './hollow-world.js';
 import {dread} from './dread.js';
 import {sample} from './mix.js';
 
+import {walls,targets,exits,lodgeStart,clock,within,useLodge,pulse,moveLodge,gap} from './lodge.js';
+
 function progress(slot){
 const read=()=>{try{const i=Number(localStorage.getItem(slot));return Number.isInteger(i)&&i>0&&i<7?i:0;}catch{return 0;}};
 const write=i=>{try{localStorage.setItem(slot,String(i));}catch{}};
@@ -37,7 +39,118 @@ export function escapeRoute(root,api,exit,quiet){
  let p,mode,mild=false,lock=[],idx=0,showUntil=0,tip='',tipUntil=0,elapsed=0,prev=-1;
  function say(text,seconds=3){tip=text;tipUntil=p.t+seconds;}
  function clear(){lens.release();held.clear();fingers.clear();if(p)p.look=false;}
+ let practice=false,lastDoor=-1;
+ const lodgeTitle=L('Nuanai rest house','नुआनई विश्राम गृह','ନୂଆନଈ ବିଶ୍ରାମ ଗୃହ');
+ const plan=L('Floor plan','नक्शा','ମାନଚିତ୍ର');
+ const resumeLodge=()=>btn('inside',L('Return','वापस','ଫେରନ୍ତୁ'),'hrMain');
+ function house(reset=false){
+  const q=p.lodge=lodgeStart();
+  if(reset){q.stage=3;q.x=1.65;q.z=-16.1;}
+  else if(lastDoor===q.door)q.door=(q.door+1)%3;
+  lastDoor=q.door;tipUntil=0;lens.reset();show('lodge');
+ }
+ function lodgeTask(q){
+  return [
+   L('Ring the night clerk’s bell','काउंटर की घंटी बजाओ','ଘଣ୍ଟି ବଜାନ୍ତୁ'),
+   L('Room 04 · Set the alarm for the evacuation','कमरा 04 · अलार्म मिलाओ','କୋଠରି ୦୪ · ଆଲାର୍ମ ଲଗାନ୍ତୁ'),
+   L('Room 03 · Take the spare fuse','कमरा 03 · फ़्यूज़ लो','କୋଠରି ୦୩ · ଫ୍ୟୁଜ୍ ନିଅନ୍ତୁ'),
+   L('Restore power at the end of the hall','गलियारे में बिजली चालू करो','ବିଦ୍ୟୁତ୍ ଚାଲୁ କରନ୍ତୁ'),
+   L('Run to the door with three knocks','तीन दस्तक वाले दरवाज़े तक भागो','ତିନି ଠକ୍ ଶବ୍ଦ ଶୁଣି ଦୌଡ଼ନ୍ତୁ')
+  ][q.stage];
+ }
+ function lodgeUI(q,panel){
+  const duty=L('Cyclone register · Nurse on duty','तूफ़ान रजिस्टर · ड्यूटी नर्स','ବାତ୍ୟା ଖାତା · ନର୍ସ');
+  const note=L('Wake the nurse before the last boat. The keeper has the radio fuse.','आखिरी नाव से पहले नर्स को जगाओ। चौकीदार के पास फ़्यूज़ है।','ଶେଷ ଡଙ୍ଗା ପୂର୍ବରୁ ନର୍ସଙ୍କୁ ଉଠାନ୍ତୁ। ଜଗୁଆଳି ପାଖରେ ଫ୍ୟୁଜ୍ ଅଛି।');
+  if(mode==='lodge'){
+   root.innerHTML='<div class="hrPlay lodgePlay"><div class="hrTask"><div class="hrLabel">'+lodgeTitle+'</div><strong id="hrGoal"></strong><div id="hrWhere"></div></div>'+
+    '<div class="hrSettings">'+btn('map','Tab · '+plan)+btn('first','V ◉')+btn('light','F ◐')+btn('pause','Ⅱ')+'</div>'+
+    '<div id="hrThreat" role="status"></div><div id="hrPrompt"></div><div class="hrFoot" id="hrCount"></div>'+
+    '<div class="hrKeys">WASD · Shift '+sprint+' · E '+use+' · Q '+repel+' · C ↶ · V '+L('View','कैमरा','ଦୃଶ୍ୟ')+' · '+L('Click to look freely','क्लिक करके देखो','କ୍ଲିକ୍ କରି ଦେଖନ୍ତୁ')+'</div>'+
+    '<div class="hrPad">'+btn('up','▲')+btn('left','◀')+btn('down','▼')+btn('right','▶')+'</div>'+
+    '<div class="hrTouch">'+btn('rear','↶')+btn('sprint',sprint)+btn('flare',repel)+btn('use',use)+'</div></div>';
+   lodgeHud(q);return;
+  }
+  if(mode==='book')panel(duty,'04   /   '+clock(q.time),'<p>'+note+'</p>',resumeLodge());
+  if(mode==='timer')panel('04   /   '+clock(q.time),clock(q.minute),'<p>'+lodgeTask(q)+'</p>',
+   btn('minus','− 10')+btn('plus','+ 10')+btn('set','E · '+L('Set alarm','अलार्म लगाओ','ଆଲାର୍ମ ଲଗାନ୍ତୁ'),'hrMain')+resumeLodge());
+  if(mode==='plan'){
+   panel(plan,lodgeTitle,'<canvas id="hrPlan" width="360" height="400"></canvas><p>'+lodgeTask(q)+'</p>',resumeLodge());
+   const c=find('Plan').getContext('2d');
+   c.translate(180,355);c.scale(9,9);c.fillStyle='#193333';c.fillRect(-8,-36,16,40);
+   c.fillStyle='#d4ad79';for(const [x,z,w,d] of walls)c.fillRect(x-w/2,z-d/2,w,d);
+   c.fillStyle='#efdabc';c.font='1.54px sans-serif';
+   for(const [z,s] of [[1,'01'],[-7,'03    /    04'],[-16,L('Power','बिजली','ବିଦ୍ୟୁତ୍')],[-34,L('River','नदी','ନଦୀ')]])c.fillText(s,9.4,z);
+   c.fillStyle='#ffba54';for(const [x,z] of (q.stage===4?exits.map(x=>[x,-35]):[targets[q.stage]]))c.fillRect(x-.56,z-.56,1.12,1.12);
+   c.translate(q.x,q.z);c.rotate(-p.lens.yaw);c.fillStyle='#80ffef';c.beginPath();c.moveTo(0,-1.05);c.lineTo(.72,.72);c.lineTo(-.72,.72);c.fill();
+  }
+  if(mode==='lodgePause'||mode==='lost'){
+   const lost=mode==='lost';
+   panel(lodgeTitle,lost?L('She reached the door first','वह पहले पहुँच गई','ସେ ଆଗେ ପହଞ୍ଚିଲା'):pause,
+    '<p>'+lodgeTask(q)+'</p><p>'+L('Drag to look around. Tap V to change view. A flash buys time, but she returns faster.','खींचकर देखो। V से कैमरा बदलो। हर चमक के बाद वह और तेज़ लौटेगी।','ଟାଣି ଦେଖନ୍ତୁ। V ଦବାଇ ଦୃଶ୍ୟ ବଦଳାନ୍ତୁ। ଆଲୋକ ପରେ ସେ ଅଧିକ ବେଗରେ ଫେରିବ।')+'</p>',
+    (lost?btn('breaker',L('Retry at the breaker','फिर कोशिश','ପୁଣି ଚେଷ୍ଟା'),'hrMain'):resumeLodge())+btn('sound',api.audio()?'♪ On':'♪ Off')+btn('back',back,'hrExit'));
+  }
+ }
+ function lodgeHud(q){
+  root.dataset.lodge=q.stage;root.dataset.view=q.first?'first':'third';
+  const hunt=q.stage===4,danger=hunt?Math.max(0,1-gap(q)/15):0;
+  root.style.setProperty('--fear',quiet()?'0':String(danger));
+  find('Goal').textContent=lodgeTask(q);
+  const dir=[L('Left','बाएँ','ବାମ'),L('Centre','बीच','ମଝି'),L('Right','दाएँ','ଡାହାଣ')][q.door];
+  find('Where').textContent=hunt?(q.pulse>0?'●  '+dir+'  ·  '+(q.knock||3):''):q.stage===1?'04   /   '+clock(q.time):'Tab  ·  '+plan;
+  find('Threat').textContent=hunt&&!q.wait?(q.stun>0?'✦  '+q.stun.toFixed(1)+' s':'↶  '+Math.ceil(gap(q))+' m'):'';
+  find('Count').textContent='Q   ·   '+repel+'   × '+q.charges;
+  find('Prompt').textContent=q.t<tipUntil?tip:within(q)>=0?'E · '+use:hunt&&q.z< -28?L('Listen for three knocks','तीन दस्तक सुनो','ତିନି ଠକ୍ ଶୁଣନ୍ତୁ'):'';
+ }
+ function lodgeAction(id){
+  const q=p.lodge;
+  if(id==='inside'){show('lodge');return;}
+  if(id==='breaker'){house(true);return;}
+  if(mode==='timer'){
+   if(id==='minus'||id==='plus'){q.minute=(q.minute+(id==='plus'?1:5))%6;sample('lantern',.34);show('timer');}
+   if(id==='set'){
+    if(useLodge(q)==='early'){sample('impact',.26,.75);return;}
+    sample('bell',.53,1.35);show('lodge');
+   }
+   return;
+  }
+  if(mode!=='lodge')return;
+  if(id==='pause')show('lodgePause');
+  if(id==='map')show('plan');
+  if(id==='first')q.first=!q.first;
+  if(id==='light'){q.lit=!q.lit;sample('lantern',.24);}
+  if(id==='flare'&&pulse(q)){sample('bell',.75,.58);sample('impact',.33,.95);}
+  if(id!=='use'||within(q)<0)return;
+  if(q.stage===1){show('timer');return;}
+  switch(useLodge(q)){
+   case 'desk':sample('bell',.56,1.22);show('book');break;
+   case 'fuse':sample('pick',.42);break;
+   case 'blackout':audio.stop();api.stop?.();lens.reset();break;
+   case 'wrong':sample('impact',.51,.57);tip=L('Bolted. Listen again.','बंद है। फिर सुनो।','ବନ୍ଦ। ପୁଣି ଶୁଣନ୍ତୁ।');tipUntil=q.t+.85;break;
+   case 'safe':
+    delete p.lodge;delete root.dataset.lodge;delete root.dataset.view;lens.reset();
+    if(practice){sample('bell',.5);show('escaped');}else complete();
+  }
+ }
+ function lodgeFrame(q,dt){
+  q.rear=has('rear');
+  const m=relative(+has('right')-has('left'),+has('down')-has('up'),p.lens.yaw);
+  const n=Math.ceil(dt*60);
+  for(let i=0;i<n;i++){
+   const event=moveLodge(q,dt/n,m,has('sprint'),mild);
+   if(event==='caught'){show('lost');sample('impact',.68,.48);return;}
+   if(event==='slam'){sample('impact',.75,.51);sample('splash',.31,.69);}
+   if(event==='knock'){
+    const a=p.lens.yaw+(q.rear?Math.PI:0),dx=exits[q.door]-q.x,dz=-36-q.z;
+    const pan=(dx*Math.cos(a)-dz*Math.sin(a))/Math.max(5,Math.hypot(dx,dz)*.52);
+    sample('impact',.58,1.18,Math.max(-.95,Math.min(.95,pan)));
+   }
+  }
+  if(!q.wait)audio.update(q.stage===4?Math.max(.1,1-gap(q)/20):0,q.speed,1,quiet(),Math.sin(p.lens.yaw)*.68,false,1200,0,true);
+  lodgeHud(q);
+ }
  function show(next){
+  if(document.pointerLockElement&&root.contains(document.pointerLockElement))document.exitPointerLock();
+  root.classList.remove('hrHunt');
   mode=next;root.dataset.road=mode;clear();audio.stop();api.stop?.();
   if(mode==='run'){
    root.innerHTML='<div class="hrPlay"><div class="hrTask"><div class="hrLabel" id="hrArea"></div><strong id="hrGoal"></strong><div id="hrWhere"></div><div class="hrTrack"><i id="hrBar"></i></div></div>'+
@@ -52,12 +165,16 @@ export function escapeRoute(root,api,exit,quiet){
    root.innerHTML='<div class="hrScreen '+style+'"><article><div class="hrLabel">'+label+'</div><h2>'+heading+'</h2>'+body+'<div class="hrChoices">'+actions+'</div></article></div>';
    root.querySelector('.hrMain')?.focus({preventScroll:true});
   };
+  if(p.lodge){lodgeUI(p.lodge,panel);return;}
+  if(mode==='escaped'){
+   panel(lodgeTitle,L('You made it to the river','नदी तक पहुँच गए','ନଦୀରେ ପହଞ୍ଚିଲେ'),'',btn('again',lodgeTitle)+btn('intro',title,'hrMain'));return;
+  }
   if(mode==='intro'){
    const saved=read();
    panel('PURI &nbsp; / &nbsp; 01:47 AM &nbsp; · &nbsp; 2.4 KM',jungle?L('The Voice at Nuanai','नुआनई की आवाज़','ନୂଆନଈର ସ୍ୱର'):title,
     '<p>'+L('A radio calls from a locked rest house. The woman on the other end has your voice. Carry two bells through the forest before dawn.','बंद विश्राम गृह के रेडियो पर एक औरत बोल रही है। आवाज़ तुम्हारी है। भोर से पहले दोनों घंटियाँ मंदिर पहुँचाओ।','ବନ୍ଦ ବିଶ୍ରାମ ଗୃହର ରେଡିଓରେ ଜଣେ ସ୍ତ୍ରୀ କଥା କହୁଛି। ସ୍ୱର ତୁମର। ଭୋର ପୂର୍ବରୁ ଦୁଇ ଘଣ୍ଟି ମନ୍ଦିରକୁ ନିଅ।')+'</p>'+
     '<div class="hrOptions">'+btn('level',mild?L('Story pace','आसान','ସହଜ'):L('Chase mode','पीछा','ପିଛା'))+btn('sound',api.audio()?L('Sound on','ध्वनि चालू','ଶବ୍ଦ ଚାଲୁ'):L('Enable audio','ध्वनि चलाओ','ଶବ୍ଦ ଚାଲୁ କରନ୍ତୁ'))+'</div>',
-    (saved?btn('resume',L('Continue','जारी रखो','ଚାଲୁ ରଖନ୍ତୁ')+' · '+(tasks[saved-1][0])+' m','hrMain'):'')+btn('start',saved?L('New run','नई दौड़','ନୂଆ ଦୌଡ଼'):begin,saved?'':'hrMain')+btn('back',back,'hrExit'),'hrIntro');
+    (jungle&&new URLSearchParams(location.search).get('lodge')==='1'?btn('again',lodgeTitle+' →','hrMain'):'')+(saved?btn('resume',L('Continue','जारी रखो','ଚାଲୁ ରଖନ୍ତୁ')+' · '+(tasks[saved-1][0])+' m','hrMain'):'')+btn('start',saved?L('New run','नई दौड़','ନୂଆ ଦୌଡ଼'):begin,saved?'':'hrMain')+(jungle&&new URLSearchParams(location.search).get('lodge')!=='1'?btn('again',lodgeTitle+' ↗'):'')+btn('back',back,'hrExit'),'hrIntro');
   }else if(mode==='pause'||mode==='caught'){
    const dead=mode==='caught';
    panel(name(sections[zone(p.d)])+' · '+Math.floor(p.d)+' m',dead?L('She found you','उसने तुम्हें ढूँढ लिया','ସେ ତୁମକୁ ପାଇଲା'):pause,
@@ -87,8 +204,13 @@ export function escapeRoute(root,api,exit,quiet){
   else transmission('tape'+(p.step-1));
  }
  function action(id){
-  if(id==='back'||id==='next'){root.classList.remove('hrHunt');clear();audio.stop();api.stop?.();delete root.dataset.road;if(id==='next'){if(campaign)campaign.next();else join(mild);}else exit();return;}
+  if(id==='back'||id==='next'){root.classList.remove('hrHunt');clear();audio.stop();api.stop?.();delete root.dataset.road;delete root.dataset.lodge;delete root.dataset.view;
+   if(document.pointerLockElement&&root.contains(document.pointerLockElement))document.exitPointerLock();
+   if(id==='next'){if(campaign)campaign.next();else join(mild);}else exit();return;}
   if(id==='sound'){api.toggle();show(mode);return;}
+  if(id==='again'){practice=true;api.autoAudio();api.audio()?.resume();house();return;}
+  if(id==='intro'){show('intro');return;}
+  if(p.lodge){lodgeAction(id);return;}
   if(id==='level'){mild=!mild;show('intro');return;}
   if(['resume','start','retry'].includes(id)){
    if(id==='start'){write(0,false);store.answer?.(false);}
@@ -103,7 +225,7 @@ export function escapeRoute(root,api,exit,quiet){
    if(n!==lock[idx]){sample('impact',.45,.6);replay();return;}
    idx++;if(idx===lock.length)complete();else showUntil=0;return;
   }
-  if(mode==='radio'&&(id==='answer'||id==='silent')){p.answered=id==='answer';complete();return;}
+  if(mode==='radio'&&(id==='answer'||id==='silent')){p.answered=id==='answer';if(jungle){practice=false;house();}else complete();return;}
   if(mode!=='run')return;
   if(id==='center')lens.reset();
   if(id==='walk')p.careful=!p.careful;
@@ -155,11 +277,22 @@ export function escapeRoute(root,api,exit,quiet){
    mild=campaign?.easy??false;
    p=start();p.jungle=jungle;show('intro');
   },
-  blur(){clear();if(mode==='run')show('pause');},
+  blur(){clear();if(mode==='lodge')show('lodgePause');else if(mode==='run')show('pause');},
   press(e){
-   if(mode==='run'&&lens.key(e))return;
+   if((mode==='lodge'||mode==='run')&&lens.key(e))return;
    const k=keys[e.code];
    if(e.type==='keyup'){held.delete(k);return;}
+   if(p.lodge){
+    if(e.code==='Enter'&&e.target.closest?.('button'))return;
+    e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+    if(mode==='lodge'&&k){held.add(k);return;}
+    if(mode==='lodge')action(({KeyE:'use',KeyV:'first',Tab:'map',KeyM:'map',KeyQ:'flare',KeyF:'light',KeyP:'pause',Escape:'pause'})[e.code]);
+    else if(mode==='lost'){if(['Enter','KeyE'].includes(e.code))action('breaker');else if(e.code==='Escape')action('back');}
+    else if(e.code==='Escape'||(mode==='plan'&&['Tab','KeyM'].includes(e.code)))action('inside');
+    else if(mode==='timer')action(({KeyA:'minus',ArrowLeft:'minus',ArrowRight:'plus',KeyD:'plus',KeyE:'set',Enter:'set'})[e.code]);
+    else if(['KeyE','Enter','KeyP'].includes(e.code))action('inside');
+    return;
+   }
    if(e.code==='Tab'||(e.code==='Enter'&&e.target.closest?.('button')))return;
    e.preventDefault();e.stopImmediatePropagation();
    if(e.repeat)return;
@@ -168,18 +301,25 @@ export function escapeRoute(root,api,exit,quiet){
    else if(mode==='radio'&&['1','2'].includes(e.key))action(e.key==='1'?'silent':'answer');
    else if(mode==='lock')action(e.code==='KeyR'?'replay':'key'+e.key);
   },
-  click(e){const b=e.target.closest('[data-road]');if(b?.tagName==='BUTTON')action(b.dataset.road);},
+  click(e){const b=e.target.closest('[data-road]');if(b?.tagName==='BUTTON'){action(b.dataset.road);return;}
+   if(mode==='lodge'&&e.pointerType==='mouse'&&!document.pointerLockElement){
+    const view=root.querySelector('.lodgePlay');view?.requestPointerLock?.()?.catch?.(()=>{});
+   }},
   down(e){
-   if(mode==='run')lens.down(e);
+   if(mode==='run'||mode==='lodge')lens.down(e);
    const k=e.target.closest('button')?.dataset.road;
-   if(mode==='run'&&Object.values(keys).includes(k)){e.preventDefault();fingers.set(e.pointerId,k);e.target.setPointerCapture(e.pointerId);}
+   if((mode==='run'||mode==='lodge')&&Object.values(keys).includes(k)){e.preventDefault();fingers.set(e.pointerId,k);e.target.setPointerCapture(e.pointerId);}
   },
-  move(e){if(mode==='run')lens.move(e);},
-  wheel(e){if(mode==='run')lens.wheel(e);},
+  move(e){if(mode==='run'||mode==='lodge')lens.move(e);},
+  wheel(e){if(mode==='run'||mode==='lodge')lens.wheel(e);},
   up(e){lens.up(e);fingers.delete(e.pointerId);},
   frame(renderer,dt){
    elapsed+=dt;p.lens=lens.update(dt);
    root.dataset.bearing=String((Math.round(p.lens.yaw*180/Math.PI)%360+360)%360);
+   if(p.lodge){
+    if(mode==='lodge')lodgeFrame(p.lodge,dt);
+    draw(renderer,p,api.hero(),mode,quiet());return;
+   }
    if(mode==='run')p.flash=Math.max(0,(p.flash||0)-dt);
    if(mode==='run'){
     const n=Math.ceil(dt*60);p.look=has('rear');p.walk=!!p.careful&&!has('sprint');
