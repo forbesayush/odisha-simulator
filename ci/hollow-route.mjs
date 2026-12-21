@@ -109,3 +109,41 @@ for(let x=-.2;x<2.45;x+=.04)for(let z=-17.5;z< -15.2;z+=.03){
 }
 assert.ok(positions>3400);
 console.log('Breaker activation positions clear:',positions);
+
+import {nearby} from '../_game/lodge.js';
+for(const fps of [30,60,120]){
+ const make=(x,z)=>Object.assign(lodgeStart(),{stage:4,x,z,gx:0,gz:-31,door:2});
+ const wait=(q,seconds)=>{
+  for(let i=0;i<seconds*fps;i++){
+   if(moveLodge(q,1/fps,{x:0,z:0},false,false)==='caught')return true;
+  }
+  return false;
+ };
+ const door=make(0,-35);
+ let caught=false;
+ for(let i=0;i<20&&!caught;i++){
+  assert.equal(useLodge(door),'wrong');
+  caught=wait(door,1);
+ }
+ assert.ok(caught,'Repeated E must never refresh grace');
+ for(const s of [-1,1]){
+  const q=make(s*1.85,-22);q.gz=-15;
+  assert.equal(nearby(q),'hide');assert.equal(useLodge(q),'hidden');
+  assert.ok(!q.lit&&!pulse(q));assert.equal(wait(q,3.8),false);
+  assert.equal(useLodge(q),'left');assert.equal(nearby(q),'unsafe');
+  assert.equal(useLodge(q),undefined);
+  const held=make(s*2,-22);held.gz=-10;
+  useLodge(held);assert.ok(wait(held,7),'Hiding forever must not be safe');
+  const seen=make(s*2,-22);seen.gz=-22;
+  assert.equal(useLodge(seen),'seen');
+  assert.ok(pulse(seen));assert.equal(useLodge(seen),'hidden');
+ }
+ const quiet=make(0,-20);quiet.gz=-9;quiet.lit=false;
+ wait(quiet,.1);assert.equal(quiet.alert,0);
+ moveLodge(quiet,1/fps,{x:0,z:-1},true,false);assert.ok(quiet.alert>0);
+ const nurse=Object.assign(lodgeStart(),{stage:3,x:-6,z:-15});
+ assert.equal(useLodge(nurse),'journal');assert.ok(!nurse.sent);
+ nurse.x=-1.8;nurse.z=-16.4;assert.equal(useLodge(nurse),'sent');
+ assert.equal(useLodge(nurse),undefined);assert.equal(nurse.stage,3);
+}
+console.log('Wrong-door spam, search, noise, cupboard memory, hide timeout and rescue passed');

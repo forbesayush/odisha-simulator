@@ -265,3 +265,11 @@ body.nightActive>main,body.nightActive>header{display:none!important}
 #conch .lodgePlay .hrFoot{min-width:0;width:auto}
 @media(max-width:680px){#conch .lodgePlay .hrSettings button{padding:4px;font-size:11px}#conch .lodgePlay .hrFoot{bottom:27vh}#conch .lodgePlay .hrTask{max-width:50vw}}
 @media(max-height:490px){#conch .lodgePlay .hrFoot{bottom:35vh}#conch .lodgePlay .hrSettings{display:grid;grid-template-columns:auto auto}}
+
+#conch .lodgePlay.inCover::before{opacity:1;background:repeating-linear-gradient(180deg,#080f11f7 0 7px,#172328bd 7px 9px,transparent 10px 38px),radial-gradient(ellipse,transparent 18%,#040708ed 80%)}
+#conch .lodgePlay.inCover #hrThreat{color:#ffbf78}
+#conch .lodgePlay.seized>*{visibility:hidden}
+#conch .lodgePlay.seized::after{width:100%;height:100%;border-radius:0;background:radial-gradient(ellipse,transparent 12%,#280100bb 77%);animation:nuanaiFade .94s forwards}
+@keyframes nuanaiFade{0%,56%{background-color:transparent}100%{background-color:#070505}}
+#conch .lodgePlay .hrSettings [aria-pressed=false]{color:#bbb;background:#10181d}
+#conch .lodgePlay .hrTouch [data-road=use]{max-width:27vw;white-space:normal}

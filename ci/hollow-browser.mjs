@@ -163,7 +163,12 @@ const playThrough=async(jungle=false)=>{
      press('KeyE');check('timer');
      for(let i=0;i<5&&data.road==='timer';i++){press('ArrowRight');press('KeyE');}
      check('lodge');walk('KeyS',7);walk('KeyA',60);walk('KeyW',7);press('KeyE');
-     walk('KeyS',7);walk('KeyD',30);walk('KeyW',42);walk('KeyD',7);press('KeyE');frame();
+     walk('KeyS',7);walk('KeyD',30);walk('KeyW',29);
+     walk('KeyA',30);walk('KeyW',6);press('KeyE');check('journal');press('KeyE');
+     walk('KeyS',6);walk('KeyD',30);walk('KeyW',13);
+     walk('KeyA',9);press('KeyE');frame();
+     if(!shell.querySelector('#hrWhere').textContent.includes('Dispatch'))throw Error('Missing rescue call');
+     walk('KeyD',16);press('KeyE');frame();
      if(data.lodge!=='4')throw Error('Breaker failed '+shell.textContent);
      walk('KeyA',7);press('ShiftLeft');walk('KeyW',48);
      for(let i=0;i<32&&!shell.querySelector('#hrWhere').textContent;i++)frame();
