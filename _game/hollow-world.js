@@ -267,9 +267,9 @@ export function hollowWorld(){
   }
  }
  // Rusted six-spoke sluice wheel. Each press turns it another third.
- const valve=new T.Group(),enamel=new T.MeshStandardMaterial({color:0xa72e15,roughness:.62,metalness:.25});
+ const valve=new T.Group(),valvePaint=new T.MeshStandardMaterial({color:0xa72e15,roughness:.62,metalness:.25});
  locations[4].g.add(valve);valve.position.set(0,1.1,.31);
- valve.add(new T.Mesh(new T.TorusGeometry(.34,.035,10,30),enamel));
+ valve.add(new T.Mesh(new T.TorusGeometry(.34,.035,10,30),valvePaint));
  for(let i=0;i<3;i++){
   const spoke=new T.Mesh(boxGeo,iron);spoke.scale.set(.04,.68,.04);spoke.rotation.z=i*Math.PI/3;valve.add(spoke);
  }
