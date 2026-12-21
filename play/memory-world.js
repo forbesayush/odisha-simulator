@@ -16,26 +16,17 @@ function room(level){
  const swatch=[[0x385364,0x732a22,0x7f8782],[0x531f31,0x842336,0x6d4935],[0x265856,0x305645,0x907151]][level];
  let seed=level+29;const random=()=>((seed=seed*16807%2147483647)/2147483647);
  function block(x,y,z,w,h,d,c,on=false,tilt=0){(on?neon:solid).push([x,y,z,w,h,d,c,tilt]);}
- const platform=level===0,theatre=level===1;
+ const theatre=level===1;
  const warm=[0xff9e5e,0xfc6326,0xa9e6ca][level];
  for(const i of field.walls){
   const {x,z}=position(i),edge=x===0||x===72||z===0||z===72;
-  const height=edge?4.7:platform?2.96:theatre?2.53:2.78;
+  const height=edge?4.7:theatre?2.53:2.78;
   const wall=theatre?swatch[0]:random()<.2?swatch[1]:swatch[0];
   block(x,height/2,z,4.51,height,4.51,wall);
   block(x,.2,z,4.54,.34,4.54,coal);
   block(x,height,z,4.58,.1,4.58,swatch[2]);
   block(x,height+.06,z,4.27,.04,4.27,coal);
-  if(platform){
-   block(x,.86,z,4.57,.12,4.57,0xf0dbab);
-   for(const d of [-1,1]){
-    block(x+d*2.26,1.84,z,.038,1.19,3.71,coal);
-    for(let j=-1;j<=1;j++){
-     block(x+d*2.29,1.87,z+j*1.22,.025,.95,1.07,random()<.16?warm:0x233444,random()<.18);
-     for(let k=-1;k<=1;k++)block(x+d*2.32,1.8+k*.22,z+j*1.22,.035,.035,1.1,0x090e19);
-    }
-   }
-  }else if(theatre){
+  if(theatre){
    for(let j=-4;j<=4;j++)block(x+j*.49,height*.48,z+2.25,.24,height*.91,.13,0x821c25);
    block(x,2.28,z+2.31,4.3,.06,.04,gold,true);
    for(const d of [-1,1])block(x+d*1.99,height*.47,z+2.34,.22,height*.9,.3,0xb27a34);
@@ -53,10 +44,6 @@ function room(level){
  for(let z=1;z<16;z++)for(let x=1;x<16;x++){
   const i=cell(x,z);if(!field.walkable(i))continue;
   const a=x*unit,b=z*unit;
-  if(platform){
-   for(const d of [-1,1])block(a+d*1.81,.012,b,.1,.024,4.51,0xcabb82);
-   for(let j=0;j<8;j++)block(a-1.58,.012,b-2+j*.54,.13,.027,.15,0xeab333);
-  }
   if(!theatre)for(let j=0;j<3;j++)block(a+random()*3-1.5,.014,b+random()*3-1.5,.2,.014,.29,0x9c937e,false,random()*2.6);
   if((i%4===0||theatre)&&field.walls.has(i-17)){
    for(const j of [-1,0,1]){
@@ -99,7 +86,7 @@ function room(level){
  const floorTex=canvasTexture(512,512,g=>{
   g.fillStyle='#192125';g.fillRect(0,0,512,512);
   for(let j=0;j<8;j++)for(let i=0;i<8;i++){
-   g.fillStyle=theatre?((i+j)%2?'#632833':'#452630'):'hsl('+(platform?206:176)+' 17% '+(29+random()*11)+'%)';
+   g.fillStyle=theatre?((i+j)%2?'#632833':'#452630'):'hsl('+176+' 17% '+(29+random()*11)+'%)';
    g.fillRect(i*64+1,j*64+1,62,62);
   }
   for(let n=0;n<44000;n++){
@@ -116,15 +103,14 @@ function room(level){
  const poster=canvasTexture(1024,256,(g,w,h)=>{
   g.fillStyle=['#de993a','#571726','#105151'][level];g.fillRect(0,0,w,h);
   g.strokeStyle='#211720';g.lineWidth=18;g.strokeRect(3,3,w-6,h-6);
-  g.fillStyle=platform?'#0e1525':'#ffe7b3';g.textAlign='center';g.font='bold 86px sans-serif';
-  g.fillText(['PURI   /   02','KALINGA   TALKIES','CYCLONE   SHELTER'][level],w/2,119);
-  g.font='bold 48px sans-serif';g.fillText(['LAST TRAIN    23 . 17','FINAL SHOW    23 . 17','ROLL CALL    23 . 17'][level],w/2,198);
+  g.fillStyle='#ffe7b3';g.textAlign='center';g.font='bold 86px sans-serif';
+  g.fillText(['','KALINGA   TALKIES','CYCLONE   SHELTER'][level],w/2,119);
+  g.font='bold 48px sans-serif';g.fillText(['','FINAL SHOW    23 . 17','ROLL CALL    23 . 17'][level],w/2,198);
  });
  if(level===2){
   const gate=position(field.spots[6]);
   prop(root,'broken-gate',gate.x,-.08,gate.z+3.55,0,12.8).catch(console.warn);
  }
- if(platform)prop(root,'railway',40.5,-.07,-10,0,30).catch(console.warn);
  const sign=new T.Mesh(new T.PlaneGeometry(6,1.5),new T.MeshBasicMaterial({map:poster,side:T.DoubleSide}));
  sign.position.set(40.5,3.5,54);root.add(sign);
  return root;

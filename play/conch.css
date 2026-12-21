@@ -238,3 +238,11 @@ body.nightActive>main,body.nightActive>header{display:none!important}
  .hrKeys{bottom:2vh;font-size:11px}
  .hrFoot{bottom:7vh}
 }
+
+#conch .hrSettings button[aria-pressed=true]{border-color:#a1d9ca;color:#befde7;background:#132d2a}
+#conch .hrScreen h2{font-size:clamp(32px,5.15vw,76px);letter-spacing:-.025em}
+#conch .hrScreen .hrLabel{color:#efb373}
+#conch[data-road=radio] .hrScreen{background:linear-gradient(90deg,#070909f7,#130e11a8 48%,transparent)}
+#hrPrompt{max-width:52vw;text-wrap:balance}
+@media(max-width:680px){.hrSettings{flex-direction:column;gap:3px}.hrSettings button{font-size:12px}#hrPrompt{max-width:73vw}}
+@media(max-height:490px){#conch .hrScreen h2{font-size:30px}#hrPrompt{max-width:46vw}#conch .hrSettings button{font-size:11px;min-height:32px}}
