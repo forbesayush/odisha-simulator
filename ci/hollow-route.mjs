@@ -64,3 +64,48 @@ for(let i=0;i<360;i++){
  assert.ok(back>1.7&&back<=2);
 }
 console.log('Camera sweep, wall clearance, reset and relative movement passed');
+
+import {blocked,lodgeStart,moveLodge,useLodge,within,exits,pulse} from '../_game/lodge.js';
+for(const fps of [30,60,120])for(const door of [0,1,2])for(const wrong of [0,1,2]){
+ const q=lodgeStart(()=>(door+.25)/3);
+ const step=(x,z,sprint=true)=>{
+  const event=moveLodge(q,1/fps,{x,z},sprint,false);
+  assert.notEqual(event,'caught');
+ };
+ function walk(x,z){
+  for(let i=0;i<fps*8;i++){
+   const a=x-q.x,b=z-q.z;
+   if(Math.hypot(a,b)<.14)return;
+   step(Math.sign(a)*Number(Math.abs(a)>.09),Math.sign(b)*Number(Math.abs(b)>.09));
+  }
+  assert.fail('blocked '+JSON.stringify({x,z,q}));
+ }
+ assert.equal(within(q),-1);
+ walk(-1,1.3);assert.equal(useLodge(q),'desk');
+ walk(0,1.3);walk(0,-8);walk(6,-8);walk(6,-9.35);
+ assert.equal(useLodge(q),'early');q.minute=q.time;assert.equal(useLodge(q),'transfer');
+ walk(6,-8);walk(-6,-8);walk(-6,-9.35);assert.equal(useLodge(q),'fuse');
+ walk(-6,-8);walk(0,-8);walk(0,-16.6);walk(1.45,-16.6);
+ assert.equal(useLodge(q),'blackout');assert.equal(pulse(q),false);
+ walk(0,-16.6);walk(0,-30);
+ if(wrong!==door){walk(exits[wrong],-35);assert.equal(useLodge(q),'wrong');}
+ walk(exits[door],-35);assert.equal(useLodge(q),'safe');
+}
+const idle=lodgeStart();idle.stage=4;idle.z=-16;
+for(let i=0;i<3;i++){
+ assert.ok(pulse(idle));assert.ok(!pulse(idle));
+ for(let j=0;j<95;j++)moveLodge(idle,1/60,{x:0,z:0},false,false);
+}
+assert.ok(!pulse(idle));
+assert.ok(Array.from({length:180},()=>moveLodge(idle,1/60,{x:0,z:0},false,false)).includes('caught'));
+console.log('Lodge: 27 walks with correct and wrong doors, finite light, chase and capture passed');
+
+let positions=0;
+for(let x=-.2;x<2.45;x+=.04)for(let z=-17.5;z< -15.2;z+=.03){
+ const q=Object.assign(lodgeStart(),{x,z,stage:3});
+ if(blocked(q,x,z)||useLodge(q)!=='blackout')continue;
+ positions++;
+ assert.ok(!blocked(q,x,z),'Closing barrier trapped player at '+x+','+z);
+}
+assert.ok(positions>3400);
+console.log('Breaker activation positions clear:',positions);

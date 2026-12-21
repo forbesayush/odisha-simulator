@@ -45,8 +45,8 @@ jobs:
           GAME_RELEASE: ${{ runner.temp }}/odisha-release/_game
         run: |
           set -euo pipefail
-          for f in hollow.js hollow-route.js hollow-world.js dread.js; do test -s "$GAME_RELEASE/$f"; done
-          for f in hollow.js hollow-route.js hollow-world.js night-camera.js dread.js conch.css conch-ui.js conch-world.js memory-world.js; do
+          for f in lodge.js lodge-world.js hollow.js hollow-route.js hollow-world.js dread.js; do test -s "$GAME_RELEASE/$f"; done
+          for f in lodge.js lodge-world.js hollow.js hollow-route.js hollow-world.js night-camera.js dread.js conch.css conch-ui.js conch-world.js memory-world.js; do
             cmp "_game/$f" "$GAME_RELEASE/$f"
           done
           for s in surf rain; do test -s "$GAME_RELEASE/assets/field/$s.ogg"; done
@@ -154,6 +154,11 @@ jobs:
               && curl -fsSL --max-time 12 "$site/play/assets/lanes/villager.webp?check=$GITHUB_RUN_ID" -o /dev/null \
               && curl -fsSL --max-time 12 "$site/play/hollow.js?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/hollow.js" \
               && curl -fsSL --max-time 10 "$site/play/night-camera.js?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/night-camera.js" \
+              && curl -fsSL --max-time 12 "$site/play/lodge.js?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/lodge.js" \
+              && cmp "$RUNNER_TEMP/lodge.js" _game/lodge.js \
+              && curl -fsSL --max-time 12 "$site/play/lodge-world.js?check=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/lodge-world.js" \
+              && cmp "$RUNNER_TEMP/lodge-world.js" _game/lodge-world.js \
+              && cmp "$RUNNER_TEMP/hollow.js" _game/hollow.js \
               && cmp "$RUNNER_TEMP/night-camera.js" _game/night-camera.js \
               && grep -q 'The Voice at Nuanai' "$RUNNER_TEMP/hollow.js" \
               && grep -q 'nightStart' "$RUNNER_TEMP/odisha-live.html" \

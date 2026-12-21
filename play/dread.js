@@ -68,7 +68,7 @@ export function dread(api){
   o.connect(v).connect(st).connect(bus);st.connect(bus.delaySend);o.start(t);o.stop(t+len+.02);
   o.onended=()=>{o.disconnect();v.disconnect();st.disconnect();};
  }
- function update(danger,speed,tunnel,quiet=false,side=0,reveal,distance,air=0){
+ function update(danger,speed,tunnel,quiet=false,side=0,reveal,distance,air=0,indoor=false){
   const ac=api.audio();
   if(!ac||!channel('effects')||document.hidden){stop();return;}
   if(!bus){
@@ -78,7 +78,7 @@ export function dread(api){
   for(const [name,{volume}] of beds){
    const tide=distance<300||(distance>640&&distance<1050);
    const level=name==='surf'?(tide?.24:.014):(tide?.065:.16);
-   volume.gain.setTargetAtTime(level*(tunnel?.22:1)*(quiet?.65:1),ac.currentTime,.55);
+   volume.gain.setTargetAtTime(level*(indoor?(name==='rain'?.83:.03):tunnel?.22:1)*(quiet?.65:1),ac.currentTime,.55);
   }
   const now=ac.currentTime;
   const urgent=danger>0;
@@ -94,11 +94,16 @@ export function dread(api){
    note(451,201,.037,1.8,-.45,.23,true);
    cry=now+5;
   }
+  if(indoor&&urgent&&now>=cry){
+   sample('cloth',.28+danger*.18,.53,side);
+   sample('gravel',.12+danger*.15,.46,-side*.72);
+   cry=now+1.15-danger*.53;
+  }
   if(urgent&&now>=pulse){
    note(91,36,.25,.29,0);note(76,32,.14,.24,0,.153);
    pulse=now+.81-.41*danger;
   }
-  if(!quiet&&((urgent&&!was)||now>=cry)){
+  if(!indoor&&!quiet&&((urgent&&!was)||now>=cry)){
    const pan=side||Math.sin(now*.92)*.77;
    const f=urgent?338:214;
    for(const ratio of [1,1.018,1.49,2.02])note(f*ratio,f*.41*ratio,(urgent?.04:.013)/ratio,2.7,pan,.12*ratio,true);

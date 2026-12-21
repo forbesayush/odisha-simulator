@@ -32,6 +32,20 @@ A figure in red waits just beyond the radio. The voice is yours.
 
 **Stay silent** and the latch opens by itself. **Say Mohini** and the woman learns your voice. She pursues you faster. You gain one extra repel charge at each remaining checkpoint. The choice changes the final scene.
 
+### Inside the rest house
+
+![The night desk in the playable lodge](docs/nuanai-lodge.jpg)
+
+[Play just the lodge](https://odisha-survival.vercel.app/?horror=jungle&lodge=1) by choosing **Nuanai rest house**. Practice leaves the forest save alone. The full forest route takes you inside after the radio choice.
+
+The night clerk is gone. The last line in the cyclone register lists a nurse and a boat that never reached the far bank. Ring the counter bell and take note of the evacuation time. The rooms on the first landing are still open. Listen for footsteps after yours stop.
+
+- Drag to look or click the scene with a mouse for free look. Press **V** to switch between shoulder and first-person views, **C** to look behind and **F** to switch the light. **X** faces the river again.
+- **Tab** or **M** opens the floor plan and stops the clock. The arrow marks you. The gold squares mark the next destination.
+- **E** interacts. Use **A/D** or the arrows to change the alarm by ten minutes and **E** to set it. Take the spare fuse from the keeper’s room. Check the security monitor before you touch the mains.
+- Sprint through the open shutter with **Shift**. Listen for three knocks. The matching indicator flashes green and the caption gives its position as seen from the corridor. A false door gives you a moment to change course.
+- **Q** buys a short reprieve. You have three flashes. Each makes the next pursuit faster. If caught, retry at the breaker.
+
 ### Scene three · First light
 
 At the watchtower the radio crackles once more. “That is my voice in the trees. I am still at the cinema. Ring both bells.”
@@ -49,7 +63,7 @@ Select **The Last Conch → Start at Mohini** to begin this chapter in the campa
 | 0–160 m | Jump the fallen tree and take the lantern on your left with **E**. |
 | 160–480 m | Go around the barriers and take the bell on the right with **E**. |
 | 480–840 m | Walk softly on loose boards. At the left beacon turn the lantern on with **F** if needed, then signal across the water with **E**. |
-| 840–1,200 m | Cross the underpass and inspect the radio on the right with **E**. Choose 1 or 2, then press forward again. |
+| 840–1,200 m | Cross the underpass and inspect the radio on the right with **E**. Choose 1 or 2. Restore the rest house radio circuit and escape by the river door. |
 | 1,200–1,580 m | Walk when the footsteps echo. Stop by the red wheel on the left. Press **E** three times to open the sluice. |
 | 1,580–2,040 m | Take the second bell on the right with **E**. Save stamina for the last chase. |
 | 2,040–2,400 m | Reach the centre of the temple gate and press **E**. In the campaign, choose **Continue to the cinema**. |

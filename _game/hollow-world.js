@@ -1,3 +1,4 @@
+import {lodgeWorld} from './lodge-world.js';
 import {orbit} from './night-camera.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -291,6 +292,7 @@ export function hollowWorld(){
  }
  const pool=new T.Mesh(new T.PlaneGeometry(2.4,1.5),new T.MeshBasicMaterial({color:0x02020a,map:halo,transparent:true,depthWrite:false,opacity:.91}));pool.rotation.x=-Math.PI/2;scene.add(pool);
  const player=new T.Group();scene.add(player);
+ let lodge;
  const cast={},ghosts=[];
  for(const id of ['mousa','mousi'])human(id).then(o=>{if(o){cast[id]=o;player.add(o.model);}});
  // Report readiness only once the rig is attached to this scene.
@@ -310,6 +312,17 @@ export function hollowWorld(){
  const estuary=new T.Color(0x426775),rustSky=new T.Color(0x583c32),pine=new T.Color(0x193734);
  const blu=new T.Color(0x264557),amber=new T.Color(0xc47947),eye=new T.Vector3();
  return (renderer,p,hero,mode,quiet)=>{
+  if(p.lodge){
+   const q=p.lodge;
+   for(const [id,o] of Object.entries(cast)){
+    o.model.visible=id===hero;
+    if(id===hero)o.pose(q.phase,Math.min(1,q.speed/4),q.speed>4?1:0,false,'',0,0,q.t);
+   }
+   lodge??=lodgeWorld();
+   return lodge(renderer,q,p.lens,player,ghosts[0],quiet);
+  }
+  if(player.parent!==scene)scene.add(player);
+  if(ghosts[0]&&ghosts[0].root.parent!==scene)scene.add(ghosts[0].root);
   const {d,x,t,step}=p,c=X(d)+x,menu=mode==='intro',caught=mode==='caught',end=mode==='won',rear=p.look&&mode==='run';
   const inside=tunnelAt(d)>=0;
   const dawn=clamp((d-2240)/160,0,1);

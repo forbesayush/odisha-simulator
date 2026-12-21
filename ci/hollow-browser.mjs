@@ -111,7 +111,19 @@ console.log("advance",await run("document.querySelector('#conch').dataset.metres
 await act('pause');await act("back");
 const nc=id=>run("document.querySelector('[data-do="+id+"]').click()");
 await nc('mohini');await wait(850);assert.equal(await status(),'intro');
-await act('back');
+await act('again');await wait(900);assert.equal(await status(),'lodge');await snap('lodge');
+await key('KeyV','v');await wait(450);await snap('desk');
+assert.equal(await run("document.querySelector('#conch').dataset.view"),"first");
+// Start directly on the reticle. No HUD child may swallow a camera drag.
+const cy=await run('innerHeight/2');
+await call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',buttons:1,clickCount:1,x:500,y:cy});
+await call('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,x:320,y:cy});
+for(let i=0;i<25&&await bearing()!==90;i++)await wait(100);
+assert.equal(await bearing(),90);
+await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',x:320,y:cy});
+await key('KeyX','x');await key('Tab','Tab');assert.equal(await status(),'plan');await snap('plan');
+await key('Tab','Tab');assert.equal(await status(),'lodge');
+await act('pause');await act('back');
 for(const i of [1,2,3,4,5,6]){
  await run("localStorage.setItem('odisha-jungle-1','"+i+"')");
  if(i===4){
@@ -142,7 +154,25 @@ const playThrough=async(jungle=false)=>{
   for(let tick=0;tick<7500;tick++){
    frame();
    if(data.road==='radio'){
-    press(jungle?'Digit2':'Digit1');press('KeyW');press('ShiftLeft');lane=0;continue;
+    press(jungle?'Digit2':'Digit1');
+    if(jungle){
+     const walk=(k,n)=>{press(k);for(let i=0;i<n;i++)frame();press(k,'keyup');};
+     const check=mode=>{if(data.road!==mode)throw Error(mode+' expected, got '+data.road+' '+shell.textContent.slice(0,150));};
+     check('lodge');walk('KeyA',5);walk('KeyW',6);press('KeyE');check('book');press('KeyE');
+     walk('KeyD',5);walk('KeyW',46);walk('KeyD',30);walk('KeyW',7);press('KeyE');check('timer');
+     press('KeyE');check('timer');
+     for(let i=0;i<5&&data.road==='timer';i++){press('ArrowRight');press('KeyE');}
+     check('lodge');walk('KeyS',7);walk('KeyA',60);walk('KeyW',7);press('KeyE');
+     walk('KeyS',7);walk('KeyD',30);walk('KeyW',42);walk('KeyD',7);press('KeyE');frame();
+     if(data.lodge!=='4')throw Error('Breaker failed '+shell.textContent);
+     walk('KeyA',7);press('ShiftLeft');walk('KeyW',48);
+     for(let i=0;i<32&&!shell.querySelector('#hrWhere').textContent;i++)frame();
+     const clue=shell.querySelector('#hrWhere').textContent;
+     if(!clue)throw Error('No knocks');
+     if(!clue.includes('Centre'))walk(clue.includes('Left')?'KeyA':'KeyD',13);
+     press('KeyE');check('run');
+    }
+    press('KeyW');press('ShiftLeft');lane=0;continue;
    }
    if(data.road==='caught')throw Error('Caught at '+data.metres);
    if(data.road==='won')break;
