@@ -1,15 +1,11 @@
 name: Run Packaged Odisha Survival
 
 on:
-  push:
-    branches: [odisha-survival]
-    paths:
-      - '.github/workflows/odisha-run.yml'
   workflow_dispatch:
     inputs:
       build_run:
         description: GitHub Actions build run containing both Odisha artifacts
-        default: '50726735191'
+        required: false
         type: string
 
 permissions:
@@ -25,13 +21,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Use the published version unless a build was explicitly selected
+        id: release
+        env:
+          REQUESTED: ${{ inputs.build_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          id="$REQUESTED"
+          if [ -z "$id" ]; then
+            git fetch --depth=1 origin main
+            id=$(git show FETCH_HEAD:index.html | sed -n 's/.*name="odisha-release" content="\([0-9]*\)".*/\1/p')
+          fi
+          [[ "$id" =~ ^[0-9]+$ ]]
+          status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '[.head_repository.full_name,.head_branch,.path,.conclusion] | join(" ")')
+          test "$status" = "$GITHUB_REPOSITORY odisha-survival .github/workflows/odisha-build.yml success"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
       - name: Download and extract the browser game
         uses: actions/download-artifact@v4
         with:
           name: odisha-survival-browser
           path: extracted/browser
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.build_run || '50726735191' }}
+          run-id: ${{ steps.release.outputs.id }}
           github-token: ${{ github.token }}
       - name: Download and extract the Blender project
         uses: actions/download-artifact@v4
@@ -39,7 +51,7 @@ jobs:
           name: odisha-blender-project
           path: extracted/blender
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.build_run || '50726735191' }}
+          run-id: ${{ steps.release.outputs.id }}
           github-token: ${{ github.token }}
       - name: Run the extracted game in Chromium
         env:
