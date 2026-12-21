@@ -6,7 +6,7 @@ const frames=(p,n,x=0,z=0,run=false,sneak=false)=>{for(let i=0;i<n;i++)tick(p,1/
 const tune=(p,market=true)=>{
  assert.equal(go(p,'radio'),'radio');assert.equal(puzzle(p,2),'static');
  for(let i=0;i<3;i++)puzzle(p,3);assert.equal(puzzle(p,2),'signal');
- assert.equal(p.status,'reveal');assert.equal(p.memory.level,0);
+ assert.equal(p.status,'coast');assert.equal(p.memory,null);
  if(market){p.r.reel=21;delete p.memory;Object.assign(p,spawn({run:p.r}));}
 };
 for(const mode of [0,1,2]){
@@ -54,11 +54,16 @@ assert.equal(record({run:{radio:true,items:[]}}).run,null);
 const stuck=spawn(record());stuck.x=-3.7;frames(stuck,400,0,-1);assert.ok(stuck.z>45);
 console.log('Conch chapter passed both lamp orders, movement, cover, capture, checkpoints, sanctuary, two endings, seven badges and one-time payouts.');
 
-import {path,tile,position,unit,answer,nextStop,fields,openTile} from '../_game/return-ticket.js';
+import {enterMemory,path,tile,position,unit,answer,nextStop,fields,openTile} from '../_game/return-ticket.js';
 import {lines,copy} from '../_game/conch-lines.js';
 const player=spawn(record(),0);tune(player,false);
+for(let reel=0;reel<7;reel++){
+ const old=spawn(record({run:{...player.r,reel}}));
+ assert.equal(old.status,'coast');assert.equal(old.memory,null);
+}
+player.r.reel=7;enterMemory(player,true);
 let metres=0;
-for(let index=0;index<21;index++){
+for(let index=7;index<21;index++){
  const m=player.memory;
  if(!m.step)assert.equal(player.status,'reveal');
  player.status='play';
@@ -84,9 +89,10 @@ for(let index=0;index<21;index++){
  if(player.status==='play')assert.ok(lines[result]?.hi);
 }
 assert.equal(player.memory,null);assert.equal(goal(player)[0],'west');assert.equal(player.r.extra,player.r.seconds);
-assert.ok(metres>=1200);
-console.log('Walked '+metres+' m across 21 tasks in '+Math.round(player.r.seconds)+' seconds, with three code puzzles and all checkpoints restored.');
+assert.ok(metres>=700);
+console.log('Walked '+metres+' m across 14 indoor tasks in '+Math.round(player.r.seconds)+' seconds, with two code puzzles and all checkpoints restored.');
 for(const [level,f] of fields.entries()){
+ if(!level)continue;
  const hunter=spawn(record(),1);tune(hunter,false);
  hunter.r.reel=level*7+6;
  const chase=spawn({run:hunter.r});

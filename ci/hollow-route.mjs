@@ -15,17 +15,17 @@ for(const fps of [30,60,120]){
   }
  }
  assert.equal(completed,7);
- assert.equal(p.d,1500);
+ assert.equal(p.d,2400);
  console.log('FINISH',fps,p.d,Math.floor(p.t));
 }
 const p=start(1);
-p.d=196;
+p.d=282;
 for(let i=0;i<600;i++)if(advance(p,1/60,0,0,false,false)==='caught')break;
-assert.ok(p.gap<1.35);assert.equal(start(1).d,92);assert.equal(start().d,0);
+assert.ok(p.gap<1.35);assert.equal(start(1).d,160);assert.equal(start().d,0);
 
 const finish=start(6);
-finish.d=1499.99;assert.equal(near(finish),false);
-finish.d=1500;assert.equal(near(finish),true);
+finish.d=2399.99;assert.equal(near(finish),false);
+finish.d=2400;assert.equal(near(finish),true);
 
 for(const fps of [30,60,120]){
  const p=start();p.jungle=true;let jumps=0;
@@ -38,6 +38,12 @@ for(const fps of [30,60,120]){
   assert.notEqual(advance(p,1/fps,Math.abs(p.x-target)<.24?0:Math.sign(target-p.x),1,p.chase>=0,false),'caught','Caught at '+p.d);
   if(p.d===end){if(p.step===6)break;savePoint(p);}
  }
- assert.equal(p.d,1500,'Jungle stopped at '+p.d);assert.equal(jumps,logs.length);
+ assert.equal(p.d,2400,'Jungle stopped at '+p.d);assert.equal(jumps,logs.length);
  console.log('JUNGLE',p.d,fps,jumps,Math.floor(p.t));
+}
+
+for(const walk of [false,true]){
+ const q=start(2);q.d=654;q.walk=walk;
+ for(let j=0;j<160;j++)advance(q,1/60,0,1,false,false);
+ assert.equal(q.alert,!walk);
 }

@@ -1,7 +1,7 @@
 // Three memories between the market radio and the lamp trail.
-export const unit=4.5,N=17,stops=7,chapters=['station','cinema','shelter'];
+export const unit=4.5,N=17,stops=7,chapters=['coast','cinema','shelter'];
 export const jobs=[
- ['case','clock','ledger','punch','signalBox','locker','express'],
+ null,
  ['poster','reel','lampHouse','filmCan','booth','splice','screenDoor'],
  ['logbook','fuse','siren','keyRing','desk','callSign','dawnDoor']
 ];
@@ -17,15 +17,11 @@ export const tile=p=>cell(Math.round(p.x/unit),Math.round(p.z/unit));
 export const position=i=>({x:i%N*unit,z:Math.floor(i/N)*unit});
 const entry=cell(9,15);
 export const fields=chapters.map((name,index)=>{
+ if(!index)return null; // Slot zero is now the coastal route.
  const walls=new Set();
  const wall=(x,z)=>walls.add(cell(x,z));
  for(let i=0;i<N;i++){wall(i,0);wall(i,16);wall(0,i);wall(16,i);}
- if(!index){
-  for(const x of [2,6,10,14])for(let z=2;z<=14;z++){
-   if(!([2,10].includes(x)?[6,11]:[4,9,13]).includes(z))wall(x,z);
-  }
-  for(const z of [4,8,12])for(const x of [4,8,12])wall(x,z);
- }else if(index===1){
+ if(index===1){
   for(const z of [2,6,10,14])for(let x=2;x<15;x++)if(![3+(z%8),9,13].includes(x))wall(x,z);
   for(const z of [4,8,12])for(const x of [2,4,6,10,12,14])wall(x,z);
  }else{
@@ -67,6 +63,7 @@ export function restoreTicket(r){
 export function enterMemory(p,intro=false){
  const r=p.r;
  if(!r.radio||r.reel>=21)return;
+ if(r.reel<7){p.memory=null;p.status='coast';return;}
  const level=Math.floor(r.reel/stops),step=r.reel%stops,field=fields[level];
  const origin=step?field.spots[step-1]:entry;
  const start=position(origin);

@@ -614,13 +614,15 @@ try{
   await evaluate("document.getElementById('nightStart').click()");
   await nightButton('restart');await nightButton('mohini');
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.mohini==='ready' && document.documentElement.dataset.vimla==='ready'")),'Expected both Mohini and Vimla rigs');
-  await evaluate("document.querySelector('#conch [data-do=skip]')?.click()");
+  assert.equal(await evaluate("document.getElementById('conch').dataset.road"),'intro');
+  await evaluate("document.querySelector('#conch [data-road=start]').click()");
   await simulate(450);
-  assert.equal(await evaluate("document.getElementById('ncMap').height"),168);
-  await nightButton('pause');await nightButton('back');
+  assert.equal(await evaluate("document.getElementById('conch').dataset.road"),'run');
+  await evaluate("document.querySelector('#conch [data-road=pause]').click();document.querySelector('#conch [data-road=back]').click()");
+  await nightButton('back');
   const savedTicket=(await saveState()).nightRecord.run;
   assert.equal(savedTicket.reel,0);assert.equal(savedTicket.marker,'radio');
-  console.log('Verified Mohini, the station map, restart and save.');
+  console.log('Verified Mohini, the coastal trail, restart and save.');
   console.log('Walked into three buildings, bought dalma, delivered lunch and rested without losing the ending.');
  }
  if(verifyArt){

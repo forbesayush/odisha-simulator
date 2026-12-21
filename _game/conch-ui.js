@@ -30,9 +30,8 @@ const held={Space:'run',ShiftLeft:'run',ShiftRight:'run',KeyZ:'sneak',KeyW:'up',
 const words=(en,hi,or)=>({en,hi,or});
 const visitorLines={
  speak:words('Speak to the villager','बुज़ुर्ग से बात करो','ବୃଦ୍ଧଙ୍କ ସହ କଥା ହୁଅନ୍ତୁ'),
- visitor:words('The last passenger','आख़िरी यात्री','ଶେଷ ଯାତ୍ରୀ'),
+ visitor:words('The old fisherman','बूढ़ा मछुआरा','ବୁଢ଼ା ମାଛୁଆ'),
  warningLane:words('“The radio called my name at 89.5. I answered. That was thirty years ago.”','“रेडियो पर 89.5 से किसी ने मेरा नाम पुकारा। मैंने जवाब दिया। तीस साल बीत गए।”','“୮୯.୫ରେ ରେଡିଓ ମୋ ନାଁ ଡାକିଲା। ମୁଁ ଉତ୍ତର ଦେଲି। ତିରିଶ ବର୍ଷ ବିତିଗଲା।”'),
- warningRail:words('“My suitcase is on the platform. If you hear my voice behind you, keep walking.”','“मेरा सूटकेस प्लेटफ़ॉर्म पर है। पीछे से मेरी आवाज़ आए तो भी चलते रहना।”','“ମୋ ବାକ୍ସ ପ୍ଲାଟଫର୍ମରେ ଅଛି। ପଛରୁ ମୋ ସ୍ୱର ଶୁଣିଲେ ମଧ୍ୟ ଚାଲୁଥିବ।”'),
  promise:words('The red thread breaks once to save you from capture.','लाल धागा टूटकर एक बार तुम्हें बचाएगा।','ଲାଲ ସୂତା ଛିଣ୍ଡି ଥରେ ଆପଣଙ୍କୁ ବଞ୍ଚାଇବ।'),
  accept:words('Tie the thread','धागा बाँधो','ସୂତା ବାନ୍ଧନ୍ତୁ'),
  leaveSeat:words('Walk away','आगे बढ़ो','ଆଗକୁ ଯାଆନ୍ତୁ'),
@@ -96,14 +95,17 @@ export function chapter(book,api){
  }
  let road;
  const tension=dread(api);
- function platformEscape(){
-  if(p.memory?.level!==0||p.memory.step<1||p.memory.step>5)return false;
+ function coastEscape(){
+  if(p.status!=='coast')return false;
   api.save();
   openRun(true,{
    read:()=>Number.isInteger(p.r.forestStep)&&p.r.forestStep>=0&&p.r.forestStep<=6?p.r.forestStep:0,
-   write:step=>{p.r.forestStep=step;api.save();},
+   write:(step,answered)=>{p.r.forestStep=step;p.r.radioAnswered=!!answered;api.save();},
+   answered:()=>!!p.r.radioAnswered,
+   captured:()=>{p.r.caught++;api.save();},
+   protect:()=>{if(p.r.thread!=='held')return false;p.r.thread='spent';api.save();return true;},
    finish:()=>{
-    delete p.r.forestStep;
+    delete p.r.forestStep;delete p.r.radioAnswered;
     p.r.reel=7;enterMemory(p,true);api.save();
    },
    next:()=>reveal(),easy:p.r.difficulty===0
@@ -122,7 +124,7 @@ export function chapter(book,api){
   const settings=()=>'<p>'+L('help')+'</p>'+toggles();
   const stats=()=>'<div class="ncStats">◷ '+clock(p.r.seconds)+'   ·   ✉ '+collected(p.r)+'/3   ·   '+'☾'+' × '+p.r.caught+'</div>';
   if(stage==='menu'){
-   panel(L('title'),button('forest',api.text({en:'Jungle escape',hi:'जंगल से भागो',or:'ବଣରୁ ବାହାରନ୍ତୁ'})+'   ·   1.5 km   →','ncRoad')+'<p>'+L('warning')+'</p><p class="ncTicket">'+L('route')+'</p><div class="ncChoices">'+['story','chase','hard'].map((k,i)=>'<button data-do="diff'+i+'" aria-pressed="'+(difficulty===i)+'" '+(i===2&&!book.awards.includes('dawn')?'disabled':'')+'>'+L(k)+'<small>'+(book.best[i]?'★ '+clock(book.best[i]):i===2&&!book.awards.includes('dawn')?'◇ '+L('dawn'):['○','○ ○','○ ○ ○'][i])+'</small></button>').join('')+'</div>'+
+   panel(L('title'),button('forest',api.text({en:'The Voice at Nuanai',hi:'नुआनई की आवाज़',or:'ନୂଆନଈର ସ୍ୱର'})+'   ·   2.4 km   →','ncRoad')+'<p>'+L('warning')+'</p><p class="ncTicket">'+L('route')+'</p><div class="ncChoices">'+['story','chase','hard'].map((k,i)=>'<button data-do="diff'+i+'" aria-pressed="'+(difficulty===i)+'" '+(i===2&&!book.awards.includes('dawn')?'disabled':'')+'>'+L(k)+'<small>'+(book.best[i]?'★ '+clock(book.best[i]):i===2&&!book.awards.includes('dawn')?'◇ '+L('dawn'):['○','○ ○','○ ○ ○'][i])+'</small></button>').join('')+'</div>'+
     (book.run?buttons('resume','restart','back'):buttons('play','mohini','back'))+settings()+badgesRow());
   }else if(stage==='confirm')panel(L('confirm'),buttons('play','mohini','menu'));
   else if(stage==='pause'){
@@ -138,7 +140,7 @@ export function chapter(book,api){
   }else if(stage==='film'){
    shell.innerHTML='<div class="ncFilm"><div><small>'+L('type')+'</small><h2>'+L('title')+'</h2><p>'+L('intro')+'</p></div>'+button('skip',L('skip')+'  E')+'</div>';
   }else if(stage==='visitor'){
-   const clue=L(p.memory?'warningRail':'warningLane');
+   const clue=L('warningLane');
    shell.innerHTML='<div class="ncEncounter" role="dialog" aria-modal="true" aria-labelledby="ncPassenger">'+
     '<div class="ncSeat"><img alt="" src="./assets/lanes/villager.webp"></div>'+
     '<section><small>'+L('title')+'</small><h2 id="ncPassenger">'+L('visitor')+'</h2>'+
@@ -245,6 +247,7 @@ export function chapter(book,api){
   dot(p.x,p.z,'#fff',6);
  }
  function reveal(){
+  if(coastEscape())return;
   shot=0;timer=guide=0;view=0;
   api.save();screen('reveal');say(intros[p.memory.level]);anklets();
  }
@@ -255,8 +258,8 @@ export function chapter(book,api){
   if(shortcut){
    p.r.radio=true;p.r.marker='radio';enterMemory(p,true);reveal();return;
   }
+  if(coastEscape())return;
   api.save();screen(resume||calm()?'play':'film');
-  if(platformEscape())return;
   if(p.memory){say(p.memory.step?'tape'+(p.r.reel-1):intros[p.memory.level]);return;}
   say(p.r.wards?['','woven','filled','lit'][p.r.wards]:p.r.rescue?'rescue':p.r.bell?'ring':p.r.radio?'signal':'intro');
  }
@@ -313,7 +316,7 @@ export function chapter(book,api){
   if(id.startsWith('num')){
    const key=Number(id.at(-1));if(stage==='bell')chime(key);else sound(280,.15);
    const result=puzzle(p,key);
-   if(p.status==='reveal'){reveal();return;}
+   if(p.status==='coast'||p.status==='reveal'){reveal();return;}
    if(p.status==='play'){
     if(result==='signal'&&p.blackout&&!calm())sound(270,2.25,.098,0,42);
     api.save();screen('play');say(result);notify('✓ '+L('save'));return;}
@@ -331,8 +334,7 @@ export function chapter(book,api){
     api.stop();subtitle=0;line='';sound(178,1.7,.06,0,71);screen('visitor');return;
    }
    const event=action(p);
-   if(platformEscape())return;
-   if(p.status==='reveal'){reveal();return;}
+   if(p.status==='coast'||p.status==='reveal'){reveal();return;}
    if(event==='ticketHome'){view=0;screen('play');}
    if(p.memory?.fright>2.6&&event.startsWith('tape'))anklets();
    if(event==='won'){
