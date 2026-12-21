@@ -87,12 +87,13 @@ console.log('Both forest ghost rigs loaded');
 await act("start");await wait(1300);
 assert.equal(await status(),'run');
 // Orbit through a complete revolution, release, then reset without moving.
+await run(`window.pointerTrace=[];for(const type of ['pointerdown','pointermove','pointerup','lostpointercapture'])document.addEventListener(type,e=>{if(pointerTrace.length<12)pointerTrace.push([type,e.target.id,e.target.className,e.pointerId,e.buttons,e.clientX,e.clientY,innerWidth,innerHeight])},true)`);
 const bearing=()=>run("Number(document.querySelector('#conch').dataset.bearing)");
 await call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',buttons:1,clickCount:1,x:860,y:315});
 for(const [x,angle] of [[680,90],[500,180],[320,270],[140,0]]){
- await call('Input.dispatchMouseEvent',{type:'mouseMoved',buttons:1,x,y:315});
+ await call('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,x,y:315});
  for(let i=0;i<20&&await bearing()!==angle;i++)await wait(100);
- assert.equal(await bearing(),angle);
+ assert.equal(await bearing(),angle,JSON.stringify([angle,await bearing(),await run("pointerTrace"),errors]).slice(0,1100));
 }
 await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',x:140,y:315});
 await key('KeyX','x');

@@ -12,7 +12,7 @@ export function nightCamera(){
  function down(e){
   if(pointer!==undefined||e.button!==0||e.target.closest('button,input,select,#ncStick'))return;
   pointer=e.pointerId;x=e.clientX;y=e.clientY;
-  e.currentTarget.setPointerCapture(pointer);e.preventDefault();
+  e.target.setPointerCapture(pointer);e.preventDefault();
  }
  function move(e){
   if(pointer!==e.pointerId)return;
