@@ -11,12 +11,24 @@ let modules=0, links=0;
 for(const dir of ['_game','ci']){
  for(const file of readdirSync(dir).filter(f=>/\.m?js$/.test(f))){
   const path=resolve(dir,file),js=readFileSync(path,'utf8');
-  new vm.SourceTextModule(js,{identifier:path});
-  modules++;
-  for(const [,spec] of js.matchAll(/^(?:import|export)\s+(?:[^;\n]*?\s+from\s*)?['"](\.{1,2}\/[^'"]+)['"]/gm)){
-   const target=resolve(dirname(path),spec.split('?')[0]);
-   assert.ok(existsSync(target),file+' missing '+relative('.',target));
-   links++;
+  // Parse actual imports. A regular expression also matched code inside HTML templates.
+  function check(source,base){
+   const mod=new vm.SourceTextModule(source,{identifier:path});
+   const specs=mod.moduleRequests?.map(r=>r.specifier)??mod.dependencySpecifiers;
+   modules++;
+   for(const spec of specs){
+    if(!spec.startsWith('./')&&!spec.startsWith('../'))continue;
+    const target=resolve(base,spec.split('?')[0]);
+    assert.ok(existsSync(target),file+' missing '+relative('.',target));
+    links++;
+   }
+  }
+  check(js,dirname(path));
+  if(file==='lodge-visual.mjs'){
+   // The inline module runs beside the packaged game, outside the ci/ directory.
+   const inline=js.match(/const script=`([\s\S]*?)`;/);
+   assert.ok(inline,'Visual test page module missing');
+   check(inline[1],resolve('_game'));
   }
  }
 }

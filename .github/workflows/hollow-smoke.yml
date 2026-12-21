@@ -2,7 +2,7 @@ name: Hollow Road browser test
 on:
   push:
     branches: [odisha-survival]
-    paths: ['_game/**', 'ci/hollow*', 'ci/lodge-visual.mjs', '.github/workflows/hollow-smoke.yml']
+    paths: ['_game/**', 'ci/hollow*', 'ci/lodge-visual.mjs', 'ci/scan-game.mjs', '.github/workflows/hollow-smoke.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node ci/scan-game.mjs
       - run: node ci/hollow-route.mjs
       - run: node ci/check-conch.mjs && node ci/check-passenger.mjs
       - uses: actions/checkout@v4
