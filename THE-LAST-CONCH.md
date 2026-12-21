@@ -2,102 +2,76 @@
 
 An optional ghost story for [Odisha · Roads of Home](https://odisha-survival.vercel.app/). Choose **The Last Conch** on the title screen or in **Journal → Trips**. Pick Story for a first look, Chase for the full pursuit, or unlock Midnight by finishing once. The street, architecture and events are imagined. The temple approach is a place of refuge. The shadow belongs to the fictional story.
 
-## Jungle Escape
+## The Voice at Nuanai
 
-[Start the jungle run](https://odisha-survival.vercel.app/?horror=jungle) · [GitHub Pages mirror](https://forbesayush.github.io/odisha-simulator/play/?horror=jungle)
+[Play the coastal escape](https://odisha-survival.vercel.app/?horror=jungle) · [GitHub Pages](https://forbesayush.github.io/odisha-simulator/play/?horror=jungle) · [Puzzle variation](https://odisha-survival.vercel.app/?horror=run)
 
-![Jungle Escape title screen](docs/hollow-entry.jpg)
+A fictional 2.4 km evacuation trail links a fishing hamlet, Balukhand forest, a tidal bridge, a shuttered rest house and a flood channel on the Puri coast. This route compresses the geography for the story. It contains sudden sounds, flickering lights and close-up apparitions.
 
-The last train has left Puri. Something in the bamboo knows your footsteps. Run **1.5 km** through the jungle and two short tunnels to the temple gate. Expect sudden sounds, ghost close-ups and flickering lights. Choose **Story pace** for a slower pursuer.
+![Nuanai at night](docs/nuanai-hamlet.jpg)
 
-### Continue from Platform Two
+### Scene one · The footsteps
 
-Open the suitcase to leave the station. Old saves between the first suitcase and the locker enter the jungle on **Resume**. After ringing both bells, choose **Continue to the cinema**. Previously cleared station exits and later chapters keep their progress. The shortcut above has its own checkpoint and lets you practise without changing the campaign.
+**1:47 am. Nuanai.** The lamps on the fishing boats are still burning. A school bell rings somewhere inland.
 
-![Shoulder view in the bamboo thicket](docs/hollow-zone2.jpg)
+You stop walking.
 
-### How to survive
+Three more footfalls land in the dark, first on your right, then on your left. They sound exactly like your sandals.
 
-1. Select **Enable audio** if needed, then **Enter the forest**. Hold **W** or **▲** to run. The shoulder camera follows the path. Use **A/D** or **◀/▶** to steer. Sprint with **Shift** or **Sprint**, preferably when the red distance warning appears.
-2. **0–305 m** · Pass the hut at 92 m. Jump the first fallen tree at 54 m. For each log, press **Space** or **Jump** when you are about 3 m away at a run, 4 m at a sprint. There are 18 jumps. Pass each striped barrier on the open side shown by the arrow. The first bell is collected automatically at 305 m.
-3. **305–765 m** · Run through bamboo and the railway tunnel. Hold **C** or **↶** briefly to check behind you. When she closes in, press **Q** or **Repel**, then sprint. The flash buys you 3.8 seconds. Pass the ruins at 765 m to refill your stamina and charges.
-4. **765–1,310 m** · Run through the grove and flooded passage. Save your sprint for the close pursuit beyond the water. The old house marks the second bell.
-5. **1,310–1,500 m** · Keep moving through the last chase. Jump the log at 1,448 m and dodge the last barrier at 1,466 m. Move to the centre of the path and press **E** or **Use** at 1,500 m.
+A woman breaks through the static on 89.5 FM. “Mohini here. Walk softly on the bridge. She learns the sound of your feet.”
 
-All six intermediate checkpoints trigger as you pass. Keep holding forward. You can pause with **Esc** or **Ⅱ**. Use the same browser and site when you return.
+The bridge lamps trace a path across the tide. Walk and you can hear the water through the boards. Run and a second rhythm catches yours.
 
-![Tracks inside the rail tunnel](docs/hollow-zone3.jpg)
+### Scene two · The unplugged radio
 
-![Touch controls near the sanctuary](docs/hollow-zone4.jpg)
+Halfway to the temple, an old Ambassador stands outside a rest house that has been locked since the cyclone. The radio on the roadside is warm. Its tuning window glows amber. There is no plug.
 
-## The Hollow Road
+“I am outside. Say my name and I will let you in.”
 
-This alternate version uses the same shoulder camera and scenery. Choose it for interaction stops and signal puzzles. Space sprints here and there are no log jumps.
+A figure in red waits just beyond the radio. The voice is yours.
 
-[Play on Vercel](https://odisha-survival.vercel.app/?horror=run) · [Play on GitHub Pages](https://forbesayush.github.io/odisha-simulator/play/?horror=run)
+**Stay silent** and the latch opens by itself. **Say Mohini** and the woman learns your voice. She pursues you faster. You gain one extra repel charge at each remaining checkpoint. The choice changes the final scene.
 
-At 1:47 am the bells go missing. Follow the lights through the forest outside a fictional Puri village. The woman in red may appear ahead of you. The heartbeat is your warning that something has started following you.
+### Scene three · First light
 
-### Before you enter
+At the watchtower the radio crackles once more. “That is my voice in the trees. I am still at the cinema. Ring both bells.”
 
-Choose **Chase mode** for six pursuits or tap it to switch to **Story pace** for a slower pursuer and puzzle clues that stay on screen. Choose **Enable audio** if needed, set a comfortable volume, then press **Enter the forest**. Expect sudden sounds, close-up ghosts and flickering lights. The route also works muted. Watch the red distance warning during a hunt.
+The temple gate comes into view. Behind you the footsteps double in speed. Ring both bells and listen for what comes after the last note.
 
-You can open this run from the direct puzzle links above. The original campaign is separate. After each completed task, the game saves a checkpoint in this browser, restores your stamina and gives you two uses of Repel. Select **Continue** on the same site to return. **New run** clears this route's checkpoint. The two hosting sites keep separate browser saves.
+![Crossing the tidal bridge](docs/nuanai-bridge.jpg)
 
-### Staying alive
+### How to play
 
-| Action | Keyboard | Touch |
-| --- | --- | --- |
-| Follow the road | W or ↑ | Hold ▲ |
-| Change sides or back up | A, D, S or arrows | ◀, ▶, ▼ |
-| Sprint | Hold Shift or Space while moving | Hold Run and a direction |
-| Check behind you | Hold C | Hold ↶ |
-| Toggle the light | F | F ◐ |
-| Repel the pursuer | Q during a chase | Repel |
-| Interact at a gold light | E | Use |
-| Enter a signal or replay it | 1, 2, 3 or R | Number buttons or ↻ |
-| Pause | Esc or P | Ⅱ |
+Select **The Last Conch → Start at Mohini** to begin this chapter in the campaign. Tuning the market radio to **89.5 MHz** leads here too. Old station saves enter the trail. Later chapters retain their progress. The direct links above use their own saves. Choose **Enable audio** if needed, select **Story pace** for a slower pursuer, then enter the forest.
 
-Walk between chases to recover the green stamina bar. The dodge arrow points to the **open** side of a striped barrier. Move across before you reach it. If the red gap shrinks, use Repel and sprint. The ghost stalls for 3.8 seconds. Turning off the light also slows her slightly in Chase mode. You can keep running forward while looking back.
+| Distance | What to do |
+| --- | --- |
+| 0–160 m | Follow the lamps by the boats. Jump the first fallen tree and reach the lantern. |
+| 160–480 m | Dodge the striped barriers and take the forest bell. |
+| 480–840 m | Toggle walking when the quiet prompt appears. Running over the loose boards attracts another chase. |
+| 840–1,200 m | Cross the underpass and approach the radio. Choose 1 or 2, then press forward again. |
+| 1,200–1,580 m | Escape through the sluice channel. Slow down when the footsteps begin to echo. |
+| 1,580–2,040 m | Follow the watchtower lights to the second bell. Save stamina for the last chase. |
+| 2,040–2,400 m | Reach the centre of the temple gate and press **E**. In the campaign, choose **Continue to the cinema**. |
 
-### The seven stops
+**WASD** or the arrows move. **Z** toggles quiet walking, **Shift** sprints, **Space** jumps and **C** looks back. Tap **Q** during a chase to repel the ghost. **F** toggles the lantern. Use **Esc** to pause. On a phone, use the directional pad and the matching buttons. Jump about three metres before a log at normal speed or four metres at a sprint.
 
-1. **92 m · Deserted village.** Move left by the hut. Approach the glow and use the lantern. Save your sprint through the first stretch of bamboo.
-2. **305 m · Bamboo thicket.** Dodge the striped barriers during the first pursuit. Cross to the right after it ends and collect the first brass bell.
-3. **535 m · Rail tunnel.** Follow the tracks and move left to the grille controls. Press Use, memorise the three digits and repeat them from left to right. Replay the clue if it fades.
-4. **765 m · Silent grove.** Leave the tunnel and survive the chase through the trees. Look right at the broken gateway and light the sanctuary flame.
-5. **1,065 m · Flooded passage.** Listen for the splashing footsteps. Go left to the pump and enter the four-part signal. A wrong entry restarts the sequence.
-6. **1,310 m · Old house.** Exit the water, dodge the barriers and collect the second bell on the right. Rest before the final sprint.
-7. **1,500 m · Temple gate.** Use both charges if you need them on the last pursuit. Return to the middle of the path at dawn. Reach 1,500 m and press Use to ring both bells.
+The puzzle variation uses **Space** to sprint. Interact at the golden markers with **E**. The ferryman’s signal and the sluice pump both require a sequence. Press **R** to see it again.
 
 <details>
-<summary>Show both tunnel signals</summary>
+<summary>Show the signals</summary>
 
-The rail grille opens with **1 → 3 → 2**. The pump restarts with **3 → 1 → 2 → 1**.
+Ferryman · **1 → 3 → 2**. Pump · **3 → 1 → 2 → 1**.
 
 </details>
 
-## The last passenger
+## The old fisherman
 
 ![The seated villager offers a red thread](docs/last-passenger.jpg)
 
-When the opening scene ends, look to your left. Press **E** or tap **Use** to hear the seated villager’s clue. If you start at Mohini, he waits beside the platform entrance instead. You can walk away and continue the story.
+Look left in the night market. Press **E** to speak to the fisherman. Accept the red thread to survive one capture, including on the coast.
 
-Choose **Tie the thread** to escape one capture in Chase or Midnight. The thread snaps and gives you five seconds to get away. Its state survives a reload. You can only take it once per run. In Story mode there is no capture.
-
-## Mohini and the return ticket
-
-![Mohini turns towards the player between two trains on Platform Two](docs/mohini.jpg)
-
-Choose **The Last Conch → Chase → Enter the night**. Tune the radio to 89.5 MHz to enter Mohini’s story. **Start at Mohini** skips the short walk to the radio. **Story** lets you explore without being caught. Use **Reduced scares** for a gentler camera and no sudden close-ups.
-
-Old checkpoints beyond the radio keep their original place. To replace a checkpoint and start the new route, choose **New run → Start at Mohini**. Continue or Retry checkpoint brings you back to your latest completed task.
-
-| Location | What happened that night | Your task |
-| --- | --- | --- |
-| Platform Two | The train left without a passenger. | Open the suitcase and escape through the jungle. |
-| The Last Show | Someone cut a storm warning out of a film. | Restore the footage in the projection booth. |
-| Cyclone shelter | A roll call recorded one extra voice. | Find the missing radio message and answer it. |
+## The cinema and cyclone shelter
 
 The cinema and shelter each have five clues, a puzzle and an escape. Look for the gold marker, follow the pale footprints and use E or **Use** to interact. On the map you are white, hiding places are teal and Mohini is red. In Chase and Midnight, sprinting gives away your location. In the final stretch of each memory she can track you even in the dark. Use a booth, a distraction or Repel to gain distance.
 
@@ -111,11 +85,11 @@ Press 1, 2 or 3 or tap the choices in a puzzle. R repeats the last clue. A mista
 
 </details>
 
-The automated walking test covers 1,206 metres of marked paths at normal walking speed in about 5 minutes and 39 seconds. That measures movement alone. Players can run, hide, stop to listen and take other routes. The full timer includes time spent moving and hiding in the memories. The original speed badge still counts only the market section.
+The indoor test covers 765 metres across 14 objectives. These are separate from the 2.4 km outdoor route.
 
 The [Mohini model by unalien.gaming](_game/assets/collection/CREDITS.md) is used under CC BY 4.0. The game builds a skeleton and animates the head, arms and sari at runtime. There are 22 new synthesized lines in each of English, Hindi and Odia.
 
-## How to play
+## Market and indoor controls
 
 Move with WASD or the arrows, then press E when a prompt appears. On a phone, drag the left stick and tap Use. Press C to change view and M to toggle the map. On the market street W moves toward the temple. In the memories W moves toward the top of the map. On the radio, use the minus and plus buttons or left and right arrows, then tap the centre or press E. For the bells, use the three screen buttons or number keys. Esc returns from a puzzle and pauses during play.
 
@@ -237,6 +211,6 @@ Captured in Chrome with touch emulation. The player uses the [licensed character
 
 ## Checks
 
-Run `node ci/hollow-route.mjs` for both 1.5 km routes at 30, 60 and 120 simulated FPS. The Hollow Road browser test launches Chrome with the packaged assets, measures the effects output, checks the saved station transition and plays both routes to the temple, including the six hunts and the campaign continuation control.
+Run `node ci/hollow-route.mjs` for both 2.4 km routes at 30, 60 and 120 simulated FPS. The Hollow Road browser test launches Chrome with the packaged assets, measures the effects output, checks the saved station transition and plays both routes to the temple, including eight scripted hunts and three noise-triggered hunts and the campaign continuation control.
 
 Run `node ci/check-conch.mjs` for the chapter rules. The packaged Chromium test in `ci/verify-packaged-game.mjs` also checks the voice assets, launches the night chapter and verifies return to the previous mission. The build creates the voice clips with eSpeak NG. The chapter uses the existing licensed playable figures and an original Three.js scene.
