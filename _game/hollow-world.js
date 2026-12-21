@@ -1,3 +1,4 @@
+import {orbit} from './night-camera.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {human} from './stride.js';
@@ -224,7 +225,7 @@ export function hollowWorld(){
  for(const [d,x] of tasks){
   const g=new T.Group();scene.add(g);g.position.set(X(d)+x,.18,-d-.98);
   const post=new T.Mesh(boxGeo,iron);post.scale.set(.65,.83,.65);post.position.y=.37;g.add(post);
-  const light=new T.Mesh(new T.OctahedronGeometry(.14),chalk);light.position.y=1.83;g.add(light);
+  const light=new T.Mesh(new T.SphereGeometry(.047,8,6),chalk);light.position.y=1.83;g.add(light);
   glow(g,0,1.12,0,2.4);locations.push({g,light});
  }
  // Flared brass lip, crown, engraved bands and a suspension ring.
@@ -246,7 +247,7 @@ export function hollowWorld(){
    const b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3());
    m.position.sub(c);m.position.y+=size.y/2;
    locations.forEach(({g},i)=>{
-    if([0,-1,1,-1,1,-1,-1][i]!==k)return;
+    if([0,-1,1,-1,-1,-1,-1][i]!==k)return;
     const group=new T.Group();group.add(m.clone());group.scale.setScalar(.61/Math.max(size.x,size.y,size.z));group.position.y=.82;g.add(group);
    });
   });
@@ -265,6 +266,14 @@ export function hollowWorld(){
    twig.position.set(i+.22,.48,0);twig.rotation.z=i%2?.88:-.88;root.add(twig);
   }
  }
+ // Rusted six-spoke sluice wheel. Each press turns it another third.
+ const valve=new T.Group(),enamel=new T.MeshStandardMaterial({color:0xa72e15,roughness:.62,metalness:.25});
+ locations[4].g.add(valve);valve.position.set(0,1.1,.31);
+ valve.add(new T.Mesh(new T.TorusGeometry(.34,.035,10,30),enamel));
+ for(let i=0;i<3;i++){
+  const spoke=new T.Mesh(boxGeo,iron);spoke.scale.set(.04,.68,.04);spoke.rotation.z=i*Math.PI/3;valve.add(spoke);
+ }
+ const grip=new T.Mesh(boxGeo,brass);grip.scale.set(.07,.07,.23);grip.position.set(.32,0,.1);valve.add(grip);
  const radio=new T.Group();
  locations[3].g.add(radio);radio.position.set(0,1.07,0);
  function part(geo,mat,x,y,z,s){
@@ -311,7 +320,8 @@ export function hollowWorld(){
   hemi.intensity=inside?.62:1.17+dawn;
   moon.intensity=inside?.18:2.65+dawn;
   const flicker=quiet?1:1+.042*Math.sin(t*18)+.032*Math.cos(t*41);
-  torch.position.set(c+.24,1.34,-d+.1);torch.target.position.set(X(d+8)+x*.42,.25,-d-8);torch.intensity=p.lantern?116*flicker:0;
+  torch.position.set(c+.24,1.34,-d+.1);torch.target.position.set(X(d+8)+x*.42,.25,-d-8);torch.intensity=p.lantern?(p.flash>0?245:116)*flicker:0;
+  valve.rotation.z+=(-p.action*2.094-valve.rotation.z)*.18;
   rim.position.set(c-.7,2.6,-d+1.6);rim.intensity=p.lantern?8:3;
   const [target,side]=tasks[step];
   for(const [i,o] of locations.entries()){
@@ -362,10 +372,10 @@ export function hollowWorld(){
    camera.position.set(c,1.54,-d-.65);camera.lookAt(c,1.63,-d-1.8);
   }else{
    const back=rear?2.75:Math.min(portrait?3.85:3.36,p.chase<0?4:Math.max(1.95,p.gap-.83));
-   const offset=portrait?.28:.67;
-   camera.position.set(clamp(c+offset*sign,X(d-back*sign)-3.94,X(d-back*sign)+3.94),1.97+(quiet?0:p.height*.28),-d+back*sign);
-   eye.set(X(d+6*sign)+x*.69,1.18+(quiet?0:p.height*.28),-d-6*sign);
-   camera.lookAt(eye);
+   const heading=Math.atan2(X(d-2)-X(d+2),4)+(rear?Math.PI:0);
+   const boom=orbit(camera,c,-d,p.lens,back,portrait?.27:.5,
+    (u,v)=>Math.abs(u-X(-v))>(tunnelAt(-v)>=0?3.89:5.4),quiet?0:p.height*.48,heading);
+   if(boom<.74){player.visible=false;pool.visible=false;}
   }
   ash.position.set(c,1+(t*.34)%1,-d-4);
   camera.updateProjectionMatrix();renderer.render(scene,camera);

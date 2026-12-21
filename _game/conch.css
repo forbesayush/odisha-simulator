@@ -246,3 +246,10 @@ body.nightActive>main,body.nightActive>header{display:none!important}
 #hrPrompt{max-width:52vw;text-wrap:balance}
 @media(max-width:680px){.hrSettings{flex-direction:column;gap:3px}.hrSettings button{font-size:12px}#hrPrompt{max-width:73vw}}
 @media(max-height:490px){#conch .hrScreen h2{font-size:30px}#hrPrompt{max-width:46vw}#conch .hrSettings button{font-size:11px;min-height:32px}}
+
+#conch[data-stage=play],#conch[data-road=run]{touch-action:none}
+#conch[data-road=run] .hrKeys{font-size:clamp(10px,.94vw,14px)}
+#conch .hrTouch button[data-road=use]{color:#171410;background:#e9bd86}
+#conch #hrPrompt{white-space:normal}
+#conch .hrSettings button[data-road=center]{font-size:18px}
+@media(max-width:680px){#conch .hrSettings{display:grid;grid-template-columns:auto auto}#conch .hrTask{max-width:56vw}}

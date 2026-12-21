@@ -1,3 +1,4 @@
+import {nightCamera,relative} from './night-camera.js';
 import {escapeRoute} from './hollow.js';
 import {dread} from './dread.js';
 import {memoryWorld} from './memory-world.js';
@@ -83,6 +84,7 @@ export function chapter(book,api){
  }
  function notify(msg){notice=msg;timer=sceneTime+2.4;}
  function clear(){
+  lens.release();
   down.clear();touch.clear();ax=az=0;stickId=undefined;
   if($('ncKnob'))$('ncKnob').style.transform='';
  }
@@ -94,6 +96,7 @@ export function chapter(book,api){
   return '<div class="ncAwards">'+badges.map(k=>'<span class="'+(book.awards.includes(k)?'earned':'')+'">'+(book.awards.includes(k)?'✓ ':'◇ ')+L(k)+'</span>').join('')+'</div>';
  }
  let road;
+ const lens=nightCamera();
  const tension=dread(api);
  function coastEscape(){
   if(p.status!=='coast')return false;
@@ -114,7 +117,13 @@ export function chapter(book,api){
  function openRun(jungle=true,campaign=null){
   clear();api.stop();tension.stop();stage='road';shell.dataset.stage=stage;
   road??=escapeRoute(shell,api,()=>{shell.classList.remove('hrHunt');screen('menu');},calm);
-  road.open(jungle,campaign);
+  // Standalone games may start the next chapter without overwriting a campaign save.
+  const join=!campaign&&!book.run?easy=>{
+   p=spawn(book,easy?0:difficulty);
+   p.r.radio=true;p.r.marker='radio';p.r.reel=7;
+   enterMemory(p,true);reveal();
+  }:null;
+  road.open(jungle,campaign,join);
  }
  function screen(next){
   if(next!=='play')tension.stop();
@@ -248,10 +257,11 @@ export function chapter(book,api){
  }
  function reveal(){
   if(coastEscape())return;
-  shot=0;timer=guide=0;view=0;
+  shot=0;timer=guide=0;view=0;lens.reset();
   api.save();screen('reveal');say(intros[p.memory.level]);anklets();
  }
  function start(resume,shortcut=false){
+  lens.reset();
   if(!resume)book.run=null;
   p=spawn(book,difficulty);view=0;warning=false;sceneTime=shot=day=timer=guide=stepAt=toneAt=0;
   line=voice='';
@@ -326,7 +336,7 @@ export function chapter(book,api){
   }
   if(stage!=='play')return;
   if(id==='pause'){api.save();api.stop();screen('pause');return;}
-  if(id==='view'){view=(view+1)%3;return;}
+  if(id==='view'){lens.reset();view=(view+1)%3;return;}
   if(id==='map'){showMap=!showMap;$('ncMap').hidden=!showMap;return;}
   if(id==='replay'){say(voice);return;}
   if(id==='use'){
@@ -335,7 +345,7 @@ export function chapter(book,api){
    }
    const event=action(p);
    if(p.status==='coast'||p.status==='reveal'){reveal();return;}
-   if(event==='ticketHome'){view=0;screen('play');}
+   if(event==='ticketHome'){view=0;lens.reset();screen('play');}
    if(p.memory?.fright>2.6&&event.startsWith('tape'))anklets();
    if(event==='won'){
     reward=finish(book,api.account);api.save();day=.01;screen('sunrise');say('safe');
@@ -364,20 +374,24 @@ export function chapter(book,api){
   $('ncKnob').style.transform='translate('+ax*38+'px,'+az*38+'px)';
  }
  shell.onpointerdown=e=>{if(stage==="road")return road.down(e);
+  if(stage==='play')lens.down(e);
   const action=e.target.closest('[data-do]')?.dataset.do;
   if(stage!=='play')return;
   if(e.target.closest('#ncStick')){stickId=e.pointerId;stick(e);}
   else if(['run','sneak'].includes(action))touch.set(e.pointerId,action);else return;
   shell.setPointerCapture(e.pointerId);e.preventDefault();
  };
- shell.onpointermove=stick;
+ shell.onpointermove=e=>{if(stage==='road')road.move(e);else{lens.move(e);stick(e);}};
+ shell.onwheel=e=>{if(stage==='road')road.wheel(e);else if(stage==='play')lens.wheel(e);};
  shell.onpointerup=shell.onlostpointercapture=shell.onpointercancel=e=>{
   if(stage==="road")return road.up(e);
+  lens.up(e);
   if(stickId===e.pointerId){ax=az=0;stickId=undefined;if($('ncKnob'))$('ncKnob').style.transform='';}
   touch.delete(e.pointerId);
  };
  function key(e){if(stage==="road")return road.press(e);
   if(stage==='closed'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(stage==='play'&&lens.key(e))return;
   const code=e.code;
   if(e.type==='keyup'){if(held[code])down.delete(held[code]);return;}
   if(code==='Tab')return;
@@ -416,6 +430,7 @@ export function chapter(book,api){
   },
   frame(renderer,dt){
    if(stage==='road')return road.frame(renderer,dt);
+   p.lens=lens.update(dt);
    if(stage==='play')tension.update(p.chase,0,p.memory?1:0,calm(),p.shadow.x>p.x?.65:-.65);
    if(stage==='reveal'||stage==='snare'){
     const prev=shot;shot+=dt;sceneTime+=dt;
@@ -435,6 +450,7 @@ export function chapter(book,api){
    else if(stage==='play'){
     sceneTime+=dt;
     const move={x:ax+Number(pressed('right'))-Number(pressed('left')),z:az+Number(pressed('down'))-Number(pressed('up')),run:pressed('run'),sneak:pressed('sneak')};
+    Object.assign(move,relative(move.x,move.z,p.lens.yaw+(view===1?Math.PI:0)));
     const protectedBefore=p.r.thread==='held';
     const steps=Math.ceil(dt*60);
     for(let j=0;j<steps;j++)tick(p,dt/steps,move);
