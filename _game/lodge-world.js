@@ -206,7 +206,7 @@ export function lodgeWorld(){
   player.position.set(p.x,.02,p.z);player.rotation.y=Math.PI+p.face;player.visible=true;
   if(ghost){
    const g=ghost.root;
-   ghost.pose(p.t,p.grab?1.4:p.stun?0:p.alert?.91:.35,p.alert?0:.53*Math.sin(p.t*3),calm);
+   ghost.pose(p.t,p.grab?1.08:p.stun?0:p.alert?.91:.35,p.grab||p.alert?0:.53*Math.sin(p.t*3),calm);
    if(exposure!==p&&p.stage===3&&p.z< -11.1&&Math.abs(p.x)<2.5&&renderer.setRenderTarget){
     g.visible=true;g.position.set(p.x,.01,p.z+1.4);g.rotation.y=Math.PI;
     cctv.position.set(0,2.7,-17.3);cctv.lookAt(p.x,1.2,p.z+.62);
@@ -230,11 +230,11 @@ export function lodgeWorld(){
    // Reverse to the victim's eye line as the rig reaches forward.
    player.visible=false;
    const d=Math.max(.001,gap(p)),dx=(p.gx-p.x)/d,dz=(p.gz-p.z)/d;
-   const u=Math.min(1,p.grab*2.7),reach=1.11-.42*u;
-   camera.position.set(p.gx-dx*reach,1.59-.2*u,p.gz-dz*reach);
-   camera.lookAt(p.gx,1.52,p.gz);camera.rotateZ(.16*u);
-   hand.position.set(p.gx-dx*.65,1.45,p.gz-dz*.65);hand.intensity=1.45;
-   camera.fov=76-12*u;
+   const u=Math.min(1,p.grab*2.7),reach=1.23-.31*u;
+   camera.position.set(p.gx-dx*reach,1.66-.055*u,p.gz-dz*reach);
+   camera.lookAt(p.gx,1.74,p.gz);camera.rotateZ(.065*u);
+   hand.position.set(p.gx-dx*.7,1.76,p.gz-dz*.7);hand.intensity=1.16;
+   camera.fov=76-8*u;
   }
   camera.rotateZ(sway);camera.updateProjectionMatrix();renderer.render(scene,camera);
  };
