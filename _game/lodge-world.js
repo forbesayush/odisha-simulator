@@ -145,9 +145,14 @@ export function lodgeWorld(){
   const yaw=view.yaw+(p.rear?Math.PI:0),s=Math.sin(yaw),c=Math.cos(yaw);
   const sway=calm?0:near*Math.sin(p.t*5)*.019;
   rain.offset.y=p.t*.52;minute.rotation.z=-p.minute*Math.PI/3;spare.visible=p.stage<3;
-  shutter.position.y=hunting?6:1.8;lamps.forEach((m,i)=>m.visible=!black&&(i<5||hunting));
+  shutter.position.y=hunting?6:1.8;lamps.forEach((m,i)=>{
+   const z=-2-4*i;
+   m.visible=!black&&(hunting?z<p.gz-1:i<5&&z<p.z+6);
+   m.material=hunting&&i<7?red:gold;
+  });
   indicators.forEach((m,i)=>m.material=i===p.door&&p.pulse>0?green:red);
-  sky.intensity=black?.135:.82;amber.intensity=black?0:17;cold.intensity=black?0:18;
+  sky.intensity=black?.135:.82;amber.intensity=black||hunting?0:Math.max(0,Math.min(17,(p.z+10)*3));
+  cold.intensity=black?0:hunting?Math.max(0,18+(p.gz+8)*3):18;
   alarm.intensity=black?0:hunting?22+sway*180:8;exit.intensity=hunting?26:4;
   hand.position.set(p.x,1.86,p.z);hand.intensity=black?.15:p.lit?5:1;
   spot.position.set(p.x,.99,p.z);spot.target.position.set(p.x-6*s,1-4*view.pitch,p.z-6*c);

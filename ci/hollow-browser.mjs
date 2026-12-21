@@ -114,7 +114,14 @@ await nc('mohini');await wait(850);assert.equal(await status(),'intro');
 await act('again');await wait(900);assert.equal(await status(),'lodge');await snap('lodge');
 await key('KeyV','v');await wait(450);await snap('desk');
 assert.equal(await run("document.querySelector('#conch').dataset.view"),"first");
-await key('Tab','Tab');assert.equal(await status(),'plan');await snap('plan');
+// Start directly on the reticle. No HUD child may swallow a camera drag.
+const cy=await run('innerHeight/2');
+await call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',buttons:1,clickCount:1,x:500,y:cy});
+await call('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,x:320,y:cy});
+for(let i=0;i<25&&await bearing()!==90;i++)await wait(100);
+assert.equal(await bearing(),90);
+await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',x:320,y:cy});
+await key('KeyX','x');await key('Tab','Tab');assert.equal(await status(),'plan');await snap('plan');
 await key('Tab','Tab');assert.equal(await status(),'lodge');
 await act('pause');await act('back');
 for(const i of [1,2,3,4,5,6]){

@@ -78,8 +78,8 @@ export function escapeRoute(root,api,exit,quiet){
    const c=find('Plan').getContext('2d');
    c.translate(180,355);c.scale(9,9);c.fillStyle='#193333';c.fillRect(-8,-36,16,40);
    c.fillStyle='#d4ad79';for(const [x,z,w,d] of walls)c.fillRect(x-w/2,z-d/2,w,d);
-   c.fillStyle='#efdabc';c.font='1.54px sans-serif';
-   for(const [z,s] of [[1,'01'],[-7,'03    /    04'],[-16,L('Power','बिजली','ବିଦ୍ୟୁତ୍')],[-34,L('River','नदी','ନଦୀ')]])c.fillText(s,9.4,z);
+   c.fillStyle='#efdabc';c.font='bold 1.97px sans-serif';
+   for(const [z,s] of [[1,'01'],[-7,'03 / 04'],[-16,L('Power','बिजली','ବିଦ୍ୟୁତ୍')],[-34,L('River','नदी','ନଦୀ')]])c.fillText(s,9.4,z);
    c.fillStyle='#ffba54';for(const [x,z] of (q.stage===4?exits.map(x=>[x,-35]):[targets[q.stage]]))c.fillRect(x-.56,z-.56,1.12,1.12);
    c.translate(q.x,q.z);c.rotate(-p.lens.yaw);c.fillStyle='#80ffef';c.beginPath();c.moveTo(0,-1.05);c.lineTo(.72,.72);c.lineTo(-.72,.72);c.fill();
   }
@@ -124,7 +124,7 @@ export function escapeRoute(root,api,exit,quiet){
   switch(useLodge(q)){
    case 'desk':sample('bell',.56,1.22);show('book');break;
    case 'fuse':sample('pick',.42);break;
-   case 'blackout':audio.stop();api.stop?.();lens.reset();break;
+   case 'blackout':audio.stop();api.stop?.();lens.reset();tip=L('Run through the centre shutter','बीच के रास्ते से भागो','ମଝି ରାସ୍ତାରେ ଦୌଡ଼ନ୍ତୁ');tipUntil=q.t+2.3;break;
    case 'wrong':sample('impact',.51,.57);tip=L('Bolted. Listen again.','बंद है। फिर सुनो।','ବନ୍ଦ। ପୁଣି ଶୁଣନ୍ତୁ।');tipUntil=q.t+.85;break;
    case 'safe':
     delete p.lodge;delete root.dataset.lodge;delete root.dataset.view;lens.reset();

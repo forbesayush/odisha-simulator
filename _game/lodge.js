@@ -16,13 +16,16 @@ export function lodgeStart(random=Math.random){
   gx:0,gz:-8,wait:0,stun:0,used:0,wrong:0,pulse:0,next:0,knock:0,flash:0};
 }
 export const clock=n=>'02:'+String(n*10).padStart(2,'0');
+// The trailing limit must clear every point within reach of the breaker.
+// Keep the camera boom free to see over the player's shoulder here.
+const reach=2;
 export const blocked=(p,x,z,r=.31)=>Math.abs(x)>8-r||z>4-r||z< -36+r||
- (p.stage===4&&z> -15.35)||(p.stage<4&&z< -17.9+r)||walls.some(([u,v,w,h])=>Math.abs(x-u)<w/2+r&&Math.abs(z-v)<h/2+r);
+ (p.stage===4&&r>=.31&&z>targets[3][1]+reach+.15)||(p.stage<4&&z< -17.9+r)||walls.some(([u,v,w,h])=>Math.abs(x-u)<w/2+r&&Math.abs(z-v)<h/2+r);
 export const gap=p=>Math.hypot(p.gx-p.x,p.gz-p.z);
 export function within(p){
  if(p.stage===4)return exits.findIndex(x=>Math.hypot(p.x-x,p.z+35.75)<1.9);
  const [x,z]=targets[p.stage];
- return Math.hypot(x-p.x,z-p.z)<2?0:-1;
+ return Math.hypot(x-p.x,z-p.z)<reach?0:-1;
 }
 export function useLodge(p){
  const door=within(p);

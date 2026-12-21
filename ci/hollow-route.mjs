@@ -65,7 +65,7 @@ for(let i=0;i<360;i++){
 }
 console.log('Camera sweep, wall clearance, reset and relative movement passed');
 
-import {lodgeStart,moveLodge,useLodge,within,exits,pulse} from '../_game/lodge.js';
+import {blocked,lodgeStart,moveLodge,useLodge,within,exits,pulse} from '../_game/lodge.js';
 for(const fps of [30,60,120])for(const door of [0,1,2])for(const wrong of [0,1,2]){
  const q=lodgeStart(()=>(door+.25)/3);
  const step=(x,z,sprint=true)=>{
@@ -99,3 +99,13 @@ for(let i=0;i<3;i++){
 assert.ok(!pulse(idle));
 assert.ok(Array.from({length:180},()=>moveLodge(idle,1/60,{x:0,z:0},false,false)).includes('caught'));
 console.log('Lodge: 27 walks with correct and wrong doors, finite light, chase and capture passed');
+
+let positions=0;
+for(let x=-.2;x<2.45;x+=.04)for(let z=-17.5;z< -15.2;z+=.03){
+ const q=Object.assign(lodgeStart(),{x,z,stage:3});
+ if(blocked(q,x,z)||useLodge(q)!=='blackout')continue;
+ positions++;
+ assert.ok(!blocked(q,x,z),'Closing barrier trapped player at '+x+','+z);
+}
+assert.ok(positions>3400);
+console.log('Breaker activation positions clear:',positions);
