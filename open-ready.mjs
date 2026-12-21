@@ -33,7 +33,7 @@ try{
  }
  if(check){
   const response=await fetch(url+'hollow.js',{redirect:'error'});
-  if(!response.ok||!(await response.text()).includes('Jungle Escape'))throw Error('Jungle Escape is missing.');
+  if(!response.ok||!(await response.text()).includes('The Voice at Nuanai'))throw Error('The Voice at Nuanai is missing.');
   console.log('Verified the local game in '+root);
  }else{
   console.log('Open '+url+(server?' and keep this window open while playing.':''));

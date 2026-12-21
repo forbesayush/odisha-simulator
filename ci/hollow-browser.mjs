@@ -92,8 +92,8 @@ await key("KeyW","w",1450);
 console.log("advance",await run("document.querySelector('#conch').dataset.metres"));
 await act('pause');await act("back");
 const nc=id=>run("document.querySelector('[data-do="+id+"]').click()");
-await nc('mohini');await wait(1400);if(await run("!!document.querySelector('[data-do=skip]')"))await nc('skip');await snap("railway");
-await nc('pause');await nc('back');await click('nightStart');
+await nc('mohini');await wait(850);assert.equal(await status(),'intro');
+await act('back');
 for(const i of [1,2,3,4,5,6]){
  await run("localStorage.setItem('odisha-jungle-1','"+i+"')");
  if(i===4){
@@ -119,10 +119,13 @@ const playThrough=async(jungle=false)=>{
  try{
   let finish=false,next=false,saves=[],hunts=0,danger=false;
   const story={read:()=>0,write:i=>saves.push(i),finish:()=>finish=true,next:()=>next=true};
-  r.open(jungle,jungle?story:null);click('start');press('KeyW');press('ShiftLeft');
+  r.open(jungle,jungle?story:null);if(!jungle)click('level');click('start');press('KeyW');press('ShiftLeft');
   let lane=0;
   for(let tick=0;tick<7500;tick++){
    frame();
+   if(data.road==='radio'){
+    press(jungle?'Digit2':'Digit1');press('KeyW');press('ShiftLeft');lane=0;continue;
+   }
    if(data.road==='caught')throw Error('Caught at '+data.metres);
    if(data.road==='won')break;
    const d=Number(data.metres),step=Number(data.checkpoint),[end,x]=tasks[step];
@@ -131,7 +134,7 @@ const playThrough=async(jungle=false)=>{
    if(shell.querySelector('#hrThreat').textContent.includes('Behind')&&parseInt(shell.querySelector('#hrThreat').textContent.split('·')[1])<8)press('KeyQ');
    const block=barricades.find(o=>o.d>d-3&&o.d-d<13);
    let goal=block?-block.side:jungle?-1:Math.sign(x)||-1;
-   if(step===6&&d>=1490)goal=0;
+   if(step===6&&d>=2390)goal=0;
    if(goal!==lane){
     press('KeyD','keyup');press('KeyA','keyup');
     if(goal)press(goal>0?'KeyD':'KeyA');
@@ -144,6 +147,7 @@ const playThrough=async(jungle=false)=>{
    }
    if(d===end&&(!jungle||step===6)){
     press('KeyE');
+    if(data.road==='radio'){report.push([d,'choice']);continue;}
     if(data.road==='lock'){
      press('Digit2');press('KeyR');
      for(const digit of step===2?'132':'3121')press('Digit'+digit);
@@ -162,7 +166,7 @@ const playThrough=async(jungle=false)=>{
 console.log('checkpoints',JSON.stringify(await run('('+playThrough.toString()+')()')));
 const chase=await run('('+playThrough.toString()+')(true)');
 console.log('Jungle finish',JSON.stringify(chase));
-assert.deepEqual(chase,{finish:true,next:true,saves:[0,1,2,3,4,5,6],hunts:6,d:1500});
+assert.deepEqual(chase,{finish:true,next:true,saves:[0,1,2,3,4,5,6],hunts:11,d:2400});
 // Resume an old Platform Two save that used to point at the locker.
 await nc("back");
 await run(`(()=>{
@@ -173,8 +177,8 @@ await run(`(()=>{
 await call('Page.reload');await wait(1500);await ready();await wait(1250);
 await act('back');await nc('resume');assert.equal(await status(),'intro');
 await act('resume');await wait(600);
-assert.equal(await run("document.querySelector('#conch').dataset.metres"),"535");
-console.log('Platform Two save entered the forest');
+assert.equal(await run("document.querySelector('#conch').dataset.metres"),"840");
+console.log('Legacy save entered the forest');
 console.log('test complete',JSON.stringify(errors).slice(0,490));
 assert.equal(errors.length,0);
 }finally{socket?.close();browser.kill();server.kill()}

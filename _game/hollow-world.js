@@ -79,18 +79,79 @@ export function hollowWorld(){
  const blade=new T.ConeGeometry(.09,1,3);
  const water=new T.MeshStandardMaterial({color:0x184351,roughness:.17,metalness:.28,transparent:true,opacity:.72,side:T.DoubleSide});
  const trees=[[],[],[]];
- for(let a=-50;a<1550;a+=50){
+ const teak=solid(0x744837),tar=solid(0x1a2425),enamel=solid(0x186661),red=solid(0xbe3222),bone=solid(0xedc889);
+ const ocean=new T.MeshStandardMaterial({color:0x174758,roughness:.23,metalness:.41,side:T.DoubleSide});
+ const hull=new T.CylinderGeometry(.56,.32,1,18),ring=new T.TorusGeometry(.45,.07,8,26);
+ function board(g,d,place,sub,side){
+  const face=paint(768,270,(ctx,w,h)=>{
+   ctx.fillStyle='#112622';ctx.fillRect(0,0,w,h);
+   ctx.strokeStyle='#ceb58d';ctx.lineWidth=6;ctx.strokeRect(10,10,w-20,h-20);
+   ctx.font='bold 40px sans-serif';ctx.fillStyle='#ff9c64';ctx.fillText('PURI   /   '+d+' M',40,66);
+   ctx.fillStyle='#ffeec7';ctx.font='bold 60px sans-serif';ctx.fillText(place,40,148,w-80);
+   ctx.font='32px sans-serif';ctx.fillText(sub,40,218,w-80);
+   for(let i=0;i<2250;i++){ctx.fillStyle=i%2?'#00000022':'#dfb0871a';ctx.fillRect(rand()*w,rand()*h,rand()*10,rand()*6);}
+  });
+  const m=new T.Mesh(new T.PlaneGeometry(3.7,1.3),new T.MeshBasicMaterial({map:face,side:T.DoubleSide}));
+  m.position.set(X(d)+side*5.45,1.93,-d);m.rotation.y=-side*.35;g.add(m);
+  for(const s of [-1,1])add(g,boxGeo,teak,m.position.x+s*1.18,1.24,-d+side*s*.42-.08,.12,2.5,.12);
+ }
+ function boat(g,x,d,side){
+  const z=-d;
+  add(g,hull,tar,x,.2,z,2.7,1.18,6.6);
+  add(g,hull,red,x,.74,z,2.74,.16,6.67);
+  add(g,hull,teak,x,.83,z,2.36,.06,6.05);
+  for(let j=-1;j<=1;j++)add(g,boxGeo,teak,x,1,z+j*1.2,2.68,.15,.31);
+  add(g,cyl,bark,x,1.86,z-.72,.079,4.4,.079);
+  add(g,boxGeo,red,x+side*.54,3.62,z-.72,1.09,.5,.035);
+  add(g,ring,bone,x-side,1.36,z+.11,1,1,1);
+  glow(g,x,2.44,z,2.3);
+ }
+ function tower(g,x,d){
+  for(const a of [-1,1])for(const b of [-1,1]){
+   add(g,boxGeo,bark,x+1.53*a,4,-d+1.53*b,.22,8,.22);
+   add(g,boxGeo,teak,x,3,-d+b*1.53,.15,6.48,.15,0,a*.51);
+  }
+  add(g,boxGeo,teak,x,6,-d,4.3,.35,4.3);
+  add(g,boxGeo,tar,x,7.34,-d,3.12,2.5,3.12);
+  for(let i=-1;i<=1;i++)add(g,boxGeo,gold,x+i,7.5,-d+1.57,.85,1.17,.06);
+  add(g,boxGeo,enamel,x,8.7,-d,4.9,.28,4.9);
+  add(g,cyl,iron,x,9.4,-d,.07,3.6,.07);
+  add(g,cyl,gold,x,11.35,-d,.16,.31,.16);
+  for(let i=0;i<16;i++)add(g,boxGeo,iron,x,.43+i*.36,-d+2.1,.98,.072,.21);
+  for(const a of [-1,1])add(g,boxGeo,iron,x+a*.5,3,-d+2.1,.07,6.3,.1);
+  glow(g,x,11.38,-d,5,0xff3121);
+ }
+ const signs=[[14,'NUANAI','Fishing village   /   East bank',-1],[325,'BALUKHAND','Forest boundary   /   Keep left',1],[648,'TIDAL BRIDGE','Loose planks   /   Walk softly',-1],[1166,'REST HOUSE','Closed after cyclone   /   89.5 FM',1],[1418,'SLUICE  03','High water   /   Keep quiet',-1],[1812,'WATCH POST','No entry after dusk',1],[2160,'TEMPLE ROAD','Sanctuary   /   240 m',-1]];
+
+ for(let a=-50;a<2450;a+=50){
   const g=new T.Group();chunks.push({g,d:a+25});scene.add(g);
   const b=a+50,block=(...args)=>add(g,boxGeo,...args);
-  g.add(strip(a,b,[[-36,-.15,0],[-4,0,6],[-3.4,-.09,6.12],[3.4,-.09,7.42],[4,0,7.54],[36,-.15,14]],dirt));
-  g.add(strip(a,b,[[-3.85,.01,0],[-2.9,.025,.19],[2.9,.025,1.35],[3.85,.01,1.55]],tunnelAt(a+25)>=0?paving:road));
+  const bridge=a>=650&&a<900;
+  if(bridge||a>=0&&a<200)g.add(strip(a,b,[[-52,-.19,0],[52,-.19,10]],ocean));
+  if(!bridge&&!(a>=0&&a<200))g.add(strip(a,b,[[-36,-.15,0],[-4,0,6],[-3.4,-.09,6.12],[3.4,-.09,7.42],[4,0,7.54],[36,-.15,14]],dirt));
+  if(!bridge)g.add(strip(a,b,[[-3.85,.01,0],[-2.9,.025,.19],[2.9,.025,1.35],[3.85,.01,1.55]],tunnelAt(a+25)>=0?paving:road));
+  for(const [d,name,sub,side] of signs)if(d>=a&&d<b)board(g,d,name,sub,side);
+  if(a>=0&&a<200)boat(g,X(a+17)+6.65,a+17,1);
+  if(a===650||a===800)boat(g,X(a+30)-7.82,a+30,-1);
+  if(a===300||a===1950||a===2000)tower(g,X(a+39)+(a===2000?7:-8),a+39);
+  if(a>=0&&a<200)g.add(strip(a,b,[[-35,-.03,0],[-4,-.03,5],[4,-.06,7],[4.75,-.3,8]],road));
   for(const [lo,hi] of tunnels){
    const s=Math.max(lo,a),end=Math.min(b,hi);if(end<=s)continue;
    g.add(strip(s,end,arch,brick));
-   if(lo===1010)g.add(strip(s,end,[[-4,.13,0],[4,.13,1]],water));
+   if(lo===1440)g.add(strip(s,end,[[-4,.13,0],[4,.13,1]],water));
   }
   for(let i=a;i<b;i++){
    const x=X(i),tun=tunnelAt(i),turn=-Math.atan(X(i+1)-x);
+   if(bridge){
+    for(let j=0;j<3;j++)block(j%2?teak:bark,X(i+j/3),-.073,-i-j/3,7.91,.18,.326);
+    for(const s of [-1,1]){
+     const edge=x+3.84*s;
+     if(i%4===0)block(teak,edge,.29,-i,.23,2.52,.23);
+     for(const y of [.62,1.12])block(bone,edge,y,-i,.054,.058,1.09,turn);
+     if(i%20===0){block(gold,edge,1.64,-i,.18,.23,.18);glow(g,edge,1.65,-i,2);}
+    }
+    continue;
+   }
    if(tun>=0){
     if(!(i%5))add(g,rib,iron,x,0,-i,1,1,1);
     if(!(i%15)){
@@ -99,12 +160,12 @@ export function hollowWorld(){
     }
     for(const sign of [-1,1]){
      block(rust,x+sign*4.1,1.4,-i,.16,.16,1.15,turn);
-     block(iron,x+sign*.89,.09,-i,.095,.12,1.16,turn);
     }
-    if(i%2===0)block(bark,x,.064,-i,2.42,.08,.25);
+    if(i%7===0)block(iron,x,.03,-i,7.65,.025,.12);
    }else{
     for(const sign of [-1,1]){
-     const jungle=i>158&&i<1370;
+     if(i>=0&&i<200&&sign>0)continue;
+     const jungle=i>200&&i<2240&&!(i>1140&&i<1270)&&!(i>1960&&i<2100);
      if(i%2===0){
       const k=Math.floor(rand()*3),tx=x+sign*(jungle?7.8+rand()*8:11+rand()*11);
       trees[k].push({g,x:tx,z:-i,h:7+rand()*8,angle:rand()*tau});
@@ -121,7 +182,7 @@ export function hollowWorld(){
       add(g,blade,n%3?grass:reed,x+sign*(3.8+rand()*2.7),h*.36,-i+rand(),1,h,1,rand()*tau,rand()-.5);
      }
     }
-    if(i%28===0){
+    if(i%(i>200&&i<2200?65:28)===0){
      const px=x+(i%56?-3.89:3.89);
      block(bark,px,1.55,-i,.12,3.1,.12);
      block(iron,px,2.75,-i,.48,.1,.48);block(gold,px,2.46,-i,.24,.44,.24);
@@ -156,7 +217,7 @@ export function hollowWorld(){
   });
  }
 
- for(const [name,d,side,size] of [['heritage',23,-10,10],['villa',52,11,10],['hut',94,-7,7],['heritage',138,11,9],['broken-gate',380,-8.9,7],['hut',675,-9,7],['broken-gate',767,8.9,7],['heritage',1310,10,11],['villa',1390,-11,10],['mandapa',1521,0,32]]){
+ for(const [name,d,side,size] of [['heritage',33,-12,10],['hut',79,-8,7],['hut',158,-8,7],['broken-gate',301,10,8],['village-pump',463,-5,2],['hut',922,8,7],['villa',1209,12,12],['ambassador',1184,-7,4.45],['heritage',1243,-10,10],['broken-gate',1399,10,8],['village-pump',1582,-4.1,1.6],['hut',1740,9,7],['heritage',2080,11,10],['broken-gate',2204,-10,8],['courtyard',2353,-13,13],['mandapa',2421,0,32]]){
   const parent=chunks.find(c=>d>=c.d-25&&d<c.d+25).g;
   prop(parent,name,X(d)+side,0,-d,side?-Math.sign(side)*1.16:0,size).catch(console.warn);
  }
@@ -185,7 +246,7 @@ export function hollowWorld(){
    const b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3());
    m.position.sub(c);m.position.y+=size.y/2;
    locations.forEach(({g},i)=>{
-    if([0,-1,1,0,1,-1,-1][i]!==k)return;
+    if([0,-1,1,-1,1,-1,-1][i]!==k)return;
     const group=new T.Group();group.add(m.clone());group.scale.setScalar(.61/Math.max(size.x,size.y,size.z));group.position.y=.82;g.add(group);
    });
   });
@@ -204,6 +265,17 @@ export function hollowWorld(){
    twig.position.set(i+.22,.48,0);twig.rotation.z=i%2?.88:-.88;root.add(twig);
   }
  }
+ const radio=new T.Group();
+ locations[3].g.add(radio);radio.position.set(0,1.07,0);
+ function part(geo,mat,x,y,z,s){
+  const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(...s);radio.add(m);return m;
+ }
+ part(boxGeo,teak,0,0,0,[.88,.51,.34]);
+ part(boxGeo,tar,0,0,.182,[.8,.42,.04]);
+ part(boxGeo,gold,.19,.083,.209,[.33,.083,.025]);
+ for(let i=0;i<11;i++)part(boxGeo,bone,-.35+i*.031,0,.219,[.011,.32,.02]);
+ for(let x of [.10,.28])part(cyl,iron,x,-.09,.239,[.066,.09,.066]).rotation.x=Math.PI/2;
+ part(cyl,iron,-.39,.54,0,[.008,.76,.008]).rotation.z=.28;
  const bars=new T.Group();scene.add(bars);
  for(let i=-6;i<=6;i++){
   const rail=new T.Mesh(boxGeo,iron);rail.scale.set(.12,5.7,.16);rail.position.set(i*.66,2.85,0);bars.add(rail);
@@ -218,13 +290,15 @@ export function hollowWorld(){
  motes.setAttribute('position',new T.BufferAttribute(cloud,3));
  const ash=new T.Points(motes,new T.PointsMaterial({size:.038,color:0xffcc84,transparent:true,opacity:.7}));
  scene.add(ash);
+ const estuary=new T.Color(0x426775),rustSky=new T.Color(0x583c32),pine=new T.Color(0x193734);
  const blu=new T.Color(0x264557),amber=new T.Color(0xc47947),eye=new T.Vector3();
  return (renderer,p,hero,mode,quiet)=>{
   const {d,x,t,step}=p,c=X(d)+x,menu=mode==='intro',caught=mode==='caught',end=mode==='won',rear=p.look&&mode==='run';
   const inside=tunnelAt(d)>=0;
-  const dawn=clamp((d-1390)/110,0,1);
+  const dawn=clamp((d-2240)/160,0,1);
   for(const q of chunks)q.g.visible=Math.abs(q.d-d)<122;
-  mist.copy(inside?black:bg).lerp(amber,dawn*.82);
+  const night=d>=650&&d<=900?estuary:d>1140&&d<1290?rustSky:d>=1800&&d<2240?pine:bg;
+  mist.copy(inside?black:night).lerp(amber,dawn*.82);
   scene.fog.color.copy(mist);scene.fog.density=inside?.047:.034;
   hemi.intensity=inside?.62:1.17+dawn;
   moon.intensity=inside?.18:2.65+dawn;
@@ -253,13 +327,13 @@ export function hollowWorld(){
    if(id===hero)o.pose(p.phase,Math.min(1,p.speed/4),p.speed>5?1:0,false,'',0,0,t);
   }
   pool.visible=player.visible;pool.position.set(c,tunnelAt(d)===1?.14:.061,-d);
-  const encounter=p.chase>=0?null:sighting(d);
+  const encounter=mode==='radio'?d+4.3:p.chase>=0?null:sighting(d);
   const visible=menu||caught||p.chase>=0||!!encounter;
   const ghost=ghosts[menu||step%2===0?0:1]||ghosts[0];
   ghosts.forEach(o=>o.root.visible=false);haunt.intensity=0;
   if(ghost&&visible){
    const gd=menu?3:caught?d+1.8:encounter||d-p.gap;
-   const gx=menu?X(gd)+1.09:caught?c:encounter?X(gd)-.93:X(gd)+p.foeX;
+   const gx=menu?X(gd)+1.09:caught?c:encounter?X(gd)+(mode==='radio'?1.35:-.93):X(gd)+p.foeX;
    const r=ghost.root;r.visible=true;r.position.set(gx,.035,-gd);r.rotation.y=menu||caught||encounter?0:Math.PI;
    ghost.pose(t,caught?1:menu?.12:p.stun?0:.8,quiet?0:.24*Math.sin(t*.91),quiet);
    haunt.position.set(gx-.5,1.15,-gd+(rear?-1.1:.88));haunt.intensity=menu?4.6:caught?10:19*flicker;
@@ -272,6 +346,10 @@ export function hollowWorld(){
    camera.position.set(X(3)+off,1.41,-.75);
    camera.lookAt(X(3)+off,portrait?1.51:1.1,-3);
    torch.intensity=0;fire.intensity=0;rim.position.set(X(3)+1.3,2.6,-2.1);rim.intensity=2.2;
+  }else if(mode==='radio'){
+   camera.position.set(X(1200)+3,1.51,-1199.48);
+   camera.lookAt(X(1200)+1.97,1.41,-1202.64);
+   player.visible=false;pool.visible=false;torch.intensity=0;
   }else if(caught){
    camera.position.set(c,1.54,-d-.65);camera.lookAt(c,1.63,-d-1.8);
   }else{

@@ -1,6 +1,7 @@
 import {channel,sample} from './mix.js';
 export function dread(api){
  let ctx,bus,drone,echo,wind,seen,pulse=0,cry=0,step=0,was=false,last=-1;
+ let wasMoving=false,echoSteps=0,footTime=0;
  const nodes=[];
  function stop(){
   if(bus){
@@ -9,7 +10,7 @@ export function dread(api){
    const send=echo;
    setTimeout(()=>{old.disconnect();old.delaySend.disconnect();send.disconnect();},190);
   }
-  bus=null;was=false;
+  bus=null;was=false;wasMoving=false;echoSteps=0;
  }
  function init(ac){
   ctx=ac;bus=ctx.createGain();bus.gain.value=.66;bus.connect(channel('effects'));
@@ -69,8 +70,14 @@ export function dread(api){
    for(const ratio of [1,1.018,1.49,2.02])note(f*ratio,f*.41*ratio,(urgent?.075:.029)/ratio,2.7,pan,.12*ratio,true);
    cry=now+(urgent?4.8:10)+Math.random()*4;
   }
+  if(!quiet&&wasMoving&&speed<.4){echoSteps=3;footTime=now+.23;wasMoving=false;}
+  if(speed>2){wasMoving=true;echoSteps=0;}
+  if(echoSteps&&now>=footTime){
+   sample(tunnel===2?'splash':'step',.18+(3-echoSteps)*.09,.64,echoSteps%2?.74:-.65);
+   footTime=now+.47;echoSteps--;
+  }
   if(speed>1&&now>=step){
-   sample(tunnel===2?'splash':tunnel?'step':'gravel',.24,.8+Math.random()*.18,Math.sin(now*10)*.34);
+   sample(tunnel===2?'splash':tunnel?'step':'gravel',speed<3?.09:.24,.8+Math.random()*.18,Math.sin(now*10)*.34);
    step=now+(speed>5?.25:.39);
   }
   was=urgent;

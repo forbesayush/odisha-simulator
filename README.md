@@ -2,6 +2,10 @@
 
 An offline-capable 3D browser game set in a condensed, fictional version of Odisha. Explore from Bhubaneswar to the Chilika wetlands on foot, by scooter, in a touring car, or as a passenger on the Ama Bus. The world features six replayable stories, five illustrated landmark discoveries, local pedestrians, a day–night cycle and a cyclone shelter mission with rain.
 
+## The Voice at Nuanai
+
+[Play the 2.4 km coastal horror route](https://odisha-survival.vercel.app/?horror=jungle) · [Read the scene and controls](THE-LAST-CONCH.md)
+
 ## Monsoon update
 
 Choose **Journal** to change weather, audio preferences, view archived news and visit the new destinations. See the [field recordings, fix log and test coverage](MONSOON.md). The full asset build now also uses FFmpeg and NumPy to prepare the recordings.

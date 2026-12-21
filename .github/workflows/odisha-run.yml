@@ -9,7 +9,7 @@ on:
     inputs:
       build_run:
         description: GitHub Actions build run containing both Odisha artifacts
-        default: '50655408109'
+        default: '50725520187'
         type: string
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
           name: odisha-survival-browser
           path: extracted/browser
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.build_run || '50655408109' }}
+          run-id: ${{ inputs.build_run || '50725520187' }}
           github-token: ${{ github.token }}
       - name: Download and extract the Blender project
         uses: actions/download-artifact@v4
@@ -39,7 +39,7 @@ jobs:
           name: odisha-blender-project
           path: extracted/blender
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.build_run || '50655408109' }}
+          run-id: ${{ inputs.build_run || '50725520187' }}
           github-token: ${{ github.token }}
       - name: Run the extracted game in Chromium
         env:

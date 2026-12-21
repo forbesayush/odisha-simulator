@@ -45,11 +45,10 @@ export function goal(p){
  return targets(p.r).map(point).sort((a,b)=>distance(p,a)-distance(p,b))[0];
 }
 export const collected=r=>r.items.filter(s=>s.startsWith('note')).length;
-// The traveller waits at the start of either route. His gift lasts one run.
-const laneSeat={x:-1.47,z:54.55},stationSeat={x:39.25,z:66};
+// The traveller waits in the market. His gift lasts one run.
+const laneSeat={x:-1.47,z:54.55};
 export function traveller(p){
  if(p.r.thread)return null;
- if(p.memory)return p.memory.level===0&&p.memory.step===0?stationSeat:null;
  return !p.r.radio?laneSeat:null;
 }
 export function canTalk(p){
