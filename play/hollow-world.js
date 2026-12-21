@@ -284,7 +284,15 @@ export function hollowWorld(){
  const player=new T.Group();scene.add(player);
  const cast={},ghosts=[];
  for(const id of ['mousa','mousi'])human(id).then(o=>{if(o){cast[id]=o;player.add(o.model);}});
- for(let j=0;j<2;j++)apparition(!!j).then(o=>{o.root.visible=false;ghosts[j]=o;scene.add(o.root);}).catch(console.warn);
+ // Report readiness only once the rig is attached to this scene.
+ for(const [j,name] of ['mohini','vimla'].entries()){
+  const state=document.documentElement.dataset;
+  state[name]='loading';
+  apparition(!!j).then(o=>{
+   o.root.visible=false;ghosts[j]=o;scene.add(o.root);
+   state[name]='ready';
+  }).catch(error=>{state[name]='failed';console.warn(name+' missing',error);});
+ }
  const motes=new T.BufferGeometry(),cloud=new Float32Array(1800);
  for(let i=0;i<cloud.length;i++)cloud[i]=(rand()-.5)*26;
  motes.setAttribute('position',new T.BufferAttribute(cloud,3));
