@@ -174,7 +174,7 @@ const playThrough=async(jungle=false)=>{
     }
     report.push([d,data.road,localStorage.getItem(slot)]);
     if(data.road==='won')break;
-    if(+data.checkpoint===step)throw Error('Stuck '+JSON.stringify(report));
+    if(+data.checkpoint===step)throw Error('Stuck '+JSON.stringify(report)+' '+shell.querySelector('#hrPrompt')?.textContent);
     press('KeyW');press('ShiftLeft');lane=0;
    }
   }

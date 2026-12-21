@@ -81,7 +81,8 @@ export function escapeRoute(root,api,exit,quiet){
  function complete(){
   sample('bell',.72,p.step%2?.76:1);if(p.step===6){if(campaign)campaign.finish();else write(0);show('won');return;}
   savePoint(p);p.charges+=Number(p.answered);write(p.step,p.answered);store.answer?.(p.answered);prev=-1;
-  if(!jungle||mode!=='run')show('run');
+  // Every interaction commits the new goal and clears held input before the player moves again.
+  show('run');
   if(p.step===4)say(p.answered?L('She heard you. Run.','उसने सुन लिया। भागो।','ସେ ଶୁଣିଲା। ଦୌଡ଼।'):L('The latch opens by itself.','कुंडी अपने आप खुल गई।','କବାଟ ଆପେ ଖୋଲିଗଲା।'),4);
   else transmission('tape'+(p.step-1));
  }
