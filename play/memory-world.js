@@ -1,3 +1,4 @@
+import {orbit} from './night-camera.js';
 import {seatedVisitor} from './traveller.js';
 import {prop} from './odisha-models.js';
 import * as T from 'three';
@@ -212,17 +213,9 @@ export function memoryWorld(){
    torch.intensity=hit?4.9:7.4;turn=calm?0:Math.sin(shot*1.2)*.33;
    reach=hit?.98:calm?.08:.23;
   }else{
-   // Probe both sides of the shoulder rig before backing up to a wall.
-   const sign=view===1?-1:1,extent=view===2?2.15:portrait?3.92:3.34;
-   let back=0;
-   for(let i=.08;i<=extent;i+=.08){
-    const row=Math.round((v+sign*i)/unit);
-    if([u-.06,u+.55].some(x=>m.field.walls.has(cell(Math.round(x/unit),row))))break;
-    back=i;
-   }
+   const back=orbit(camera,u,v,p.lens,view===2?2.15:portrait?3.92:3.34,.42,
+    (x,z)=>m.field.walls.has(cell(Math.round(x/unit),Math.round(z/unit))),0,view===1?Math.PI:0);
    if(back<.87)cast[hero].root.visible=false;
-   camera.position.set(u+Math.min(.42,back*.22),back<.87?1.6:1.91,v+sign*back);
-   camera.lookAt(u,back<.87?1.45:1.12,v-sign*4.3);
   }
   spirit?.pose(t,reach,turn,calm);
   red.position.copy(ghost.position);red.position.y=1.66;red.position.z-=.93;

@@ -3,7 +3,33 @@ export function dread(api){
  let ctx,bus,drone,echo,wind,seen,pulse=0,cry=0,step=0,was=false,last=-1;
  let wasMoving=false,echoSteps=0,footTime=0;
  const nodes=[];
+ // Real surf and rainfall from the credited field library. Keep decoded
+ // buffers between pauses but never restart a loop from a stale promise.
+ const decoded=new Map(),beds=new Map();
+ let generation=0;
+ async function bed(name,token){
+  try{
+   if(!decoded.has(name))decoded.set(name,fetch('./assets/field/'+name+'.ogg').then(r=>{
+    if(!r.ok)throw Error(name);
+    return r.arrayBuffer();
+   }).then(bytes=>ctx.decodeAudioData(bytes)));
+   const buffer=await decoded.get(name);
+   if(token!==generation||!bus)return;
+   const source=ctx.createBufferSource(),volume=ctx.createGain();
+   source.buffer=buffer;source.loop=true;volume.gain.value=0;
+   source.connect(volume).connect(channel('ambience'));
+   source.onended=()=>{source.disconnect();volume.disconnect();};
+   source.start(0,ctx.currentTime%buffer.duration);
+   beds.set(name,{source,volume});
+  }catch{decoded.delete(name);}
+ }
  function stop(){
+  generation++;
+  for(const {source,volume} of beds.values()){
+   volume.gain.setTargetAtTime(0,ctx.currentTime,.025);
+   source.stop(ctx.currentTime+.16);
+  }
+  beds.clear();
   if(bus){
    const old=bus;old.gain.setTargetAtTime(0,ctx.currentTime,.025);
    nodes.splice(0).forEach(n=>n.stop(ctx.currentTime+.14));
@@ -42,13 +68,21 @@ export function dread(api){
   o.connect(v).connect(st).connect(bus);st.connect(bus.delaySend);o.start(t);o.stop(t+len+.02);
   o.onended=()=>{o.disconnect();v.disconnect();st.disconnect();};
  }
- function update(danger,speed,tunnel,quiet=false,side=0,reveal){
+ function update(danger,speed,tunnel,quiet=false,side=0,reveal,distance,air=0){
   const ac=api.audio();
   if(!ac||!channel('effects')||document.hidden){stop();return;}
-  if(!bus)init(ac);
+  if(!bus){
+   init(ac);
+   if(Number.isFinite(distance)){bed('rain',generation);bed('surf',generation);}
+  }
+  for(const [name,{volume}] of beds){
+   const tide=distance<300||(distance>640&&distance<1050);
+   const level=name==='surf'?(tide?.24:.014):(tide?.065:.16);
+   volume.gain.setTargetAtTime(level*(tunnel?.22:1)*(quiet?.65:1),ac.currentTime,.55);
+  }
   const now=ac.currentTime;
   const urgent=danger>0;
-  drone.gain.setTargetAtTime(.027+danger*.035,now,.18);
+  drone.gain.setTargetAtTime(.015+danger*.026,now,.18);
   wind.frequency.setTargetAtTime(160+speed*55+Math.cos(now)*80,now,.14);
   echo.gain.setTargetAtTime(tunnel?.39:.135,now,.13);
   if(tunnel!==last){if(tunnel)sample('impact',.27,.42);last=tunnel;}
@@ -67,7 +101,7 @@ export function dread(api){
   if(!quiet&&((urgent&&!was)||now>=cry)){
    const pan=side||Math.sin(now*.92)*.77;
    const f=urgent?338:214;
-   for(const ratio of [1,1.018,1.49,2.02])note(f*ratio,f*.41*ratio,(urgent?.075:.029)/ratio,2.7,pan,.12*ratio,true);
+   for(const ratio of [1,1.018,1.49,2.02])note(f*ratio,f*.41*ratio,(urgent?.04:.013)/ratio,2.7,pan,.12*ratio,true);
    cry=now+(urgent?4.8:10)+Math.random()*4;
   }
   if(!quiet&&wasMoving&&speed<.4){echoSteps=3;footTime=now+.23;wasMoving=false;}
@@ -76,9 +110,9 @@ export function dread(api){
    sample(tunnel===2?'splash':'step',.18+(3-echoSteps)*.09,.64,echoSteps%2?.74:-.65);
    footTime=now+.47;echoSteps--;
   }
-  if(speed>1&&now>=step){
-   sample(tunnel===2?'splash':tunnel?'step':'gravel',speed<3?.09:.24,.8+Math.random()*.18,Math.sin(now*10)*.34);
-   step=now+(speed>5?.25:.39);
+  if(speed>1&&!air&&now>=step){
+   sample(tunnel===2?'splash':tunnel||distance>640&&distance<1050?'step':distance<300?'sand':'gravel',speed<3?.085:.21,.83+Math.random()*.2,Math.sin(now*10)*.26);
+   step=now+Math.min(.49,Math.max(.215,1.83/speed));
   }
   was=urgent;
  }

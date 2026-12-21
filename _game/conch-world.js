@@ -1,3 +1,4 @@
+import {orbit} from './night-camera.js';
 import {seatedVisitor} from './traveller.js';
 import {prop} from './odisha-models.js';
 import * as T from 'three';
@@ -240,11 +241,9 @@ export function nightWorld(){
    else{camera.position.set(-1.32,1.5,59.4);camera.lookAt(0,1.5,52);}
   }else if(won){
    camera.position.set(x*.3,2.2+day*2.8,10+day*8);camera.lookAt(0,5+day*8,-12);
-  }else if(view===2){
-   camera.position.set(x+.56,1.82,z+2.36);camera.lookAt(x,1.32,z-4);
   }else{
-   const sign=view===1?-1:1,back=ratio<1?5.25:4.72;
-   camera.position.set(x+.43,2.06,z+sign*back*.83);camera.lookAt(x,1.2,z-sign*3.7);
+   orbit(camera,x,z,p.lens,view===2?2.36:ratio<.93?4.25:3.62,.4,
+    (u,v)=>Math.abs(u)>5.7||v<-.65,0,view===1?Math.PI:0);
   }
   visitor(p,t,calm,shot>0||won);
   sky.position.copy(camera.position);renderer.render(scene,camera);

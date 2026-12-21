@@ -6,22 +6,24 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 
 const url='http://127.0.0.1:4203/?horror=jungle';
-const profile=await mkdtemp(join(process.cwd(),'odisha-chrome-'));
-const server=spawn('python3',['-m','http.server','4203','--bind','127.0.0.1','--directory','play-test'],{stdio:'ignore'});const browser=spawn('google-chrome',[
- '--headless=new','--no-first-run','--disable-background-networking','--no-sandbox',
+const profile=await mkdtemp(join(tmpdir(),'odisha-chrome-'));
+const server=spawn('python3',['-m','http.server','4203','--bind','127.0.0.1','--directory','play-test'],{stdio:'ignore'});const browser=spawn(process.env.CHROME_BIN||'google-chrome',[
+ '--headless=new','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--no-sandbox',
  '--use-angle=swiftshader','--enable-unsafe-swiftshader','--window-size=1000,700',
  '--remote-debugging-port=9379','--user-data-dir='+profile,'about:blank',
  ],{stdio:['ignore','ignore','pipe'],windowsHide:true});
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-browser.stderr.on('data',data=>{if(/DevTools|ERROR/.test(data.toString()))console.log(data.toString().slice(0,150))});const errors=[];
+let startup='';
+browser.stderr.on('data',data=>{startup=(startup+data).slice(-1200);if(/DevTools|ERROR/.test(data.toString()))console.log(data.toString().slice(0,150))});const errors=[];
 let socket;
 try{
  let page;
- for(let i=0;i<60&&!page;i++){
+ for(let i=0;i<180&&!page;i++){
+  if(browser.exitCode!==null)throw Error('Chrome exited before DevTools: '+browser.exitCode+' '+startup.slice(-640));
   try{page=(await (await fetch('http://127.0.0.1:9379/json/list')).json()).find(x=>x.type==='page');}
   catch{await wait(200);}
  }
- assert.ok(page,'Chrome debugger did not start');
+ assert.ok(page,'Chrome debugger did not start '+startup.slice(-640));
  socket=new WebSocket(page.webSocketDebuggerUrl);
  await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=reject;});
  let id=0;
@@ -84,6 +86,18 @@ assert.deepEqual(await rigs(),['ready','ready']);
 console.log('Both forest ghost rigs loaded');
 await act("start");await wait(1300);
 assert.equal(await status(),'run');
+// Orbit through a complete revolution, release, then reset without moving.
+await run(`window.pointerTrace=[];for(const type of ['pointerdown','pointermove','pointerup','lostpointercapture'])document.addEventListener(type,e=>{if(pointerTrace.length<12)pointerTrace.push([type,e.target.id,e.target.className,e.pointerId,e.buttons,e.clientX,e.clientY,innerWidth,innerHeight])},true)`);
+const bearing=()=>run("Number(document.querySelector('#conch').dataset.bearing)");
+await call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',buttons:1,clickCount:1,x:860,y:315});
+for(const [x,angle] of [[680,90],[500,180],[320,270],[140,0]]){
+ await call('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,x,y:315});
+ for(let i=0;i<20&&await bearing()!==angle;i++)await wait(100);
+ assert.equal(await bearing(),angle,JSON.stringify([angle,await bearing(),await run("pointerTrace"),errors]).slice(0,1100));
+}
+await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',x:140,y:315});
+await key('KeyX','x');
+console.log('Full mouse orbit passed');
 const peak=await run(`(async()=>{
  const {channel}=await import('./mix.js'),bus=channel('effects');
  if(!bus)return 0;
@@ -137,7 +151,7 @@ const playThrough=async(jungle=false)=>{
    if(shell.querySelector('#hrThreat').textContent){if(!danger)hunts++;danger=true}else danger=false;
    if(shell.querySelector('#hrThreat').textContent.includes('Behind')&&parseInt(shell.querySelector('#hrThreat').textContent.split('·')[1])<8)press('KeyQ');
    const block=barricades.find(o=>o.d>d-3&&o.d-d<13);
-   let goal=block?-block.side:jungle?-1:Math.sign(x)||-1;
+   let goal=block?-block.side:Math.sign(x)||-1;
    if(step===6&&d>=2390)goal=0;
    if(goal!==lane){
     press('KeyD','keyup');press('KeyA','keyup');
@@ -149,7 +163,9 @@ const playThrough=async(jungle=false)=>{
     }
     lane=goal;
    }
-   if(d===end&&(!jungle||step===6)){
+   if(d===end){
+    if(jungle&&step===2){press('KeyF');press('KeyE');if(+data.checkpoint!==2)throw Error('Signalled with an unlit lamp');press('KeyF');}
+    if(jungle&&step===4){press('KeyE');press('KeyE');if(+data.checkpoint!==4)throw Error('Valve opened early');}
     press('KeyE');
     if(data.road==='radio'){report.push([d,'choice']);continue;}
     if(data.road==='lock'){
@@ -158,7 +174,7 @@ const playThrough=async(jungle=false)=>{
     }
     report.push([d,data.road,localStorage.getItem(slot)]);
     if(data.road==='won')break;
-    if(+data.checkpoint===step)throw Error('Stuck '+JSON.stringify(report));
+    if(+data.checkpoint===step)throw Error('Stuck '+JSON.stringify(report)+' '+shell.querySelector('#hrPrompt')?.textContent);
     press('KeyW');press('ShiftLeft');lane=0;
    }
   }

@@ -13,6 +13,8 @@ on:
       - '_game/**'
       - 'ci/verify-packaged-game.mjs'
       - 'ci/check-rides.mjs'
+      - 'ci/scan-game.mjs'
+      - 'ci/hollow*.mjs'
   workflow_dispatch:
 
 permissions:
@@ -24,6 +26,10 @@ jobs:
     timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node ci/scan-game.mjs
       - name: Test and build Rust
         run: |
           rustup target add wasm32-unknown-unknown
@@ -123,6 +129,10 @@ jobs:
           ODISHA_ART_EDITION: '1'
         run: |
           node ci/hollow-route.mjs
+          node ci/check-conch.mjs
+          node ci/check-passenger.mjs
+          ln -s "$PWD/extracted/browser/_game" play-test
+          node ci/hollow-browser.mjs
           node ci/check-roads.mjs
           node ci/check-rides.mjs
           node ci/verify-packaged-game.mjs extracted
