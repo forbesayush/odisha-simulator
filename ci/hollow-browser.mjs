@@ -6,22 +6,24 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 
 const url='http://127.0.0.1:4203/?horror=jungle';
-const profile=await mkdtemp(join(process.cwd(),'odisha-chrome-'));
-const server=spawn('python3',['-m','http.server','4203','--bind','127.0.0.1','--directory','play-test'],{stdio:'ignore'});const browser=spawn('google-chrome',[
- '--headless=new','--no-first-run','--disable-background-networking','--no-sandbox',
+const profile=await mkdtemp(join(tmpdir(),'odisha-chrome-'));
+const server=spawn('python3',['-m','http.server','4203','--bind','127.0.0.1','--directory','play-test'],{stdio:'ignore'});const browser=spawn(process.env.CHROME_BIN||'google-chrome',[
+ '--headless=new','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--no-sandbox',
  '--use-angle=swiftshader','--enable-unsafe-swiftshader','--window-size=1000,700',
  '--remote-debugging-port=9379','--user-data-dir='+profile,'about:blank',
  ],{stdio:['ignore','ignore','pipe'],windowsHide:true});
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-browser.stderr.on('data',data=>{if(/DevTools|ERROR/.test(data.toString()))console.log(data.toString().slice(0,150))});const errors=[];
+let startup='';
+browser.stderr.on('data',data=>{startup=(startup+data).slice(-1200);if(/DevTools|ERROR/.test(data.toString()))console.log(data.toString().slice(0,150))});const errors=[];
 let socket;
 try{
  let page;
- for(let i=0;i<60&&!page;i++){
+ for(let i=0;i<180&&!page;i++){
+  if(browser.exitCode!==null)throw Error('Chrome exited before DevTools: '+browser.exitCode+' '+startup.slice(-640));
   try{page=(await (await fetch('http://127.0.0.1:9379/json/list')).json()).find(x=>x.type==='page');}
   catch{await wait(200);}
  }
- assert.ok(page,'Chrome debugger did not start');
+ assert.ok(page,'Chrome debugger did not start '+startup.slice(-640));
  socket=new WebSocket(page.webSocketDebuggerUrl);
  await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=reject;});
  let id=0;
