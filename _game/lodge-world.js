@@ -187,6 +187,12 @@ export function lodgeWorld(){
  placeFreeProp(scene,'book_set.glb',{x:5.22,y:1.08,z:-10.21,height:.20,rotY:.35});
  placeFreeProp(scene,'cabinet_medium.glb',{x:-6.6,y:0,z:-1.6,height:1.32,rotY:Math.PI/2});
  placeFreeProp(scene,'cabinet_medium.glb',{x:6.6,y:0,z:-1.6,height:1.32,rotY:-Math.PI/2});
+ placeFreeProp(scene,'bookcase_open.glb',{x:6.1,y:0,z:-2.55,height:1.78,rotY:0});
+ placeFreeProp(scene,'chair.glb',{x:-2.1,y:0,z:-1.35,height:.88,rotY:.12});
+ placeFreeProp(scene,'chair.glb',{x:4.25,y:0,z:-1.15,height:.88,rotY:-.45});
+ placeFreeProp(scene,'chest.glb',{x:-6.8,y:0,z:-8.9,height:.62,rotY:Math.PI/2});
+ placeFreeProp(scene,'candle_triple.glb',{x:-1.72,y:1.11,z:.22,height:.28,rotY:.2});
+ placeFreeProp(scene,'candle_triple.glb',{x:5.3,y:1.08,z:-9.9,height:.28,rotY:-.3});
  for(const z of [-12,-20,-28]){
   placeFreeProp(scene,'caged_hanging_light.glb',{x:0,y:3.56,z,height:.48,hang:true});
  }
