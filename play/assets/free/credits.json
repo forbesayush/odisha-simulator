@@ -144,6 +144,96 @@
       "file": "models/boat_w_sail.glb",
       "sha256": "cdcc27c8febe117fabcd74529772f40cfd6b2da53e57dd142c759bfc6dbcdfbe",
       "role": "Wooden sailboat anchored offshore along Puri Beach"
+    },
+    {
+      "id": "kaykit-crate-onions",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/restaurant-bits",
+      "file": "models/crate_onions.glb",
+      "sha256": "d7b04fca3272463b6102467dfd3372dad88bee00ddc8fe6086b90037c05163c0",
+      "role": "Fresh onion crate outside Lata's Kitchen in Market Lane"
+    },
+    {
+      "id": "kaykit-crate-tomatoes",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/restaurant-bits",
+      "file": "models/crate_tomatoes.glb",
+      "sha256": "419e112b3f436b6dd1f39bd50d5e65d50e7980343292f85552651d1956db4414",
+      "role": "Fresh tomato crate beside Lata's Kitchen stall"
+    },
+    {
+      "id": "kaykit-crate-potatoes",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/restaurant-bits",
+      "file": "models/crate_potatoes.glb",
+      "sha256": "31ca11247015370f8267c662080d3a64f0771f8b1bf70f757f8486ee91069357",
+      "role": "Potato crate beside Market Lane kitchen doorway"
+    },
+    {
+      "id": "kaykit-stool",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/restaurant-bits",
+      "file": "models/chair_stool.glb",
+      "sha256": "d89ffcd0419bb32aa02b493c456ce99f93a6e1d86dd5e0fcedfc685fe5d5687b",
+      "role": "Roadside chai/dhaba stool outside Lata's Kitchen and Coast Garage"
+    },
+    {
+      "id": "kaykit-dishrack",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/restaurant-bits",
+      "file": "models/dishrack_plates.glb",
+      "sha256": "02bcafc7a1ae408ad7364dfe584e6c20e9577ebd8f133284cda876cea2448ecb",
+      "role": "Kitchen plate rack on Lata's Kitchen counter"
+    },
+    {
+      "id": "kenney-shopping-basket",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/mini-market",
+      "file": "models/shopping_basket.glb",
+      "sha256": "94cd3e8dd81399a68323812a397d87cdd1483739234b2b87297c708e6526d368",
+      "role": "Market basket beside the fruit display outside Lata's Kitchen"
+    },
+    {
+      "id": "kenney-bookcase-open",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/furniture-kit",
+      "file": "models/bookcase_open.glb",
+      "sha256": "750702218d68c062b15dfef6ab06a4014d1cfa8bd05f02e57c53b7e13bec157c",
+      "role": "Open shelf bookcase for Rina's House and Nuanai rest house"
+    },
+    {
+      "id": "kenney-chair",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/furniture-kit",
+      "file": "models/chair.glb",
+      "sha256": "c8a11eec93e89e31250ba91afc1b8d56c3bec7ae86640fd1239f595ff4180883",
+      "role": "Wooden chair for Rina's House and Nuanai rest house desk"
+    },
+    {
+      "id": "kenney-chest",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/survival-kit",
+      "file": "models/chest.glb",
+      "sha256": "1d2eb42675f808464468dc37c89cafc36c95af07ac315ef243e325a9f1c4fd7c",
+      "role": "Supply trunk for Puri boats, Coast Garage, and Nuanai keeper room"
+    },
+    {
+      "id": "kaykit-candle-triple",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/halloween-bits",
+      "file": "models/candle_triple.glb",
+      "sha256": "61deaaee76617ac67b43f21e59221ffccf02b7226137d2be88241ccd55777bfc",
+      "role": "Triple votive candle stand for Nuanai lodge desk and shrine markers"
     }
   ]
 }

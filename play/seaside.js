@@ -71,6 +71,9 @@ export function seaside(scene,obstacles=[]){
    placeFreeProp(coast,'campfire_pit.glb',{x:x-3.3,y:0,z:z+1.4,height:.55,rotY:i});
    placeFreeProp(coast,'campfire_fishing_stand.glb',{x:x-2.4,y:0,z:z-1.9,height:1.45,rotY:.35});
   }
+  if(i===0||i===3){
+   placeFreeProp(coast,'chest.glb',{x:x-2.55,y:0,z:z+.65,height:.58,rotY:.4});
+  }
   placeFreeProp(coast,'barrel.glb',{x:x-1.95,y:0,z:z+2.2,height:.82,rotY:i*.7});
   placeFreeProp(coast,'bucket.glb',{x:x-1.15,y:0,z:z+2.55,height:.38,rotY:-.4});
  }
