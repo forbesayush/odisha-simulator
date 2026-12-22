@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {placeFreeProp} from './free-props.js';
 
 export const gates=[77,106,136,166,199,230,264,297].map((z,i)=>new T.Vector3([540,544,540,543,539,543,540,544][i],0,z));
 export const onSand=(x,z)=>x>505&&x<=552||z>385&&z<=410&&x>-365;
@@ -65,7 +66,17 @@ export function seaside(scene,obstacles=[]){
   const net=plank(new T.SphereGeometry(.45,13,9),0x497e69,.09,.79,-1.13);
   net.scale.y=.52;net.material.wireframe=true;
   for(let k=0;k<3;k++)plank(new T.TorusGeometry(.24,.032,6,22),0xdcb46b,0,.765+.055*k,.04).rotation.x=-Math.PI/2;
+  // Bundled CC0 coastal camp props beside the high-sand boats (clear of sprint gates).
+  if(i===0||i===2){
+   placeFreeProp(coast,'campfire_pit.glb',{x:x-3.3,y:0,z:z+1.4,height:.55,rotY:i});
+   placeFreeProp(coast,'campfire_fishing_stand.glb',{x:x-2.4,y:0,z:z-1.9,height:1.45,rotY:.35});
+  }
+  placeFreeProp(coast,'barrel.glb',{x:x-1.95,y:0,z:z+2.2,height:.82,rotY:i*.7});
+  placeFreeProp(coast,'bucket.glb',{x:x-1.15,y:0,z:z+2.55,height:.38,rotY:-.4});
  }
+ // Traditional wooden sailboat anchored just offshore on the Bay of Bengal side.
+ placeFreeProp(coast,'boat_w_sail.glb',{x:566,y:-.12,z:124,height:4.4,rotY:1.15});
+ placeFreeProp(coast,'boat_w_sail.glb',{x:572,y:-.12,z:254,height:4.1,rotY:2.2});
  const flags=gates.map((p,i)=>{
   const group=new T.Group();group.position.copy(p);coast.add(group);
   const material=new T.MeshBasicMaterial({color:0x52d5c0});

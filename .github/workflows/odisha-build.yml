@@ -43,11 +43,13 @@ jobs:
           python3 art/nature.py
           python3 art/patrol.py
           python3 art/night_sources.py
-          node art/free-assets.mjs fetch --install ph-lantern-01 ph-oil-lamp ph-hanging-light kenney-cash-register kenney-display-fruit kaykit-bed-single kaykit-cabinet-medium kaykit-book-set
+          node art/free-assets.mjs fetch --install ph-lantern-01 ph-oil-lamp ph-hanging-light kenney-cash-register kenney-display-fruit kaykit-bed-single kaykit-cabinet-medium kaykit-book-set kenney-campfire-pit kenney-fishing-stand kenney-barrel kenney-bucket kenney-candle-cluster kenney-altar-stone kenney-bench-damaged quaternius-sail-boat
           test -s _game/assets/collection/traffic-officer.glb
           test -s _game/assets/free/models/lantern_01.glb
           test -s _game/assets/free/models/vintage_oil_lamp.glb
           test -s _game/assets/free/models/cash_register.glb
+          test -s _game/assets/free/models/campfire_pit.glb
+          test -s _game/assets/free/models/boat_w_sail.glb
       - name: Export Blender models
         run: |
           sudo apt-get update
