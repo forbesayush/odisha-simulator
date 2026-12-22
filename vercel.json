@@ -3,5 +3,43 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "play",
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/horror",
+      "destination": "/?horror=jungle",
+      "permanent": false
+    },
+    {
+      "source": "/nuanai",
+      "destination": "/?horror=jungle",
+      "permanent": false
+    },
+    {
+      "source": "/lodge",
+      "destination": "/?horror=jungle&lodge=1",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)\\.(glb|wasm|ogg|wav|ttf|webp|jpg|png)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    }
+  ]
 }
