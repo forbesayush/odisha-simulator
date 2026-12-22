@@ -289,6 +289,126 @@
       "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/quaternius-ships/models/boat_w_sail/boat_w_sail.glb",
       "source": "https://quaternius.com/packs/ships.html",
       "role": "Wooden sailboat anchored offshore along Puri Beach"
+    },
+    {
+      "id": "kaykit-crate-onions",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "crate_onions.glb",
+      "bytes": 83464,
+      "sha256": "d7b04fca3272463b6102467dfd3372dad88bee00ddc8fe6086b90037c05163c0",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kaykit-restaurant-bits/models/crate_onions/crate_onions.glb",
+      "source": "https://kaylousberg.itch.io/restaurant-bits",
+      "role": "Fresh onion crate outside Lata's Kitchen in Market Lane"
+    },
+    {
+      "id": "kaykit-crate-tomatoes",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "crate_tomatoes.glb",
+      "bytes": 104420,
+      "sha256": "419e112b3f436b6dd1f39bd50d5e65d50e7980343292f85552651d1956db4414",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kaykit-restaurant-bits/models/crate_tomatoes/crate_tomatoes.glb",
+      "source": "https://kaylousberg.itch.io/restaurant-bits",
+      "role": "Fresh tomato crate beside Lata's Kitchen stall"
+    },
+    {
+      "id": "kaykit-crate-potatoes",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "crate_potatoes.glb",
+      "bytes": 52468,
+      "sha256": "31ca11247015370f8267c662080d3a64f0771f8b1bf70f757f8486ee91069357",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kaykit-restaurant-bits/models/crate_potatoes/crate_potatoes.glb",
+      "source": "https://kaylousberg.itch.io/restaurant-bits",
+      "role": "Potato crate beside Market Lane kitchen doorway"
+    },
+    {
+      "id": "kaykit-stool",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "chair_stool.glb",
+      "bytes": 32496,
+      "sha256": "d89ffcd0419bb32aa02b493c456ce99f93a6e1d86dd5e0fcedfc685fe5d5687b",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kaykit-restaurant-bits/models/chair_stool/chair_stool.glb",
+      "source": "https://kaylousberg.itch.io/restaurant-bits",
+      "role": "Roadside chai/dhaba stool outside Lata's Kitchen and Coast Garage"
+    },
+    {
+      "id": "kaykit-dishrack",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "dishrack_plates.glb",
+      "bytes": 60376,
+      "sha256": "02bcafc7a1ae408ad7364dfe584e6c20e9577ebd8f133284cda876cea2448ecb",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kaykit-restaurant-bits/models/dishrack_plates/dishrack_plates.glb",
+      "source": "https://kaylousberg.itch.io/restaurant-bits",
+      "role": "Kitchen plate rack on Lata's Kitchen counter"
+    },
+    {
+      "id": "kenney-shopping-basket",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "shopping_basket.glb",
+      "bytes": 34576,
+      "sha256": "94cd3e8dd81399a68323812a397d87cdd1483739234b2b87297c708e6526d368",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-mini-market/models/shopping_basket/shopping_basket.glb",
+      "source": "https://kenney.nl/assets/mini-market",
+      "role": "Market basket beside the fruit display outside Lata's Kitchen"
+    },
+    {
+      "id": "kenney-bookcase-open",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "bookcase_open.glb",
+      "bytes": 18020,
+      "sha256": "750702218d68c062b15dfef6ab06a4014d1cfa8bd05f02e57c53b7e13bec157c",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-furniture-kit/models/bookcase_open/bookcase_open.glb",
+      "source": "https://kenney.nl/assets/furniture-kit",
+      "role": "Open shelf bookcase for Rina's House and Nuanai rest house"
+    },
+    {
+      "id": "kenney-chair",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "chair.glb",
+      "bytes": 10756,
+      "sha256": "c8a11eec93e89e31250ba91afc1b8d56c3bec7ae86640fd1239f595ff4180883",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-furniture-kit/models/chair/chair.glb",
+      "source": "https://kenney.nl/assets/furniture-kit",
+      "role": "Wooden chair for Rina's House and Nuanai rest house desk"
+    },
+    {
+      "id": "kenney-chest",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "chest.glb",
+      "bytes": 42612,
+      "sha256": "1d2eb42675f808464468dc37c89cafc36c95af07ac315ef243e325a9f1c4fd7c",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-survival-kit/models/chest/chest.glb",
+      "source": "https://kenney.nl/assets/survival-kit",
+      "role": "Supply trunk for Puri boats, Coast Garage, and Nuanai keeper room"
+    },
+    {
+      "id": "kaykit-candle-triple",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "candle_triple.glb",
+      "bytes": 26828,
+      "sha256": "61deaaee76617ac67b43f21e59221ffccf02b7226137d2be88241ccd55777bfc",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kaykit-halloween-bits/models/candle_triple/candle_triple.glb",
+      "source": "https://kaylousberg.itch.io/halloween-bits",
+      "role": "Triple votive candle stand for Nuanai lodge desk and shrine markers"
     }
   ]
 }

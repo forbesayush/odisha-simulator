@@ -73,14 +73,25 @@ export function makeBazaar(scene,{account,stock,translate:t,ui,visit,save,rest,o
   // Bundled CC0 props from Kenney, KayKit & Poly Haven (build-time fetch, silent fallback if absent).
   if(i===0){
    placeFreeProp(root,'cash_register.glb',{x:1.45,y:.92,z:-1.15,height:.42,rotY:0});
+   placeFreeProp(root,'dishrack_plates.glb',{x:-1.5,y:.92,z:-1.2,height:.38,rotY:.15});
    placeFreeProp(root,'display_fruit.glb',{x:2.55,y:0,z:4.65,height:1.05,rotY:-.35});
+   placeFreeProp(root,'shopping_basket.glb',{x:1.85,y:0,z:4.95,height:.34,rotY:.5});
+   placeFreeProp(root,'crate_onions.glb',{x:-2.75,y:0,z:4.75,height:.46,rotY:.2});
+   placeFreeProp(root,'crate_tomatoes.glb',{x:-3.45,y:0,z:4.85,height:.46,rotY:-.15});
+   placeFreeProp(root,'crate_potatoes.glb',{x:-3.1,y:0,z:5.45,height:.44,rotY:.4});
+   placeFreeProp(root,'chair_stool.glb',{x:2.25,y:0,z:5.55,height:.54,rotY:0});
+   placeFreeProp(root,'chair_stool.glb',{x:2.95,y:0,z:5.55,height:.54,rotY:.4});
    placeFreeProp(root,'lantern_01.glb',{x:-2.05,y:0,z:4.45,height:.52,rotY:.2});
   }else if(i===1){
    placeFreeProp(root,'cabinet_medium.glb',{x:3.3,y:0,z:-2.8,height:1.35,rotY:-Math.PI/2});
    placeFreeProp(root,'book_set.glb',{x:3.3,y:1.35,z:-2.8,height:.22,rotY:.25});
+   placeFreeProp(root,'bookcase_open.glb',{x:-3.55,y:0,z:-2.65,height:1.75,rotY:Math.PI/2});
+   placeFreeProp(root,'chair.glb',{x:1.85,y:0,z:-1.65,height:.88,rotY:-.4});
    placeFreeProp(root,'vintage_oil_lamp.glb',{x:-2.4,y:.9,z:-2.6,height:.38,rotY:.5});
   }else{
    placeFreeProp(root,'lantern_01.glb',{x:2.6,y:0,z:4.5,height:.52,rotY:-.2});
+   placeFreeProp(root,'chest.glb',{x:-2.85,y:0,z:-2.5,height:.62,rotY:.1});
+   placeFreeProp(root,'chair_stool.glb',{x:2.1,y:0,z:-1.8,height:.54,rotY:.3});
   }
   return {root,world,local,person,name,title,greeting,angle,i,facade:world(0,5.6),
    cover(visible,atDoor){

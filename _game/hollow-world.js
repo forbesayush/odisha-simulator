@@ -241,6 +241,10 @@ export function hollowWorld(){
   ['candle_multiple.glb',1982,-5.4,.32,.2],
   ['candle_multiple.glb',2388,-5.2,.44,0],
   ['candle_multiple.glb',2388,5.2,.44,.8],
+  ['chest.glb',35,-5.3,.62,.35],
+  ['candle_triple.glb',646,-4.95,.34,.1],
+  ['candle_triple.glb',2394,-4.95,.42,-.2],
+  ['candle_triple.glb',2394,4.95,.42,.2],
  ]){
   const parent=chunks.find(c=>d>=c.d-25&&d<c.d+25).g;
   const y=file==='candle_multiple.glb'&&d!==2388?1.25:0;
