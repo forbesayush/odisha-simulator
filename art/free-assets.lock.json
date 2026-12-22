@@ -193,6 +193,102 @@
       "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kaykit-furniture-bits/models/book_set/book_set.glb",
       "source": "https://kaylousberg.itch.io/furniture-bits",
       "role": "Register and shelf books for Nuanai night desk and study scenes"
+    },
+    {
+      "id": "kenney-campfire-pit",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "campfire_pit.glb",
+      "bytes": 33900,
+      "sha256": "57088ce40f01330237a0e9800694f946f0d77ad544387f446077d9558cf65a37",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-survival-kit/models/campfire_pit/campfire_pit.glb",
+      "source": "https://kenney.nl/assets/survival-kit",
+      "role": "Beach and fishing-hamlet fire pit for Puri shore and Nuanai start"
+    },
+    {
+      "id": "kenney-fishing-stand",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "campfire_fishing_stand.glb",
+      "bytes": 17628,
+      "sha256": "adcbf42d1fa86b04d74910f7887692308eba673b64ee4abce70690b37bd592c6",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-survival-kit/models/campfire_fishing_stand/campfire_fishing_stand.glb",
+      "source": "https://kenney.nl/assets/survival-kit",
+      "role": "Coastal fish drying rack for Puri beach and Nuanai hamlet"
+    },
+    {
+      "id": "kenney-barrel",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "barrel.glb",
+      "bytes": 41688,
+      "sha256": "d92bf13b66704df5c2f73205904f82382565fbb130a318401b94d9dc8cf057f5",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-survival-kit/models/barrel/barrel.glb",
+      "source": "https://kenney.nl/assets/survival-kit",
+      "role": "Wooden salt and fishing barrels beside boats and stalls"
+    },
+    {
+      "id": "kenney-bucket",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "bucket.glb",
+      "bytes": 15252,
+      "sha256": "41c0b7842f9dd8f8ae8e73e6d1becaedf0e6b93cda210623f793116e0b0d6360",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-survival-kit/models/bucket/bucket.glb",
+      "source": "https://kenney.nl/assets/survival-kit",
+      "role": "Utility bucket beside coastal boats and village wells"
+    },
+    {
+      "id": "kenney-candle-cluster",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "candle_multiple.glb",
+      "bytes": 28264,
+      "sha256": "e4b95a3e55582dd17af57a00b147c0cef584cd9f0c06d49c8ee6ff5b5f30d53d",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-graveyard-kit/models/candle_multiple/candle_multiple.glb",
+      "source": "https://kenney.nl/assets/graveyard-kit",
+      "role": "Votive candle clusters at Nuanai forest shrine and temple gate"
+    },
+    {
+      "id": "kenney-altar-stone",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "altar_stone.glb",
+      "bytes": 28128,
+      "sha256": "8b318767e247651171c22e0eb515835b1032fc80cc771e1ca57117a38dd28851",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-graveyard-kit/models/altar_stone/altar_stone.glb",
+      "source": "https://kenney.nl/assets/graveyard-kit",
+      "role": "Wayside carved stone shrine plinth along Balukhand forest trail"
+    },
+    {
+      "id": "kenney-bench-damaged",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "bench_damaged.glb",
+      "bytes": 34504,
+      "sha256": "61e957e0244ab76010f26f8ec1ba30be3cd277911a45a2d4db0b798ba4f09a4c",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-graveyard-kit/models/bench_damaged/bench_damaged.glb",
+      "source": "https://kenney.nl/assets/graveyard-kit",
+      "role": "Weathered resting bench at tidal bridge and Nuanai rest house"
+    },
+    {
+      "id": "quaternius-sail-boat",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "boat_w_sail.glb",
+      "bytes": 54372,
+      "sha256": "cdcc27c8febe117fabcd74529772f40cfd6b2da53e57dd142c759bfc6dbcdfbe",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/quaternius-ships/models/boat_w_sail/boat_w_sail.glb",
+      "source": "https://quaternius.com/packs/ships.html",
+      "role": "Wooden sailboat anchored offshore along Puri Beach"
     }
   ]
 }

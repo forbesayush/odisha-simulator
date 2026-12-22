@@ -5,6 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {human} from './stride.js';
 import {apparition} from './mohini.js';
 import {prop} from './odisha-models.js';
+import {placeFreeProp} from './free-props.js';
 import {center as X,tunnels,tunnelAt,tasks,logs,barricades,sighting,clamp} from './hollow-route.js';
 
 const tau=Math.PI*2;
@@ -222,6 +223,28 @@ export function hollowWorld(){
  for(const [name,d,side,size] of [['heritage',33,-12,10],['hut',79,-8,7],['hut',158,-8,7],['broken-gate',301,10,8],['village-pump',463,-5,2],['hut',922,8,7],['villa',1209,12,12],['ambassador',1184,-7,4.45],['heritage',1243,-10,10],['broken-gate',1399,10,8],['village-pump',1582,-4.1,1.6],['hut',1740,9,7],['heritage',2080,11,10],['broken-gate',2204,-10,8],['courtyard',2353,-13,13],['mandapa',2421,0,32]]){
   const parent=chunks.find(c=>d>=c.d-25&&d<c.d+25).g;
   prop(parent,name,X(d)+side,0,-d,side?-Math.sign(side)*1.16:0,size).catch(console.warn);
+ }
+ // Bundled CC0 coastal hamlet, shrine, and watch-post dressing (off the playable road).
+ for(const [file,d,side,height,rotY] of [
+  ['campfire_pit.glb',24,-5.4,.62,.2],
+  ['campfire_fishing_stand.glb',26,-6.2,1.5,.5],
+  ['barrel.glb',38,-5.2,.86,.1],
+  ['bucket.glb',39.2,-4.8,.4,-.3],
+  ['campfire_pit.glb',84,-5.3,.6,.9],
+  ['barrel.glb',152,-5.2,.84,1.2],
+  ['altar_stone.glb',455,5.3,1.25,-.3],
+  ['candle_multiple.glb',455,5.3,.32,0],
+  ['bench_damaged.glb',642,-5.1,.78,1.57],
+  ['bench_damaged.glb',1175,5.3,.78,-1.57],
+  ['barrel.glb',1189,-5.3,.85,.4],
+  ['altar_stone.glb',1982,-5.4,1.25,.4],
+  ['candle_multiple.glb',1982,-5.4,.32,.2],
+  ['candle_multiple.glb',2388,-5.2,.44,0],
+  ['candle_multiple.glb',2388,5.2,.44,.8],
+ ]){
+  const parent=chunks.find(c=>d>=c.d-25&&d<c.d+25).g;
+  const y=file==='candle_multiple.glb'&&d!==2388?1.25:0;
+  placeFreeProp(parent,file,{x:X(d)+side,y,z:-d,height,rotY});
  }
  for(const [d,x] of tasks){
   const g=new T.Group();scene.add(g);g.position.set(X(d)+x,.18,-d-.98);
