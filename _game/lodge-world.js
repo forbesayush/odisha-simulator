@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {orbit} from './night-camera.js';
 import {walls,blocked,exits,gap} from './lodge.js';
+import {placeFreeProp} from './free-props.js';
 
 export function lodgeWorld(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(66,1,.045,55);
@@ -176,6 +177,18 @@ export function lodgeWorld(){
  });
  for(const [m,list] of batches){
   const o=new T.InstancedMesh(boxGeo,m,list.length);list.forEach((a,i)=>o.setMatrixAt(i,a));scene.add(o);
+ }
+ // Bundled CC0 props from Poly Haven & KayKit (build-time fetch, silent fallback if absent).
+ placeFreeProp(scene,'vintage_oil_lamp.glb',{x:-3.12,y:1.11,z:.16,height:.42,rotY:.3});
+ placeFreeProp(scene,'book_set.glb',{x:-2.92,y:1.11,z:-.28,height:.18,rotY:-.22});
+ placeFreeProp(scene,'cabinet_medium.glb',{x:4.1,y:0,z:-2.35,height:1.35,rotY:Math.PI});
+ placeFreeProp(scene,'lantern_01.glb',{x:-5.25,y:1.10,z:-10.22,height:.44,rotY:.4});
+ placeFreeProp(scene,'lantern_01.glb',{x:2.65,y:0,z:-34.85,height:.48,rotY:-.3});
+ placeFreeProp(scene,'book_set.glb',{x:5.22,y:1.08,z:-10.21,height:.20,rotY:.35});
+ placeFreeProp(scene,'cabinet_medium.glb',{x:-6.6,y:0,z:-1.6,height:1.32,rotY:Math.PI/2});
+ placeFreeProp(scene,'cabinet_medium.glb',{x:6.6,y:0,z:-1.6,height:1.32,rotY:-Math.PI/2});
+ for(const z of [-12,-20,-28]){
+  placeFreeProp(scene,'caged_hanging_light.glb',{x:0,y:3.56,z,height:.48,hang:true});
  }
  let exposure;
  return (renderer,p,view,player,ghost,calm)=>{
