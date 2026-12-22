@@ -1,4 +1,5 @@
 import {prop} from './odisha-models.js';
+import {placeFreeProp} from './free-props.js';
 import * as T from 'three';
 import {point,yawAt,blenderAsset,label} from './world.js';
 import {human} from './stride.js';
@@ -69,6 +70,18 @@ export function makeBazaar(scene,{account,stock,translate:t,ui,visit,save,rest,o
    host.add(figure.model);figure.pose(.35,.2);root.add(host);
    root.userData.host=true;
   });
+  // Bundled CC0 props from Kenney, KayKit & Poly Haven (build-time fetch, silent fallback if absent).
+  if(i===0){
+   placeFreeProp(root,'cash_register.glb',{x:1.45,y:.92,z:-1.15,height:.42,rotY:0});
+   placeFreeProp(root,'display_fruit.glb',{x:2.55,y:0,z:4.65,height:1.05,rotY:-.35});
+   placeFreeProp(root,'lantern_01.glb',{x:-2.05,y:0,z:4.45,height:.52,rotY:.2});
+  }else if(i===1){
+   placeFreeProp(root,'cabinet_medium.glb',{x:3.3,y:0,z:-2.8,height:1.35,rotY:-Math.PI/2});
+   placeFreeProp(root,'book_set.glb',{x:3.3,y:1.35,z:-2.8,height:.22,rotY:.25});
+   placeFreeProp(root,'vintage_oil_lamp.glb',{x:-2.4,y:.9,z:-2.6,height:.38,rotY:.5});
+  }else{
+   placeFreeProp(root,'lantern_01.glb',{x:2.6,y:0,z:4.5,height:.52,rotY:-.2});
+  }
   return {root,world,local,person,name,title,greeting,angle,i,facade:world(0,5.6),
    cover(visible,atDoor){
     const outside=!!exterior&&!!interior&&visible&&!atDoor;

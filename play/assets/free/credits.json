@@ -1,0 +1,77 @@
+{
+  "generatedBy": "art/free-assets.mjs",
+  "assets": [
+    {
+      "id": "ph-lantern-01",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://polyhaven.com/a/lantern_01",
+      "file": "models/lantern_01.glb",
+      "sha256": "9adf3f7ada6a8ecfba7bf01e9c0ab429088f91c9c664ebe41b531bd973d1f2dd",
+      "role": "Handheld/porch lantern prop for Nuanai lodge and temple approaches"
+    },
+    {
+      "id": "ph-oil-lamp",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://polyhaven.com/a/vintage_oil_lamp",
+      "file": "models/vintage_oil_lamp.glb",
+      "sha256": "2e587f15d5de518793e63166c4f39bfff2432d71421a8445dc7646562a3eb82d",
+      "role": "Vintage hurricane lamp for cyclone shelter and rest house desk"
+    },
+    {
+      "id": "ph-hanging-light",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://polyhaven.com/a/caged_hanging_light",
+      "file": "models/caged_hanging_light.glb",
+      "sha256": "e8f2a3a9de330d643e2a34589a2d15ecdfc9ed7ef9098f3d03e3c7f05b3d17bb",
+      "role": "Industrial corridor bulkhead light for Nuanai lodge and underpass"
+    },
+    {
+      "id": "kenney-cash-register",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/mini-market",
+      "file": "models/cash_register.glb",
+      "sha256": "2216795d7f941a5fbacda347ef829b8e6eea9c623cfc4747f099e37c6c286f75",
+      "role": "Counter register prop for Lata's Kitchen and Market Lane shops"
+    },
+    {
+      "id": "kenney-display-fruit",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/mini-market",
+      "file": "models/display_fruit.glb",
+      "sha256": "6f9b4714263e6eb0d4b991aacd0bed87b563a87c76931db4d019a7d5b19faad6",
+      "role": "Roadside fruit crate display for Market Lane and bazaar stalls"
+    },
+    {
+      "id": "kaykit-bed-single",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/furniture-bits",
+      "file": "models/bed_single_a.glb",
+      "sha256": "f017af6a17db411ab041af14e39f556b1ecfae7ccb1abf88079824de2000b25c",
+      "role": "Keeper room cot for Nuanai rest house and Rina's guest room"
+    },
+    {
+      "id": "kaykit-cabinet-medium",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/furniture-bits",
+      "file": "models/cabinet_medium.glb",
+      "sha256": "7fff584a7a2ce78d2b2b806b958afbd8204e48401f629b0b0e82b5543242cd2a",
+      "role": "Interior storage cabinet for Market Lane and lodge rooms"
+    },
+    {
+      "id": "kaykit-book-set",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/furniture-bits",
+      "file": "models/book_set.glb",
+      "sha256": "377844b032b6a8e913a4f435de7640d994417abfb40ee58a9b8e021fc8a3ed1b",
+      "role": "Register and shelf books for Nuanai night desk and study scenes"
+    }
+  ]
+}
