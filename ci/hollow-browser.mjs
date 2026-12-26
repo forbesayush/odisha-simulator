@@ -50,7 +50,7 @@ try{
  };
  const ready=async()=>{
   for(let i=0;i<60;i++){
-   if(await run('document.documentElement.dataset.game==="ready"&&!document.getElementById("start").disabled'))return;
+   if(await run('document.documentElement?.dataset.game==="ready"&&!document.getElementById("start")?.disabled'))return;
    await wait(250);
   }
   throw new Error('Game did not initialize '+JSON.stringify({errors,page:await run('({url:location.href,body:document.body?.innerText.slice(0,600)})')}));
