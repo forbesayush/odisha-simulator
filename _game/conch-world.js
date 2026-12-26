@@ -1,6 +1,7 @@
 import {orbit} from './night-camera.js';
 import {seatedVisitor} from './traveller.js';
 import {prop} from './odisha-models.js';
+import {placeFreeProp} from './free-props.js';
 import * as T from 'three';
 import {decorate} from './lanes.js';
 import {rites} from './conch.js';
@@ -78,6 +79,16 @@ export function nightWorld(){
  const flag=new T.Mesh(new T.PlaneGeometry(5.4,1.46,16,2),new T.MeshBasicMaterial({color:0xff4121,side:T.DoubleSide}));
  flag.position.set(-2.7,34,-22);scene.add(flag);
  for(const side of [-1,1])prop(scene,'trishul',side*3.2,.025,3.8,0,2.8,true).catch(console.warn);
+ // Bundled CC0 ruin arch, carved gate pillars, abandoned cart, crate, and votive candles.
+ placeFreeProp(scene,'arch_round.glb',{x:0,y:0,z:5.6,height:6.4,rotY:0});
+ for(const side of [-1,1]){
+  placeFreeProp(scene,'pillar_square.glb',{x:side*5.2,y:0,z:4.8,height:2.4,rotY:0});
+  placeFreeProp(scene,'candle_multiple.glb',{x:side*4.6,y:0,z:3.6,height:.46,rotY:side*.4});
+ }
+ placeFreeProp(scene,'cart.glb',{x:-6.8,y:0,z:18.5,height:1.4,rotY:.55});
+ placeFreeProp(scene,'box_large.glb',{x:6.7,y:0,z:24.2,height:1.05,rotY:-.35});
+ placeFreeProp(scene,'candle_triple.glb',{x:-5.6,y:0,z:12.2,height:.42,rotY:.2});
+ placeFreeProp(scene,'lantern_01.glb',{x:5.6,y:0,z:12.2,height:.56,rotY:-.3});
  for(let i=0;i<7;i++)box(i%2?0xf0aa4e:0xffeac7,0,7.5+i*.73,-9,15-i*1.8,.8,10-i*1.18);
  for(const side of [-1,1]){
   box(stone,side*9.2,2.5,-8,10,5,4);

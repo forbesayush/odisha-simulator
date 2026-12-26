@@ -245,6 +245,19 @@ export function hollowWorld(){
   ['candle_triple.glb',646,-4.95,.34,.1],
   ['candle_triple.glb',2394,-4.95,.42,-.2],
   ['candle_triple.glb',2394,4.95,.42,.2],
+  ['well.glb',48,-6.6,3.1,.3],
+  ['water_tower.glb',1158,10.2,9.2,-.2],
+  ['arch_round.glb',308,5.8,4.6,.35],
+  ['arch_round.glb',2218,-5.8,4.8,-.2],
+  ['column_round_short.glb',2382,-5.6,2.8,.1],
+  ['column_round_short.glb',2382,5.6,2.8,-.1],
+  ['cart.glb',1182,5.7,1.4,-.7],
+  ['bricks.glb',304,6.4,.9,.3],
+  ['bricks.glb',1402,6.2,.85,1.1],
+  ['bricks.glb',2208,-6.3,.9,-.4],
+  ['detail_barrier_strong_damaged.glb',654,4.9,1.05,.25],
+  ['detail_barrier_strong_damaged.glb',1414,4.9,1.05,-.2],
+  ['fence_fortified.glb',1806,-5.8,1.5,.2],
  ]){
   const parent=chunks.find(c=>d>=c.d-25&&d<c.d+25).g;
   const y=file==='candle_multiple.glb'&&d!==2388?1.25:0;
