@@ -82,16 +82,25 @@ export function makeBazaar(scene,{account,stock,translate:t,ui,visit,save,rest,o
    placeFreeProp(root,'chair_stool.glb',{x:2.25,y:0,z:5.55,height:.54,rotY:0});
    placeFreeProp(root,'chair_stool.glb',{x:2.95,y:0,z:5.55,height:.54,rotY:.4});
    placeFreeProp(root,'lantern_01.glb',{x:-2.05,y:0,z:4.45,height:.52,rotY:.2});
+   placeFreeProp(root,'detail_awning_wide.glb',{x:0,y:2.85,z:4.58,height:.75,rotY:0});
+   placeFreeProp(root,'detail_light_single.glb',{x:-4.6,y:0,z:4.7,height:3.6,rotY:0});
+   placeFreeProp(root,'detail_bench.glb',{x:3.85,y:0,z:5.3,height:.84,rotY:0});
   }else if(i===1){
    placeFreeProp(root,'cabinet_medium.glb',{x:3.3,y:0,z:-2.8,height:1.35,rotY:-Math.PI/2});
    placeFreeProp(root,'book_set.glb',{x:3.3,y:1.35,z:-2.8,height:.22,rotY:.25});
    placeFreeProp(root,'bookcase_open.glb',{x:-3.55,y:0,z:-2.65,height:1.75,rotY:Math.PI/2});
    placeFreeProp(root,'chair.glb',{x:1.85,y:0,z:-1.65,height:.88,rotY:-.4});
    placeFreeProp(root,'vintage_oil_lamp.glb',{x:-2.4,y:.9,z:-2.6,height:.38,rotY:.5});
+   placeFreeProp(root,'detail_light_single.glb',{x:4.6,y:0,z:4.7,height:3.6,rotY:0});
+   placeFreeProp(root,'bench.glb',{x:-3.2,y:0,z:5.15,height:.82,rotY:0});
   }else{
    placeFreeProp(root,'lantern_01.glb',{x:2.6,y:0,z:4.5,height:.52,rotY:-.2});
    placeFreeProp(root,'chest.glb',{x:-2.85,y:0,z:-2.5,height:.62,rotY:.1});
    placeFreeProp(root,'chair_stool.glb',{x:2.1,y:0,z:-1.8,height:.54,rotY:.3});
+   placeFreeProp(root,'box_large.glb',{x:-3.6,y:0,z:4.95,height:1.0,rotY:.25});
+   placeFreeProp(root,'cart.glb',{x:3.85,y:0,z:5.15,height:1.35,rotY:-.6});
+   placeFreeProp(root,'firehydrant.glb',{x:4.8,y:0,z:4.65,height:.82,rotY:0});
+   placeFreeProp(root,'dumpster.glb',{x:-4.95,y:0,z:4.25,height:1.15,rotY:Math.PI/2});
   }
   return {root,world,local,person,name,title,greeting,angle,i,facade:world(0,5.6),
    cover(visible,atDoor){

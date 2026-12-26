@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {landmarks} from './exploration.js';
+import {placeFreeProp} from './free-props.js';
 
 export function makeLandscape(scene, {box, pole, sphere, sign, stall, obstacles}) {
  const ivory = 0xefdfba, stone = 0xba9e73, red = 0xaf5a41, dark = 0x403c33;
@@ -28,6 +29,14 @@ export function makeLandscape(scene, {box, pole, sphere, sign, stall, obstacles}
  }
  reserve(x, z, 10);
  sign(scene, 'DHAULI', x, z + 16, 3.2);
+ // Bundled CC0 sandstone ruins, carved pillars, and viewing benches around Dhauli steps.
+ placeFreeProp(scene, 'arch_round.glb', {x, y: 0, z: z + 19.5, height: 5.4, rotY: 0});
+ placeFreeProp(scene, 'column_round_short.glb', {x: x - 6.8, y: 0, z: z + 14.5, height: 2.8, rotY: .2});
+ placeFreeProp(scene, 'column_round_short.glb', {x: x + 6.8, y: 0, z: z + 14.5, height: 2.8, rotY: -.3});
+ placeFreeProp(scene, 'pillar_square.glb', {x: x - 11.5, y: 0, z: z + 13.5, height: 2.2, rotY: 0});
+ placeFreeProp(scene, 'pillar_square.glb', {x: x + 11.5, y: 0, z: z + 13.5, height: 2.2, rotY: 0});
+ placeFreeProp(scene, 'bench.glb', {x: x - 9.2, y: 0, z: z + 16.2, height: .82, rotY: .25});
+ placeFreeProp(scene, 'bench.glb', {x: x + 9.2, y: 0, z: z + 16.2, height: .82, rotY: -.25});
 
  const paints = [0xe2af64, 0xc87a5c, 0x6fac9a, 0xd6ac91, 0xbcc19a];
  for (const side of [-1, 1]) {
@@ -50,6 +59,11 @@ export function makeLandscape(scene, {box, pole, sphere, sign, stall, obstacles}
  box(village.x, -.023, village.z, 82, .06, 12, 0xae7750);
  for (let i = -3; i <= 3; i++) stall(village.x + i * 6, village.z + 5.8, paints[(i + 3) % paints.length]);
  sign(scene, 'RAGHURAJPUR', village.x, village.z + 17, 3.4);
+ // Bundled CC0 village well, water tower, handcart, and stone rubble in Raghurajpur.
+ placeFreeProp(scene, 'well.glb', {x: village.x - 16.5, y: 0, z: village.z + 15.5, height: 3.1, rotY: .4});
+ placeFreeProp(scene, 'water_tower.glb', {x: village.x + 28, y: 0, z: village.z - 22, height: 9.5, rotY: -.3});
+ placeFreeProp(scene, 'cart.glb', {x: village.x + 15.5, y: 0, z: village.z + 14.2, height: 1.4, rotY: -.8});
+ placeFreeProp(scene, 'bricks.glb', {x: village.x - 24, y: 0, z: village.z + 15.2, height: .85, rotY: .5});
 
  const hx = hide.x, hz = hide.z;
  for (const dx of [-5.5, 5.5]) {
@@ -62,6 +76,11 @@ export function makeLandscape(scene, {box, pole, sphere, sign, stall, obstacles}
  for (let i = 0; i < 10; i++) box(hx, .18 + i * .2, hz - 10.3 + i * .68, 3.2, .21, 1.2, stone);
  reserve(hx, hz, 5.8);
  sign(scene, 'CHILIKA WETLANDS', hx, hz - 12, 3.2);
+ // Bundled CC0 boardwalk fence, supply crate, and birdwatching bench at Chilika.
+ placeFreeProp(scene, 'fence_fortified.glb', {x: hx - 8.5, y: 0, z: hz - 10.5, height: 1.45, rotY: .2});
+ placeFreeProp(scene, 'fence_fortified.glb', {x: hx + 8.5, y: 0, z: hz - 10.5, height: 1.45, rotY: -.2});
+ placeFreeProp(scene, 'box_large.glb', {x: hx + 7.2, y: 0, z: hz - 6.8, height: 1.05, rotY: .4});
+ placeFreeProp(scene, 'detail_bench.glb', {x: hx - 6.6, y: 0, z: hz - 11.2, height: .85, rotY: 0});
  for (let i = 0; i < 90; i++) {
   const px = hx + Math.sin(i * 1.72) * (12 + i * .53), pz = hz + 14 + Math.cos(i * 2.22) * 11;
   const h = 1.0 + (i % 7) * .24;

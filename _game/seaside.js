@@ -73,9 +73,15 @@ export function seaside(scene,obstacles=[]){
   }
   if(i===0||i===3){
    placeFreeProp(coast,'chest.glb',{x:x-2.55,y:0,z:z+.65,height:.58,rotY:.4});
+   placeFreeProp(coast,'box_large.glb',{x:x-3.55,y:0,z:z-1.2,height:.95,rotY:-.3});
   }
   placeFreeProp(coast,'barrel.glb',{x:x-1.95,y:0,z:z+2.2,height:.82,rotY:i*.7});
   placeFreeProp(coast,'bucket.glb',{x:x-1.15,y:0,z:z+2.55,height:.38,rotY:-.4});
+ }
+ // Coastal dune fence and viewing benches facing the Bay of Bengal (clear of sprint gates).
+ for(const z of [92,176,288]){
+  placeFreeProp(coast,'fence_fortified.glb',{x:519.5,y:0,z,height:1.4,rotY:Math.PI/2});
+  placeFreeProp(coast,'bench.glb',{x:521.2,y:0,z:z+3.2,height:.82,rotY:Math.PI/2});
  }
  // Traditional wooden sailboat anchored just offshore on the Bay of Bengal side.
  placeFreeProp(coast,'boat_w_sail.glb',{x:566,y:-.12,z:124,height:4.4,rotY:1.15});
