@@ -234,6 +234,150 @@
       "file": "models/candle_triple.glb",
       "sha256": "61deaaee76617ac67b43f21e59221ffccf02b7226137d2be88241ccd55777bfc",
       "role": "Triple votive candle stand for Nuanai lodge desk and shrine markers"
+    },
+    {
+      "id": "quaternius-well",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/farmbuildings.html",
+      "file": "models/well.glb",
+      "sha256": "ac9298bbc2c2a2ee182749b97ae3e902c69ea6524057436f8a23d7814bd4d9c6",
+      "role": "Covered stone village well for Raghurajpur Craft Lane and Nuanai hamlet"
+    },
+    {
+      "id": "quaternius-water-tower",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/farmbuildings.html",
+      "file": "models/water_tower.glb",
+      "sha256": "c510563dbf7ffe1a4750fc7caed80d94f0fd657e6c683956454ebdb88cfee103",
+      "role": "Overhead rural water tower landmark for Raghurajpur and Nuanai coast"
+    },
+    {
+      "id": "quaternius-arch-round",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/ultimatemodularruins.html",
+      "file": "models/arch_round.glb",
+      "sha256": "0d49055b3acc38344725604dcf28d7420d126926e55df55a07afe676fcdc1dde",
+      "role": "Weathered stone ruin archway at Dhauli, Last Conch, and Balukhand forest"
+    },
+    {
+      "id": "quaternius-column-short",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/ultimatemodularruins.html",
+      "file": "models/column_round_short.glb",
+      "sha256": "046dbf7e6f61ef957f85d4acd6f141419528d103cf685cfff6f4f0fd09fecc03",
+      "role": "Carved sandstone ruin column flanking Dhauli steps and temple road"
+    },
+    {
+      "id": "quaternius-ruins-cart",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/ultimatemodularruins.html",
+      "file": "models/cart.glb",
+      "sha256": "5cfbb00412825d4a84c9b5ca3caeba687ec94cf18678b9acb4b06ac4c17897a4",
+      "role": "Wooden handcart for Raghurajpur, Market Lane, Last Conch, and Nuanai lodge"
+    },
+    {
+      "id": "quaternius-bricks",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/ultimatemodularruins.html",
+      "file": "models/bricks.glb",
+      "sha256": "5869b74b9e5cac7f192b2b5e6c340c7fea0b567649d66fcf310e53130317bbfb",
+      "role": "Weathered stone rubble cluster near collapsed gates and Raghurajpur lane"
+    },
+    {
+      "id": "kenney-urban-bench",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/retro-urban-kit",
+      "file": "models/detail_bench.glb",
+      "sha256": "eeb10117a2f8f86285770363726c1c53596de0367ea801423685fb114f6016be",
+      "role": "Roadside urban bench for Market Lane and Chilika Bird Hide"
+    },
+    {
+      "id": "kenney-urban-awning",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/retro-urban-kit",
+      "file": "models/detail_awning_wide.glb",
+      "sha256": "7c2cf6fa0a5c6d94b3bab535e514b6ba19d6f46e99020aa6226fe7f7da4af489",
+      "role": "Wide shopfront canopy over Lata's Kitchen doorway in Market Lane"
+    },
+    {
+      "id": "kenney-urban-barrier",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/retro-urban-kit",
+      "file": "models/detail_barrier_strong_damaged.glb",
+      "sha256": "03e67907e1e5293d60989eef18a170b59f5b42fada2cb6bde294ab6fa2f3c018",
+      "role": "Cracked concrete barrier along Nuanai tidal bridge and sluice approach"
+    },
+    {
+      "id": "kenney-urban-light",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/retro-urban-kit",
+      "file": "models/detail_light_single.glb",
+      "sha256": "4767b0ea413a699abacde2193f70f3ba608c052a7c794fe2d3f183190d0561cd",
+      "role": "Urban single lamppost lining Market Lane buildings"
+    },
+    {
+      "id": "kaykit-city-bench",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/city-builder-bits",
+      "file": "models/bench.glb",
+      "sha256": "cd99c6ad8979a3fb7384cf6112d57d3ebd192a6898e34e1f69371a900b1853c2",
+      "role": "Courtyard park bench at Dhauli Peace Pagoda and Puri Seafront"
+    },
+    {
+      "id": "kaykit-firehydrant",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/city-builder-bits",
+      "file": "models/firehydrant.glb",
+      "sha256": "ca04284505f826ddf82639b4d29d7dc35816a609ead6d70920b882b03f30f6f5",
+      "role": "Street hydrant beside Coast Garage in Market Lane"
+    },
+    {
+      "id": "kaykit-dumpster",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/city-builder-bits",
+      "file": "models/dumpster.glb",
+      "sha256": "ab69932141c2f0d4d979a632dddc0b7f4b9a53d7ce38febe440ab786a815982b",
+      "role": "Municipal waste bin beside Market Lane back corner"
+    },
+    {
+      "id": "kenney-pillar-square",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/graveyard-kit",
+      "file": "models/pillar_square.glb",
+      "sha256": "762866e6dd322b06ab8ef83d4d0a1f306bfc5e22135861d42e0d494e3e431241",
+      "role": "Carved square stone gate pillar at Dhauli and The Last Conch market"
+    },
+    {
+      "id": "kenney-fence-fortified",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/survival-kit",
+      "file": "models/fence_fortified.glb",
+      "sha256": "d00fa2b2f217a157a43e1e25faa0f64045e60752d471380f951b60f83f8f8148",
+      "role": "Timber coastal barricade fence for Chilika, Puri dunes, and Nuanai watch post"
+    },
+    {
+      "id": "kenney-box-large",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/survival-kit",
+      "file": "models/box_large.glb",
+      "sha256": "641bb12d664fa1b772913a8f1a2366e0ef506905246fd8e6c8c3682e66ef665b",
+      "role": "Large wooden shipping crate for Coast Garage, Chilika, Puri Beach, and Last Conch"
     }
   ]
 }
