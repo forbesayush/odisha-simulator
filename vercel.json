@@ -19,6 +19,11 @@
       "source": "/lodge",
       "destination": "/?horror=jungle&lodge=1",
       "permanent": false
+    },
+    {
+      "source": "/test",
+      "destination": "/?test=odisha",
+      "permanent": false
     }
   ],
   "headers": [
