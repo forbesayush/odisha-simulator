@@ -30,7 +30,19 @@ export const tales=[
  tr('Jaya has made garlands for everyone else. Let’s make one for her. Find the marigolds on the right.','जया सबको माला देती है। आज उसके लिए बनाते हैं। दाईं तरफ़ गेंदे के फूल हैं।','ଜୟା ସମସ୍ତଙ୍କ ପାଇଁ ମାଳା ବନାଏ। ଆଜି ତା ପାଇଁ ଡାହାଣ ପଟୁ ଗେଣ୍ଡୁ ଫୁଲ ନିଅ।'),
  tr('Add the white flowers by the entrance.','दरवाज़े के पास से सफ़ेद फूल भी पिरो लो।','ଦୁଆର ପାଖରୁ ଧଳା ଫୁଲ ଗୁନ୍ଥ।'),
  tr('Tie the red thread at the left pillar.','बाएँ खंभे के पास लाल धागा बाँध दो।','ବାମ ଖୁଣ୍ଟ ପାଖରେ ନାଲି ସୂତା ବାନ୍ଧ।'),
- tr('Jaya puts on the garland and saves a flower for you.','जया ने माला पहन ली। देखो, एक फूल उसने तुम्हारे लिए रखा है।','ଜୟା ମାଳା ପିନ୍ଧି ତୁମ ପାଇଁ ଫୁଲଟିଏ ରଖିଛି।')]}
+ tr('Jaya puts on the garland and saves a flower for you.','जया ने माला पहन ली। देखो, एक फूल उसने तुम्हारे लिए रखा है।','ଜୟା ମାଳା ପିନ୍ଧି ତୁମ ପାଇଁ ଫୁଲଟିଏ ରଖିଛି।')]},
+ {id:'pennant',device:true,order:[0,2,1],title:tr('The kite on the hill','पहाड़ी की पतंग','ପାହାଡ଼ର ଗୁଡ଼ି'),
+ action:tr('Collect a piece','टुकड़ा उठाएँ','ଖଣ୍ଡଟି ଉଠାନ୍ତୁ'),lines:[
+ tr('A gust tore Tara’s kite in two. A scrap of blue paper landed by the steps.','हवा में तारा की पतंग फट गई। सीढ़ियों पर नीला कागज़ है।','ପବନରେ ତାରାର ଗୁଡ଼ି ଚିରିଗଲା। ପାହାଚ ପାଖରେ ନୀଳ କାଗଜ ପଡ଼ିଛି।'),
+ tr('Half a painted moon. Find its other half by the right pillar.','आधा चाँद बना है। बाकी आधा दाएँ खंभे के पास है।','ଅଧା ଜହ୍ନ ଅଙ୍କା ହୋଇଛି। ଆଉ ଅଧା ଡାହାଣ ଖୁଣ୍ଟ ପାଖରେ ଅଛି।'),
+ tr('A spool is rolling towards the left lamp. Catch it!','चरखी बाएँ दीये की ओर लुढ़क रही है। पकड़ो!','ନଟେଇଟି ବାମ ଦୀପ ଆଡ଼କୁ ଗଡ଼ୁଛି। ଧର!'),
+ tr('Tara patches the tear with a gold star. A little moon climbs into the afternoon sky.','तारा ने सुनहरा सितारा चिपकाया। दोपहर के आसमान में छोटा सा चाँद उड़ चला।','ତାରା ସୁନେଲି ତାରାଟିଏ ଲଗାଇଲା। ଦିନ ଆକାଶରେ ଛୋଟ ଜହ୍ନଟି ଉଡ଼ିଲା।')]},
+ {id:'slate',device:true,order:[1,0,2],title:tr('The first letter','पहला अक्षर','ପ୍ରଥମ ଅକ୍ଷର'),
+ action:tr('Trace a stroke','रेखा खींचें','ଗାର ଟାଣନ୍ତୁ'),lines:[
+ tr('Tomorrow is Binu’s first day at school. Help him trace ମ on the slate to the left.','कल बीनू का स्कूल में पहला दिन है। बाईं पट्टी पर ମ लिखने में मदद करो।','କାଲି ବିନୁର ସ୍କୁଲରେ ପ୍ରଥମ ଦିନ। ବାମ ପଟ ସିଲଟରେ ମ ଲେଖିବାରେ ସାହାଯ୍ୟ କର।'),
+ tr('A curve like a river. Draw the next one near the entrance.','नदी जैसा मोड़। अगली रेखा दरवाज़े के पास बनाओ।','ନଦୀ ଭଳି ବଙ୍କା। ଆଉ ଗୋଟିଏ ଦୁଆର ପାଖରେ ଟାଣ।'),
+ tr('He wants to write ମା. Add the last mark on the right.','वह ମା लिखना चाहता है। दाईं ओर आखिरी मात्रा जोड़ो।','ସେ ମା ଲେଖିବାକୁ ଚାହେଁ। ଡାହାଣ ପଟେ ଆକାର ଯୋଡ଼।'),
+ tr('“Maa!” He runs down the steps, holding the slate high so his mother can read it.','“माँ!” बीनू पट्टी ऊपर उठाकर सीढ़ियों से माँ की ओर दौड़ा।','“ମା!” ବିନୁ ସିଲଟଟା ଟେକି ମାଆ ପାଖକୁ ଦୌଡ଼ିଗଲା।')]}
 ];
 export const stations=[[0,9.55],[-2.55,5.65],[2.55,5.65]];
 export const reward=150;

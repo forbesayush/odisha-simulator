@@ -41,7 +41,11 @@ export const temples=[
   note:tr('Hari sells green coconuts by the sandstone towers.','मंदिर के पास हरि से नारियल लें।','ମନ୍ଦିର ପାଖରେ ହରି ପଇଡ଼ ବିକନ୍ତି।')},
  {id:'lingaraj',x:295,z:-90,host:'Jaya',rig:'mili',shop:'flowers',price:12,
   name:tr('Lingaraj','लिंगराज','ଲିଙ୍ଗରାଜ'),item:tr('Marigold garland','गेंदे की माला','ଗେଣ୍ଡୁ ମାଳ'),
-  note:tr('Look for Jaya’s garlands near the tall spire.','ऊँचे शिखर के पास जया की मालाएँ देखें।','ଉଚ୍ଚ ଶିଖର ପାଖରେ ଜୟାଙ୍କ ମାଳ ଦେଖନ୍ତୁ।')}
+  note:tr('Look for Jaya’s garlands near the tall spire.','ऊँचे शिखर के पास जया की मालाएँ देखें।','ଉଚ୍ଚ ଶିଖର ପାଖରେ ଜୟାଙ୍କ ମାଳ ଦେଖନ୍ତୁ।')},
+ {id:'bluehill',x:-80,z:218,name:tr('Blue Hill · Jagannath','नील पहाड़ी · जगन्नाथ','ନୀଳ ପାହାଡ଼ · ଜଗନ୍ନାଥ'),
+  note:tr('Look for three painted faces below a red pennant.','लाल ध्वज के नीचे तीन रंगे हुए मुख देखें।','ନାଲି ପତାକା ତଳେ ତିନି ଠାକୁରଙ୍କୁ ଦେଖନ୍ତୁ।')},
+ {id:'kadamba',x:236,z:119,name:tr('Kadamba · Ganesha','कदंब · गणेश','କଦମ୍ବ · ଗଣେଶ'),
+  note:tr('Eight corners catch the light above the hall of Ganesha.','गणेश मंडप के आठ कोने रोशनी में चमकते हैं।','ଗଣେଶ ମଣ୍ଡପର ଆଠ କୋଣ ଆଲୋକରେ ଝଲସୁଛି।')}
 ].map(t=>({...t,markerX:t.x,markerZ:t.z+18}));
 
 export const landmarks = [

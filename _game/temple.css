@@ -44,3 +44,24 @@
  #hud:has(#taleSpeech:not([hidden])) .keys{display:none}
  body:has(#taleSpeech:not([hidden])) #nearby{bottom:7.6rem;top:auto}
 }
+
+/* Keep the active objective and resume button in reach on shorter phones. */
+#pages #tripTabs{position:sticky;top:0;z-index:3;box-shadow:0 4px 10px #081b2155}
+#pages #tripTabs button,#pages .story button,#pages #taleList button,#pages #templeVisits button{min-height:44px;touch-action:manipulation}
+#pages #taleList .current,#pages #stories .current{order:-1;border:1px solid #8cdec9;background:linear-gradient(115deg,#164846,#142b32)}
+#pages #taleList .current button,#pages #stories .current button{background:#99eed6;color:#102825}
+#pages #taleList .current:before{content:'▶';font-size:.95rem;color:#99eed6}
+#pages #taleList span{display:block;font-size:.78rem;margin-top:.2rem;color:#c6d9d7}
+#pages #stories{display:flex;flex-direction:column}
+#pages #stories .story div,#taleList .tale div{min-width:0;overflow-wrap:anywhere}
+#pages #templeVisits{display:flex;flex-wrap:wrap}
+@media(max-width:520px){
+ #pages #tripTabs button{font-size:.77rem;padding:.32rem;min-width:0;overflow-wrap:anywhere}
+ #pages #taleList .tale,#pages #stories .story{flex-wrap:wrap;gap:.6rem}
+ #pages #taleList .tale div,#pages #stories .story div:first-child{flex:1 1 9rem}
+ #pages #taleList .tale button,#pages #stories .story button{flex:1 1 5.6rem;max-width:none;white-space:normal}
+ #pages #templeVisits button{flex:1 1 8rem}
+ #taleSpeech{top:auto;bottom:calc(9rem + env(safe-area-inset-bottom));max-height:22dvh;overflow:auto}
+ #hud:has(#taleSpeech:not([hidden])) .survival{left:auto;right:.6rem;bottom:calc(4.5rem + env(safe-area-inset-bottom));width:54vw;max-height:4.3rem;overflow:auto}
+ #hud:has(#taleSpeech:not([hidden])) .survival label{display:none}
+}

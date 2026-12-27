@@ -22,7 +22,7 @@ import {olaSpec,urbanSpec,carSpecs,twoWheelerSpecs,carState,drive,vehicleSpecs,f
 import {stories,ui,tr} from './stories.js';
 import {navigatorFor} from './navigation.js';
 import {setupCourts,trailWords,stalls,silk,courtBlocked,restoreTrail,transact,sellerAt} from './heritage.js';
-import {copy,travelModes,walk,sprint} from './exploration.js';
+import {temples,copy,travelModes,walk,sprint} from './exploration.js';
 import {makeAtmosphere} from './atmosphere.js';
 import {makeWildlife} from './wildlife.js';
 import {createSupplies,loadRustMeter,survivalCopy} from './survival.js';
@@ -129,7 +129,7 @@ function taleTarget(){
  const i=taleIndex();
  if(i<0)return null;
  const [x,z]=stations[tales[i].order[journey.stage]];
- return new T.Vector3(stalls[i].x-9+x,1.26,stalls[i].z-17+z);
+ return new T.Vector3(temples[i].x+x,1.26,temples[i].z+z);
 }
 function sections(view){
  tripView=view;
@@ -142,18 +142,24 @@ function sections(view){
 for(const b of $('tripTabs').children)b.onclick=()=>sections(b.dataset.view);
 function templeMenu(){
  $('hindiTrack').checked=journey.hindi;
- $('journeyCount').textContent=label(ui.progressText)+'  '+(journey.done.length+complete.size+Number(nightRecord.awards.includes("dawn")))+' / 10';
+ const total=tales.length+stories.length+1;
+ $('journeyMeter').max=total;
+ $('journeyCount').textContent=label(ui.progressText)+'  '+(journey.done.length+complete.size+Number(nightRecord.awards.includes("dawn")))+' / '+total;
  $('journeyMeter').value=journey.done.length+complete.size+Number(nightRecord.awards.includes("dawn"));
  $('taleList').replaceChildren(...tales.map((t,i)=>{
   const article=document.createElement('article'),captions=document.createElement('div');
   const small=document.createElement('small'),title=document.createElement('strong');
   const done=journey.done.includes(t.id),active=journey.id===t.id;
   article.className='tale'+(active?' current':'');article.dataset.id=t.id;
-  small.textContent=(done?'✓  ':'')+label(stalls[i].name)+(active?' · '+journey.stage+'/3':done?'':' · ₹150');
-  title.textContent=label(t.title);captions.append(small,title);
+  small.textContent=(done?'✓  ':'')+label(temples[i].name)+(active?' · '+journey.stage+'/3':done?'':' · ₹150');
+  title.textContent=label(t.title);const action=document.createElement('span');
+  action.textContent=label(t.action)+(active?'  ·  '+(journey.stage+1)+' / 3':'');
+  if(active)small.textContent=label(temples[i].name);
+  captions.append(small,title,action);
   const play=document.createElement('button');
   play.textContent=label(active?ui.keepGoing:done?ui.replay:ui.playTale)+'  →';
   play.disabled=!ready||!!craft||!!trial;
+  play.setAttribute('aria-label',play.textContent+' '+label(t.title));
   play.onclick=()=>launchTale(i,active);
   article.append(captions,play);return article;
  }));
@@ -168,7 +174,7 @@ function narrate(i,k){
  $('taleReplay').textContent='↻ '+code.toUpperCase();
  $('taleSpeech').hidden=false;
  if(!audio&&loaded.soundEnabled!==false)toggleSound();
- if(sound)audioFX.say('court-'+tales[i].id+'-'+k+'-'+code,true,line,code);
+ if(sound)audioFX.say('court-'+tales[i].id+'-'+k+'-'+code,true,line,code,tales[i].device);
 }
 $('taleReplay').onclick=()=>{
  if(!lastLine)return;
@@ -179,7 +185,7 @@ function launchTale(i,resume){
  if(!ready||trial||craft)return;
  if(!resume){
   clearTasks();journey.id=tales[i].id;
-  const site=stalls[i];vehicle=carState(site.x-9,site.z+1.9,Math.PI);
+  const site=temples[i];vehicle=carState(site.x,site.z+18.9,Math.PI);
   riding=false;mode='walk';view=0;
  }
  journal.close();begin();save();narrate(i,journey.stage);
@@ -218,15 +224,15 @@ function deliveryPrompt(){
  return label(s.name)+' · '+s.host+' · '+label(instruction);
 }
 function trailJournal(){
- $('templeVisits').replaceChildren(...stalls.map((site,i)=>{
+ $('templeVisits').replaceChildren(...temples.map((site,i)=>{
   const el=document.createElement('button');
-  el.dataset.stall=site.shop;el.textContent=(i+1)+' · '+label(site.name);
+  el.dataset.stall=site.shop||site.id;el.textContent=(i+1)+' · '+label(site.name);
   el.disabled=!ready||!!trial||!!craft;
   el.onclick=()=>{
    if(!ready||trial||craft)return;
-   if(journey.id){journey.id=null;journey.stage=0;}
+   if(journey.id&&i!==taleIndex())clearTasks();
    riding=false;mode='walk';view=0;
-   vehicle=carState(site.x-2.45,site.z+3.58,Math.PI-.58);
+   vehicle=site.shop?carState(site.x+6.55,site.z+20.58,Math.PI-.58):carState(site.x,site.z+18.9,Math.PI);
    journal.close();begin();save();
   };
   return el;
@@ -550,6 +556,7 @@ function openMenu(id='trips'){
  if(cut||trade.open||$('discovery').open||journal.open||$('foodStallDialog')?.open)return;
  // Release input before opening. The dialog's close event is delivered
  // asynchronously and must not discard keys pressed after resuming.
+ if(id==='trips'&&(story||journey.id))tripView=journey.id?'shrines':'chapters';
  releaseControls();document.activeElement?.blur();renderJournal();buildMixer();journal.showModal();panel.page(id);
 }
 const ride=ridePanel(loaded.ride,k=>label(ui[k]),save,note);
@@ -601,7 +608,7 @@ function refreshObjective(){
  }
  if(journey.id){
   const i=taleIndex();
-  $('chapter').textContent=label(stalls[i].name)+'  ·  '+(journey.stage+1)+' / 3';
+  $('chapter').textContent=label(temples[i].name)+'  ·  '+(journey.stage+1)+' / 3';
   $('mission').hidden=false;$('mission').textContent=label(tales[i].title);
   $('goal').textContent=label(tales[i].action);
  }
@@ -628,9 +635,11 @@ function renderJournal(){
  list.replaceChildren(...stories.map((s,i)=>{
   const row=document.createElement('article'),copy=document.createElement('div'),title=document.createElement('strong'),info=document.createElement('small'),button=document.createElement('button');
   row.className='story';title.textContent=label(s.title);
-  info.textContent=label(complete.has(s.id)?ui.done:zoneAt(s.at));
-  button.textContent=label(complete.has(s.id)?ui.replay:ui.select);button.disabled=!ready;
-  button.addEventListener('click',()=>{journal.close();begin();startStory(i,true);});
+  const current=story===s;
+  row.classList.toggle('current',current);
+  info.textContent=current?(step+1)+' / '+s.stops.length+' · '+label(s.stops[step][1]):(complete.has(s.id)?'✓ '+label(ui.done)+' · ':'')+label(zoneAt(s.at));
+  button.textContent=label(current?ui.keepGoing:complete.has(s.id)?ui.replay:ui.select);button.disabled=!ready;
+  button.addEventListener('click',()=>{journal.close();begin();if(!current)startStory(i,true);});
   copy.append(title,info);row.append(copy,button);
   if(s.id==='sun'&&photos.size){
    const strip=document.createElement('div');strip.className='photos';
@@ -785,7 +794,7 @@ function recover(t=closest(vehicle.x,vehicle.z).t,offset=-3.8){
  ride.cancel();
  if(trial){raceStart();return;}
  if(journey.id){
-  const site=stalls[taleIndex()];releaseControls();vehicle=carState(site.x-9,site.z+1.9,Math.PI);
+  const site=temples[taleIndex()];releaseControls();vehicle=carState(site.x,site.z+18.9,Math.PI);
   riding=false;mode='walk';view=0;resetCamera=true;save();refreshObjective();return;
  }
  let p=point(t,offset);
@@ -1256,7 +1265,7 @@ function hud(p,yaw,target,zone){
  const inside=!riding&&bazaar.nearby(vehicle);
  $('travel').disabled=!!inside||riding||!!templeHere();
  const summary='₹'+account.cash+(mode!=='walk'&&!riding?' · '+label(words.condition)+' '+(100-account.damage[mode])+'%':'');
- const court=stalls.find(s=>Math.hypot(p.x-s.x+9,p.z-s.z+9)<35);
+ const court=temples.find(s=>Math.hypot(p.x-s.x,p.z-s.z-8)<35);
   const region=court?court.name:p.x>-416&&p.x< -232&&p.z>14&&p.z<97?ui.paddies:zoneAt(zone);
  const sub=account.parcel?label(words.drop):climate.sky==='thunder'?label(ui.stormSky):storm>.44?label(words.rain):label(region);
  const walletButton=$('wallet');
@@ -1337,7 +1346,7 @@ const angleLerp=(a,b,alpha)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*alpha;
 let telemetryFormatter;
 const night=chapter(nightRecord,{
  toggle:toggleSound,autoAudio:()=>{if(!audio&&loaded.soundEnabled!==false)toggleSound();},text:label,hero:()=>character,reduced:reduceMotion,save,account,
- audio:()=>sound?audio?.ac:null,stop:audioFX.stopVoice,
+ audio:()=>sound?audio?.ac:null,speaking:audioFX.speaking,stop:audioFX.stopVoice,
  speak:(id,line)=>{
   const code=journey.hindi?'hi':lang;
   if(sound)audioFX.say('conch-'+id+'-'+code,true,line,code);
@@ -1357,6 +1366,17 @@ $('nightStart').onclick=$('nightTrip').onclick=()=>{
 function render(now){
  const frameSeconds=Math.max(.001,(now-(last||now))/1000);
  const dt=document.hidden?0:Math.min(.20,frameSeconds);last=now;
+ if(adaptive&&!document.hidden&&!journal.open&&(playing||night.active)&&frameSeconds<.5){
+  sampleTime+=frameSeconds;frames++;
+  if(sampleTime>=2.4){
+   const fps=frames/sampleTime;
+   const next=Math.max(Math.min(.72,ceiling),Math.min(ceiling,resolution+(fps<27?-.12:fps>47?.06:0)));
+   if(Math.abs(next-resolution)>.01){
+    resolution=next;renderer.setPixelRatio(resolution);
+   }
+   sampleTime=frames=0;
+  }
+ }
  if(night.active){
   if(sound){
    audioFX.ambient(false,where,0,false,0,false,false,false);
@@ -1452,7 +1472,7 @@ function render(now){
  const room=playing&&!cut&&!riding&&mode==='walk'?bazaar.nearby(vehicle):null;
  const courtSpot=playing&&!cut&&!riding&&mode==='walk'?footing(visualVehicle.x,visualVehicle.z):null;
  if(courtSpot){
-  const id=stalls[courtSpot.i].id;
+  const id=temples[courtSpot.i].id;
   if(document.documentElement.dataset.hall!==id)document.documentElement.dataset.hall=id;
  }else if(document.documentElement.dataset.hall)delete document.documentElement.dataset.hall;
  visualVehicle.elevation=courtSpot?.y||0;visualVehicle.clock=reduceMotion?0:time;
@@ -1461,7 +1481,7 @@ function render(now){
  world.landscape.update(time);
  const busPos=bus.root.position;
  where.set(riding?busPos.x:visualVehicle.x,0,riding?busPos.z:visualVehicle.z);
- wildlife.update(time,where);courts(camera.position,time,trade.open,journey);
+ wildlife.update(time,where);
  const pose=riding?bus.root.rotation.y:visualVehicle.yaw;
  forward.set(Math.sin(pose),0,Math.cos(pose));right.set(-forward.z,0,forward.x);
  const target=goalPoint();
@@ -1517,8 +1537,9 @@ function render(now){
  if(courtSpot&&view!==1){
   const {u,v,y,stairs}=courtSpot;
   const blend=T.MathUtils.smoothstep(v,10.5,14.9);
-  camGoal.set(where.x-.7*u,3.12+y-.32*blend,where.z+4.3+blend);
-  targetLook.set(where.x-.15*u,y+1,where.z-1.1);
+  const approach=1-T.MathUtils.smoothstep(v,6,10);
+  camGoal.set(where.x-.7*u+approach*.82,3.12+y-.32*blend,where.z+4.3+blend);
+  targetLook.set(where.x-.15*u,y+1+.76*approach,where.z-1.1);
  }
  if(room){
   const local=room.local(vehicle.x,vehicle.z);
@@ -1533,6 +1554,7 @@ function render(now){
  if(room||camera.position.distanceTo(camGoal)>56){camera.position.copy(camGoal);smoothLook.copy(targetLook);}
  else{camera.position.lerp(camGoal,alpha);smoothLook.lerp(targetLook,alpha);}
  camera.lookAt(smoothLook);
+ courts(camera.position,time,trade.open,journey);
  turboTimer=Math.max(0,turboTimer-dt);turboCooldown=Math.max(0,turboCooldown-dt);
  vfx?.update(dt,camera,{x:vehicle.x,z:vehicle.z,yaw:vehicle.yaw,damage:account.damage[mode]||0,driving:playing&&mode!=='walk'&&!riding&&!cut,reduceMotion});
  cinema.update(cut,character,camera,reduceMotion);
@@ -1564,10 +1586,14 @@ function render(now){
  requestAnimationFrame(render);
 }
 
+// Slow adjustments and a dead band avoid reallocating the back buffer on each hitch.
+let resolution=1,ceiling=1,sampleTime=0,frames=0,adaptive=false;
 function resize(){
  const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<700;
  const maxDpr=isMobile?(innerWidth<=420?1.0:1.15):1.75;
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,maxDpr));
+ adaptive=isMobile;sampleTime=frames=0;
+ ceiling=Math.min(window.devicePixelRatio||1,maxDpr);resolution=ceiling;
+ renderer.setPixelRatio(resolution);
  renderer.setSize(innerWidth,innerHeight);
  camera.far=isMobile?850:1900;
  camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?62:56;camera.updateProjectionMatrix();

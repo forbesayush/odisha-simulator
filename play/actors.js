@@ -1,3 +1,4 @@
+import {surfacePack} from './surfaces.js';
 import {fleetModel,cars,equip} from './fleet.js';
 import {ambassador} from './odisha-models.js';
 import {loadFreeVehicle,loadFreeRaw} from './free-props.js';
@@ -14,15 +15,8 @@ let fabricMaps=null;
 function applyFabric(model){
  if(document.querySelector('meta[name="odisha-surfaces"]')?.content!=='pbr')return;
  if(!fabricMaps){
-  const loader=new T.TextureLoader();
-  fabricMaps=['diff','nor_gl','rough'].map(type=>{
-   const texture=loader.load('./assets/surfaces/terlenka_'+type+'_1k.jpg');
-   texture.wrapS=texture.wrapT=T.RepeatWrapping;
-   texture.repeat.set(3,3);
-   texture.anisotropy=4;
-   if(type==='diff')texture.colorSpace=T.SRGBColorSpace;
-   return texture;
-  });
+  fabricMaps=surfacePack('terlenka');
+  for(const texture of fabricMaps)texture.repeat.set(3,3);
  }
  model.traverse(node=>{
   if(!node.isMesh||!node.geometry.attributes.uv)return;

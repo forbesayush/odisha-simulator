@@ -7,17 +7,38 @@ export function dread(api){
  // buffers between pauses but never restart a loop from a stale promise.
  const decoded=new Map(),beds=new Map();
  let generation=0;
- async function bed(name,token){
-  try{
-   if(!decoded.has(name))decoded.set(name,fetch('./assets/field/'+name+'.ogg').then(r=>{
+ let nextCall=0,variant=0,shout;
+ function clip(name){
+   const url=['rain','surf'].includes(name)?'./assets/field/'+name+'.ogg':'./assets/hollow/'+name+'.mp3';
+   if(!decoded.has(name))decoded.set(name,fetch(url).then(r=>{
     if(!r.ok)throw Error(name);
     return r.arrayBuffer();
    }).then(bytes=>ctx.decodeAudioData(bytes)));
-   const buffer=await decoded.get(name);
+   return decoded.get(name);
+ }
+ async function call(side,token){
+  const name=variant++%2?'wail':'cry';
+  try{
+   const buffer=await clip(name);
+   if(token!==generation||!bus||!api.audio()||api.speaking?.()||document.hidden)return;
+   const source=ctx.createBufferSource(),pan=ctx.createStereoPanner(),volume=ctx.createGain();
+   source.buffer=buffer;pan.pan.value=side;volume.gain.value=.62;
+   source.connect(volume).connect(pan).connect(bus);
+   shout={source,volume};
+   source.onended=()=>{
+    if(shout?.source===source)shout=null;
+    source.disconnect();volume.disconnect();pan.disconnect();
+   };
+   source.start();
+  }catch{decoded.delete(name);}
+ }
+ async function bed(name,token){
+  try{
+   const buffer=await clip(name);
    if(token!==generation||!bus)return;
    const source=ctx.createBufferSource(),volume=ctx.createGain();
    source.buffer=buffer;source.loop=true;volume.gain.value=0;
-   source.connect(volume).connect(channel('ambience'));
+   source.connect(volume).connect(channel(name==='pursuit'?'music':'ambience'));
    source.onended=()=>{source.disconnect();volume.disconnect();};
    source.start(0,ctx.currentTime%buffer.duration);
    beds.set(name,{source,volume});
@@ -25,6 +46,7 @@ export function dread(api){
  }
  function stop(){
   generation++;
+  if(shout){shout.source.stop(ctx.currentTime+.1);shout=null;}
   for(const {source,volume} of beds.values()){
    volume.gain.setTargetAtTime(0,ctx.currentTime,.025);
    source.stop(ctx.currentTime+.16);
@@ -72,10 +94,20 @@ export function dread(api){
   const ac=api.audio();
   if(!ac||!channel('effects')||document.hidden){stop();return;}
   if(!bus){
-   init(ac);
+   init(ac);nextCall=0;
    if(Number.isFinite(distance)){bed('rain',generation);bed('surf',generation);}
   }
+  const hushed=quiet||api.speaking?.();
+  if(shout)shout.volume.gain.setTargetAtTime(hushed||danger<=0?0:.62,ac.currentTime,.07);
+  if(!hushed&&danger>0&&ac.currentTime>=nextCall){
+   if(!beds.has('pursuit'))bed('pursuit',generation);
+   call(side,generation);nextCall=ac.currentTime+9+Math.random()*5;
+  }
   for(const [name,{volume}] of beds){
+   if(name==='pursuit'){
+    volume.gain.setTargetAtTime(hushed||danger<=0?0:.31+.43*danger,ac.currentTime,.36);
+    continue;
+   }
    const tide=distance<300||(distance>640&&distance<1050);
    const level=name==='surf'?(tide?.24:.014):(tide?.065:.16);
    volume.gain.setTargetAtTime(level*(indoor?(name==='rain'?.83:.03):tunnel?.22:1)*(quiet?.65:1),ac.currentTime,.55);

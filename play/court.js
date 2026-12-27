@@ -1,3 +1,5 @@
+import {shrine,tower} from './sanctum.js';
+import {sandstone} from './surfaces.js';
 import * as T from 'three';
 import {temples} from './exploration.js';
 import {stations} from './tales.js';
@@ -16,6 +18,7 @@ export function templeWall(x,z,pad){
  for(const t of temples){
   const u=Math.abs(x-t.x),v=z-t.z;
   if(u<7+pad&&v> -10.6-pad&&v<3.46+pad)return true;
+  if(v>=3&&v<4.89+pad&&u<(t.id==="bluehill"?2.25:1.45)+pad)return true;
   if(v<3||v>bottom+pad)continue;
   if(pad>.3&&u<5+pad)return true;
   if(v<front+pad&&u>3.97-pad&&u<4.73+pad)return true;
@@ -40,17 +43,25 @@ function batch(group){
    cs.push(c.r,c.g,c.b);
   }
  }
- function finish(){
+ function finish(textured=false){
   const g=new T.BufferGeometry();
   for(const [key,array] of [['position',vs],['normal',ns],['color',cs]])g.setAttribute(key,new T.Float32BufferAttribute(array,3));
   const obj=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.88}));
+  if(textured){
+   const uv=[];
+   for(let j=0;j<vs.length;j+=3){
+    const [x,y,z]=[vs[j],vs[j+1],vs[j+2]];
+    uv.push((Math.abs(ns[j])>.7?z:x)*.72,(Math.abs(ns[j+1])>.7?z:y)*.72);
+   }
+   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));obj.material.map=sandstone();
+  }
   group.add(obj);return obj;
  }
  return {box:(...a)=>add(cube,...a),orb:(...a)=>add(round,...a),rod:(...a)=>add(cyl,...a),finish,add};
 }
 export function hall(group,i){
  const {box,rod,orb,finish}=batch(group);
- const [stone,edge,shadow]=[[0xbb7852,0xf2bd75,0x78432e],[0xbf6141,0xf8b169,0x733424],[0x976f55,0xe3b681,0x5a4134]][i],gold=0xe6a238;
+ const [stone,edge,shadow]=[[0xbb7852,0xf2bd75,0x78432e],[0xbf6141,0xf8b169,0x733424],[0x976f55,0xe3b681,0x5a4134],[0xe8d6ac,0xfff1cf,0x943329],[0xaa7151,0xe2aa62,0x155553]][i],gold=0xe6a238;
  box(shadow,0,.6,7.25,9.42,1.2,8.5);
  for(let x=-4;x<=4;x++)for(let z=0;z<8;z++)box((x+z)%2?edge:0xdba978,x*1.04,H-.04,3.54+z*1.06,1.035,.08,1.055);
  for(let k=0;k<7;k++){
@@ -71,10 +82,10 @@ export function hall(group,i){
    for(let k=0;k<8;k++)rod(edge,x+.3*Math.cos(k*.785),H+2,z+.3*Math.sin(k*.785),.032,1.75,.032);
   }
  }
- // Stepped pidha roof — each temple has a distinct silhouette, crest, and goddess sanctum.
- const tiers = [6, 8, 9][i];
- const stepH = [.35, .42, .44][i];
- const shrink = [.88, .92, .74][i];
+ // Stepped pidha roof — each temple has a distinct silhouette, crest, and sanctum.
+ const tiers = [6,8,9,5,7][i];
+ const stepH = [.35,.42,.44,.47,.38][i];
+ const shrink = [.88,.92,.74,1.36,1.08][i];
  for(let k=0;k<tiers;k++){
   const w=10.3-shrink*k;
   box(k%2?shadow:stone,0,5.25+k*stepH,7.2,w,stepH-.01,w-.5);
@@ -104,7 +115,7 @@ export function hall(group,i){
   }
   box(stone,6.7,.1,13.1,3.6,.12,2.8);
   box(0x286f7c,6.7,.15,13.1,3.0,.06,2.2);
- }else{
+ }else if(i===2){
   // Lingaraj: grand flanking sandstone spires & raised ceremonial pennant mast.
   for(const s of [-1,1]){
    box(shadow,s*4.5,6.1,7.2,1.6,2.2,1.6);
@@ -119,46 +130,20 @@ export function hall(group,i){
   const a=j*Math.PI/12;
   orb(j%2?shadow:0xffffce,1.29*Math.sin(a),H+.012,7.24+1.29*Math.cos(a),.116,.009,.39,0,a);
  }
- // Recessed sanctum with sculpted Goddess / Devi idol, lotus pedestal, crown, halo & diya ring.
  box(shadow,0,3.12,3.27,8.58,3.74,.5);
- box(0x2b1a16,0,2.85,3.56,2.85,3.24,.15);
- for(const x of [-1.55,1.55])rod(edge,x,2.95,3.65,.18,3.35,.18);
- rod(shadow,0,H+.22,4.08,.92,.44,.72);
- rod(gold,0,H+.49,4.08,.68,.12,.56);
- for(let j=0;j<10;j++){
-  const a=j*Math.PI/5;
-  orb(j%2?0xd94b2e:0xffb84d,.58*Math.cos(a),H+.54,4.08+.46*Math.sin(a),.14,.09,.14);
- }
- const saree=[0xd93829,0xc91e4a,0xa81c2e][i];
- const skinCol=[0xe6ad72,0xf0bd84,0xdba066][i];
- const auraCol=[0xffd466,0xff9966,0xffe082][i];
- rod(saree,0,H+.98,4.08,.36,.84,.3);
- rod(gold,0,H+1.28,4.08,.26,.09,.22);
- rod(saree,0,H+1.52,4.08,.23,.48,.19);
- orb(gold,0,H+1.6,4.22,.16,.18,.07);
- for(const s of [-1,1]){
-  rod(skinCol,s*.31,H+1.55,4.1,.055,.42,.055,0,0,s*.48);
-  rod(skinCol,s*.46,H+1.72,4.14,.048,.34,.048,0,0,-s*.18);
-  orb(gold,s*.5,H+1.9,4.15,.08,.08,.08);
- }
- orb(skinCol,0,H+1.96,4.1,.16,.19,.15);
- orb(0xff1e1e,0,H+2.01,4.24,.025,.025,.02);
- rod(gold,0,H+2.24,4.09,.13,.32,.12);
- orb(gold,0,H+2.42,4.09,.06,.09,.06);
- for(let j=0;j<16;j++){
-  const a=j*Math.PI/8;
-  orb(auraCol,.88*Math.sin(a),H+1.98+.88*Math.cos(a),3.78,.11,.21,.05,0,0,-a);
- }
- if(i===2){
-  rod(gold,.72,H+1.6,4.06,.035,1.8,.035);
-  for(const s of [-1,1])rod(gold,.72+s*.14,H+2.42,4.06,.025,.36,.025,0,0,-s*.35);
- }
- // Emissive sanctum backdrop glow (avoids per-pixel PointLight overhead on mobile WebGL).
- orb(auraCol,0,H+1.98,3.68,1.02,1.08,.06);
- for(const x of [-2.55,2.55]){
-  rod(gold,x,H+.46,4.31,.076,.91,.076);
-  for(const h of [.06,.82,.97])rod(gold,x,H+h,4.31,.29,.09,.29);
- }
+ shrine(batch(group),i);
+ if(i>=3){
+  tower({box,rod,orb},i,stone,edge,shadow);
+  for(const side of [-1,1]){
+   const x=side*2.56;
+   rod(edge,x,2.96,11.72,.174,4,.174);
+   for(let n=0;n<9;n++)orb(i===3?0xd95129:gold,x,4.81-n*.19,11.94,.098,.144,.09);
+   if(i===4)for(let n=0;n<12;n++){
+    const a=n*Math.PI/6;
+    orb(gold,side*3.52+Math.cos(a)*.51,3.56+Math.sin(a)*.51,11.64,.22,.088,.084,0,0,a);
+   }
+  }
+ }else{
  // Covered Pilgrim Rest Shelter (Mandapa Pavilion) beside each temple.
  const sx=-9.2,sz=11.4;
  box(shadow,sx,.26,sz,5.2,.52,4.4);
@@ -182,7 +167,6 @@ export function hall(group,i){
  box([0xbd4b2b,0x2b7a69,0x8f2d38][i],bx,3.25,bz-.15,5.1,.18,2.9);
  placeFreeProp(group,i===0?'banner_yellow.glb':'banner_red.glb',{x:-4.9,y:0,z:12.4,height:2.8,rotY:0});
  placeFreeProp(group,i===0?'banner_yellow.glb':'banner_red.glb',{x:4.9,y:0,z:12.4,height:2.8,rotY:0});
- placeFreeProp(group,'candle_triple.glb',{x:0,y:H+.56,z:4.45,height:.34,rotY:0});
  placeFreeProp(group,'bench.glb',{x:sx-1.1,y:.58,z:sz,height:.82,rotY:0});
  placeFreeProp(group,'bench.glb',{x:sx+1.1,y:.58,z:sz,height:.82,rotY:0});
  placeFreeProp(group,'well.glb',{x:sx-3.8,y:0,z:sz+2.8,height:2.7,rotY:.4});
@@ -204,6 +188,7 @@ export function hall(group,i){
   placeFreeProp(group,'cart.glb',{x:bx-2.8,y:0,z:bz+2.4,height:1.3,rotY:-.6});
   placeFreeProp(group,'chest.glb',{x:bx+1.8,y:.24,z:bz+.7,height:.58,rotY:-.2});
  }
+ }
  const items=[];
  for(const [x,z] of stations){
   const a=x?Math.sign(x)*3.12:-1.55,b=x?z:10.23;
@@ -214,10 +199,15 @@ export function hall(group,i){
    orb(shadow,a,H+.91,b,.06,.079,.06);
   }
   if(i===2)for(let k=0;k<12;k++)orb(k%3?0xef6417:0xffd743,a+Math.sin(k)*.17,H+.53,b+Math.cos(k)*.17,.081,.075,.085);
+  if(i===3)box(x<0?gold:0x4fbbff,a,H+.56,b,.29,.29,.054,0,0,.785);
+  if(i===4){
+   box(edge,a,H+.61,b,.48,.36,.074);box(0x1a3029,a,H+.61,b+.04,.42,.3,.032);
+   for(let n=0;n<3;n++)box(0xffedce,a-.11+n*.096,H+.61,b+.065,.018,.19,.016,0,0,n*.36);
+  }
   const light=new T.Mesh(new T.SphereGeometry(.073,8,6),new T.MeshBasicMaterial({color:0xffda63}));
   light.position.set(a,H+.59,b);group.add(light);items.push(light);
  }
- finish();
+ finish(true);
  const ring=new T.Mesh(new T.RingGeometry(.57,.64,48),new T.MeshBasicMaterial({color:0xffc448,side:T.DoubleSide}));
  ring.rotation.x=-Math.PI/2;group.add(ring);
  const pebble=new T.Mesh(new T.OctahedronGeometry(.145),ring.material);group.add(pebble);
@@ -263,7 +253,7 @@ export function grove(scene,obstacles){
  }
  const mesh=finish(),forest=[];
  for(const [i,t] of temples.entries())for(const d of [-1,1]){
-  const o=mesh.clone();o.position.set(t.x+d*10,0,t.z+(d>0?7:12));
+  const o=mesh.clone();o.position.set(t.x+d*10,0,t.z+(d>0?7:6));
   o.scale.setScalar(.91+.17*random());o.rotation.y=i*2+d;scene.add(o);forest.push(o);
   obstacles.push({x:o.position.x,z:o.position.z,r:1.13});
  }

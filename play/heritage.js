@@ -1,3 +1,4 @@
+import {sandstone} from './surfaces.js';
 import {hall,grove,templeWall} from './court.js';
 import {stations,tales} from './tales.js';
 import * as T from 'three';
@@ -18,49 +19,55 @@ export const trailWords={
  garland:tr('Garland equipped','माला पहनी','ମାଳ ପିନ୍ଧିଲେ'),
  cancelTrip:tr('Leave activity','गतिविधि छोड़ें','କାର୍ଯ୍ୟ ଛାଡ଼ନ୍ତୁ')
 };
-export const stalls=temples.map(t=>({...t,x:t.x+9,z:t.z+17}));
+export const stalls=temples.filter(t=>t.shop).map(t=>({...t,x:t.x+9,z:t.z+17}));
 export function setupCourts(scene,reserved){
+ const compact=matchMedia('(pointer:coarse)').matches||innerWidth<700;
  const groups=[],trees=grove(scene,reserved);
  let count=0;
  for(const [i,t] of temples.entries()){
-  const s=stalls[i],group=new T.Group();
+  const s=stalls.find(s=>s.id===t.id),group=new T.Group();
   group.position.set(t.x,.02,t.z);scene.add(group);
-  reserved.push({x:t.x,z:t.z+6,r:17,interior:true},
-   {x:s.x,z:s.z,r:2.3,interior:true});
+  reserved.push({x:t.x,z:t.z+6,r:17,interior:true});
+  if(s)reserved.push({x:s.x,z:s.z,r:2.3,interior:true});
   const floats=[];
   const update=hall(group,i);
   const plate=label(t.name.or+' · '+t.name.en,6.8,1.13);
-  plate.position.set(0,4.49,11.57);group.add(plate);
+  plate.position.set(0,4.49,i>=3?12.16:11.57);group.add(plate);
   groups.push({group,floats,update,plate});
   const rail=new T.MeshStandardMaterial({color:0x543622});
   for(const x of [-3.8,3.8]){
    const post=new T.Mesh(new T.CylinderGeometry(.075,.09,3.8,8),rail);
    post.position.set(x,1.9,10.61);group.add(post);
   }
-  const tag=label(s.host+' · '+s.item.or,3.76,.64);
-  tag.position.set(9,2.64,18.44);group.add(tag);
-  const stage=(name,x,z)=>(x?blenderAsset(name):imported('shrine'+({mukteswar:0,lingaraj:1,rajarani:2}[name]??i),name)).then(model=>{
-   if(!model){
-    const big=!x;
-    model=new T.Mesh(big?new T.CylinderGeometry(2,6,14,8):new T.BoxGeometry(3.4,1,.87),
-     new T.MeshStandardMaterial({color:big?0xac6846:0x257475}));
-    model.position.y=big?7:.5;
-   }else document.documentElement.dataset.courts=String(++count);
-   model.position.x=x;model.position.z=x?z:-3.72;group.add(model);
-  });
-  stage(t.id,0,0);stage(s.shop,9,17);
-  human(t.rig).then(rig=>{
-   if(!rig)return;
-   rig.model.position.set(9,0,16.88);group.add(rig.model);floats.push(rig);
-  });
-  const floor=new T.Mesh(new T.PlaneGeometry(26,28),new T.MeshStandardMaterial({color:0xb18d66,roughness:.86}));
+  if(s){
+   const tag=label(s.host+' · '+s.item.or,3.76,.64);
+   tag.position.set(9,2.64,18.44);group.add(tag);
+   const stage=(name,x,z)=>(x?blenderAsset(name):imported('shrine'+({mukteswar:0,lingaraj:1,rajarani:2}[name]??i),name)).then(model=>{
+    if(!model){
+     const big=!x;
+     model=new T.Mesh(big?new T.CylinderGeometry(2,6,14,8):new T.BoxGeometry(3.4,1,.87),
+      new T.MeshStandardMaterial({color:big?0xac6846:0x257475}));
+     model.position.y=big?7:.5;
+    }else document.documentElement.dataset.courts=String(++count);
+    model.position.x=x;model.position.z=x?z:-3.72;group.add(model);
+   });
+   stage(t.id,0,0);stage(s.shop,9,17);
+   human(t.rig).then(rig=>{
+    if(!rig)return;
+    rig.model.position.set(9,0,16.88);group.add(rig.model);floats.push(rig);
+   });
+  }
+  const paving=new T.PlaneGeometry(26,28);
+  const uv=paving.attributes.uv;
+  for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*14,uv.getY(k)*15);
+  const floor=new T.Mesh(paving,new T.MeshStandardMaterial({color:0xb18d66,roughness:.86,map:sandstone()}));
   floor.rotation.x=-Math.PI/2;floor.position.set(0,-.007,6);group.add(floor);
  }
  return (p,time,open,journey)=>{
   trees(p);
   for(const [i,{group,floats,update,plate}] of groups.entries()){
    const d=group.position.distanceToSquared(p);
-   group.visible=d<360**2;
+   group.visible=d<(compact?205:360)**2;
    plate.visible=p.z-group.position.z>16.8||Math.abs(p.x-group.position.x)>8;
    if(d<95**2){
     const t=tales[i],active=journey?.id===t.id;
@@ -73,6 +80,7 @@ export function setupCourts(scene,reserved){
 export function courtBlocked(x,z,pad){
  if(templeWall(x,z,pad))return true;
  for(const t of temples){
+  if(!t.shop)continue;
   const dz=z-t.z;
   if(Math.abs(x-t.x-9)<2.11+pad&&Math.abs(dz-17)<1.45+pad)return true;
  }
