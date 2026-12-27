@@ -55,6 +55,6 @@ clips=json.loads(subprocess.check_output(['node','--input-type=module'],input=so
 for key,(line,female) in clips.items():
     for lang in ['hi','or','en']:
         render(key+'-'+lang,[(lang,line[lang])],female)
-assert len(clips)==84
+assert len(clips)==92
 Path('line.wav').unlink()
 print('Rendered',len(list(directory.glob('*.wav'))),'voice tracks')
