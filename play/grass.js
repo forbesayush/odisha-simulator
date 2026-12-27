@@ -13,7 +13,7 @@ export function grass(scene,obstacles,small){
    vec3 center=(modelMatrix*instanceMatrix[3]).xyz;
    float sway=sin(dot(center.xz,vec2(.47,.31))+meadowTime*2.4);
    transformed.x+=position.y*position.y*(.12+.29*meadowGust)*sway;
-   transformed.y*=1.-smoothstep(34.,51.,distance(center.xz,cameraPosition.xz));
+   transformed.y*=1.-smoothstep(${small?'26.,39.':'34.,51.'},distance(center.xz,cameraPosition.xz));
   `);
  };
  const geometry=new T.BufferGeometry(),points=[],colors=[];
@@ -24,7 +24,7 @@ export function grass(scene,obstacles,small){
  }
  geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- const cells=new Map(),tile=18,n=small?120:238,transform=new T.Object3D(),tint=new T.Color();
+ const cells=new Map(),tile=18,ring=small?2:3,n=small?78:238,transform=new T.Object3D(),tint=new T.Color();
  const populate=(mesh,ix,iz)=>{
   let seed=(Math.imul(ix,73856093)^Math.imul(iz,19349663)^12345)>>>0;
   function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
@@ -54,9 +54,9 @@ export function grass(scene,obstacles,small){
   const X=Math.floor(eye.x/tile),Z=Math.floor(eye.z/tile);
   if(X===oldX&&Z===oldZ)return;
   oldX=X;oldZ=Z;
-  for(const [id,m] of cells)if(Math.abs(m.position.x/tile-X)>3||Math.abs(m.position.z/tile-Z)>3){pool.push(m);cells.delete(id);}
+  for(const [id,m] of cells)if(Math.abs(m.position.x/tile-X)>ring||Math.abs(m.position.z/tile-Z)>ring){pool.push(m);cells.delete(id);}
   let blades=0;
-  for(let x=X-3;x<=X+3;x++)for(let z=Z-3;z<=Z+3;z++){
+  for(let x=X-ring;x<=X+ring;x++)for(let z=Z-ring;z<=Z+ring;z++){
    const id=x+','+z;
    if(!cells.has(id)){
     const m=pool.pop()||new T.InstancedMesh(geometry,material,n);

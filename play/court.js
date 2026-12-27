@@ -153,8 +153,8 @@ export function hall(group,i){
   rod(gold,.72,H+1.6,4.06,.035,1.8,.035);
   for(const s of [-1,1])rod(gold,.72+s*.14,H+2.42,4.06,.025,.36,.025,0,0,-s*.35);
  }
- const sanctumLight=new T.PointLight(auraCol,11,9,1.7);
- sanctumLight.position.set(0,H+2.15,4.65);group.add(sanctumLight);
+ // Emissive sanctum backdrop glow (avoids per-pixel PointLight overhead on mobile WebGL).
+ orb(auraCol,0,H+1.98,3.68,1.02,1.08,.06);
  for(const x of [-2.55,2.55]){
   rod(gold,x,H+.46,4.31,.076,.91,.076);
   for(const h of [.06,.82,.97])rod(gold,x,H+h,4.31,.29,.09,.29);

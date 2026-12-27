@@ -20,7 +20,7 @@ export function makeVehicleFX(scene) {
  scene.add(sparkPoints);
 
  const SMOKE = 26;
- const smokeGeo = new T.SphereGeometry(.32, 7, 5);
+ const smokeGeo = new T.SphereGeometry(.32, 5, 4);
  const smokeMat = new T.MeshBasicMaterial({color: 0x3b3835, transparent: true, opacity: .45, depthWrite: false});
  const smokePuffs = Array.from({length: SMOKE}, () => {
   const m = new T.Mesh(smokeGeo, smokeMat.clone());
