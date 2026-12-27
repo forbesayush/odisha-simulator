@@ -7,6 +7,26 @@ export const scooterSpec={corner:9.8,decel:8.9,leanLimit:.73,bankRate:12,mass:18
 export const bikeSpec={corner:13.1,decel:10.6,leanLimit:.91,bankRate:10,mass:225,wheelRadius:.33,wheelbase:1.45,finalDrive:4.8,torque:46,drag:.27,forward:42,offRoad:17,reverse:3,lock:.72,steeringRate:15,steeringSpeed:17};
 export const olaSpec={...scooterSpec,wheelRadius:.2162,wheelbase:1.487,motor:'electric',torque:31,finalDrive:8.2,forward:31};
 export const urbanSpec={...scooterSpec,wheelRadius:.25725,wheelbase:1.397,motor:'cvt',torque:24,forward:28};
+export const cycleSpec={...scooterSpec,corner:10.4,decel:9.2,leanLimit:.62,bankRate:13,mass:85,wheelRadius:.34,wheelbase:1.12,motor:'electric',torque:16,finalDrive:5.5,drag:.18,forward:13,offRoad:10,reverse:2.5,lock:.92,steeringRate:18,steeringSpeed:11};
+export const superbikeSpec={...bikeSpec,corner:15.2,decel:12.6,leanLimit:1.02,bankRate:12,mass:198,wheelRadius:.32,wheelbase:1.41,torque:64,drag:.23,forward:54,offRoad:18,steeringRate:17,steeringSpeed:20};
+export const carSpecs={
+ 'touring-car':vehicleSpec,
+ 'ghats-suv':{...vehicleSpec,mass:1620,torque:330,forward:53,offRoad:29,corner:11.6,decel:10.1},
+ 'ambassador':{...vehicleSpec,mass:1480,torque:250,forward:46,offRoad:22,corner:10.9,decel:9.4},
+ 'sports-gt':{...vehicleSpec,mass:1180,torque:385,forward:72,offRoad:19,corner:15.2,decel:12.4,drag:.31,steeringSpeed:24},
+ 'coastal-suv':{...vehicleSpec,mass:1680,torque:345,forward:55,offRoad:30,corner:11.8,decel:10.4},
+ 'odisha-taxi':{...vehicleSpec,mass:1390,torque:280,forward:52,offRoad:21,corner:12.1,decel:10.2},
+ 'police-cruiser':{...vehicleSpec,mass:1490,torque:360,forward:64,offRoad:23,corner:14.1,decel:12.2},
+ 'delivery-van':{...vehicleSpec,mass:1950,torque:330,forward:44,offRoad:19,corner:9.9,decel:9.1},
+ 'pickup-truck':{...vehicleSpec,mass:1820,torque:365,forward:49,offRoad:28,corner:10.8,decel:9.8},
+};
+export const twoWheelerSpecs={
+ ola:olaSpec,
+ urban:urbanSpec,
+ bicycle:cycleSpec,
+ 'road-bike':bikeSpec,
+ 'sport-bike':superbikeSpec,
+};
 export const vehicleSpecs={car:vehicleSpec,scooter:scooterSpec,bike:bikeSpec};
 export function carState(x,z,yaw){
  return {x,z,yaw,speed:0,lateral:0,steer:0,gear:0,rpm:850,ax:0,wheel:0,pitch:0,rearTravel:0,frontTravel:0,yawTravel:0,slip:0,throttle:0,braking:0,grip:1,shift:0,turnRate:0,bank:0,cornering:0,distance:0};

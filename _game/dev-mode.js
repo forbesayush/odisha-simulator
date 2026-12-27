@@ -26,7 +26,7 @@ const CHECKPOINTS = [
 ];
 
 const STYLE = `
-#devTestChip{position:fixed;right:12px;bottom:12px;z-index:9999;background:#191512e8;color:#ffd27d;border:1px solid #d79c4c88;border-radius:999px;padding:6px 12px;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;box-shadow:0 6px 20px #0009}
+#devTestChip{position:fixed;left:12px;top:64px;z-index:9999;background:#191512e8;color:#ffd27d;border:1px solid #d79c4c88;border-radius:999px;padding:6px 12px;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;box-shadow:0 6px 20px #0009}
 #devTestChip:hover{background:#2c231a}
 #devTestPanel{max-width:680px;width:92vw;max-height:86vh;padding:20px 22px;border:1px solid #d79c4c88;border-radius:14px;background:#121616fa;color:#f3ead9;box-shadow:0 24px 64px #000d;font-family:system-ui,-apple-system,sans-serif}
 #devTestPanel::backdrop{background:#040606bd;backdrop-filter:blur(4px)}
@@ -171,7 +171,7 @@ function mountDevMode() {
    ['Viewport', `${innerWidth}×${innerHeight} @${devicePixelRatio.toFixed(1)}x`],
    ['Save Size', `${(raw.length / 1024).toFixed(1)} KB`],
    ['Horror Checkpoint', `${activeSlot} = ${cp}`],
-   ['Renderer', String(gpuInfo()).slice(0, 38)],
+   ['Renderer', String(gpuInfo())],
   ].map(([k, v]) => `<div class="dt-stat">${k}<b>${v}</b></div>`).join('');
  }
 
@@ -200,6 +200,9 @@ function mountDevMode() {
   data.discovered = [...LANDMARKS];
   data.stamps = [0, 1, 2, 3, 4, 5, 6, 7];
   data.finaleComplete = true;
+  data.journey = { done: ['wick', 'echo', 'thread'], id: null, stage: 0, hindi: data.journey?.hindi === true };
+  data.trail = { index: -1, finished: true, flowers: true };
+  data.nightRecord = { ...(data.nightRecord || {}), awards: ['dawn'] };
   data.survival = { food: 100, water: 100, stamina: 100, meals: 9, bottles: 9 };
   safeWrite(SAVE_KEY, data);
   location.reload();
@@ -289,7 +292,6 @@ function mountDevMode() {
  if (wordmark) {
   let taps = 0;
   let tapTimer = 0;
-  wordmark.style.cursor = 'pointer';
   wordmark.addEventListener('click', () => {
    taps++;
    clearTimeout(tapTimer);
