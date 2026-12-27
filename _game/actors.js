@@ -378,17 +378,18 @@ export function pedestrians(scene){
   const arms=[limb(root,-.275,1.27,0,top,.14,.43,.16),limb(root,.275,1.27,0,top,.14,.43,.16)];
   arms.forEach(p=>box(p,face,0,-.45,0,.11,.16,.12));
   const simple=root.children.slice();
-  let rig;
+  let rig,freeMesh;
   human(['babu','mili','saroj','rina','lata','prakash'][i%6]).then(figure=>{
    if(!figure)return;
    simple.forEach(part=>part.visible=false);
+   if(freeMesh){freeMesh.visible=false;root.remove(freeMesh);freeMesh=null;}
    rig=figure;applyFabric(rig.model);root.add(rig.model);
   }).catch(()=>{});
   // Replace primitive shape fallback humans with real 3D CC0 sculpted humans while/if Blender rigs load.
   loadFreeRaw(i%2===0?'female_walking.glb':'male_walking.glb',1.68).then(mesh3d=>{
    if(!mesh3d||rig)return;
    simple.forEach(part=>part.visible=false);
-   root.add(mesh3d);
+   freeMesh=mesh3d;root.add(mesh3d);
   });
   return {root,update(time,eye){
    const local=i>=18?villageRoutes[(i-18)%villageRoutes.length]:null;
