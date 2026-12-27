@@ -987,7 +987,7 @@ for(const [id,key] of Object.entries({cruise:'KeyY',hazards:'KeyN',behind:'Brack
  $(id).onclick=()=>{rideAction(key);ride.hide();$(id).blur();};
 }
 $('tune').onclick=()=>openMenu('garage');
-$('turbo').onclick=()=>{
+if($('turbo'))$('turbo').onclick=()=>{
  if(!playing||cut||riding||mode==='walk'||trial||turboCooldown>0)return;
  turboTimer=1.4;turboCooldown=4.5;
  if(sound)audioFX.effect('stamp');
