@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {orbit} from './night-camera.js';
 import {walls,blocked,exits,gap} from './lodge.js';
-import {placeFreeProp} from './free-props.js';
+import {placeFreeProp,makeHandheldTorch} from './free-props.js';
 
 export function lodgeWorld(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(66,1,.045,55);
@@ -196,9 +196,16 @@ export function lodgeWorld(){
  for(const z of [-12,-20,-28]){
   placeFreeProp(scene,'caged_hanging_light.glb',{x:0,y:3.56,z,height:.48,hang:true});
  }
- let exposure;
+ let exposure,handheld;
  return (renderer,p,view,player,ghost,calm)=>{
   if(player.parent!==scene)scene.add(player);
+  if(!handheld){
+   handheld=makeHandheldTorch();
+   handheld.group.position.set(-.33,.98,.26);
+   handheld.group.rotation.x=-.22;
+   player.add(handheld.group);
+  }
+  handheld.update(p.t,p.lit&&!p.hidden&&!p.grab,p.flash>0?1:0);
   if(ghost&&ghost.root.parent!==scene)scene.add(ghost.root);
   const hunting=p.stage===4,black=hunting&&p.wait>0,near=hunting?Math.max(0,1-gap(p)/11):0;
   const yaw=view.yaw+(p.rear?Math.PI:0),s=Math.sin(yaw),c=Math.cos(yaw);

@@ -468,6 +468,168 @@
       "file": "models/normal_car2.glb",
       "sha256": "7feecf0bcfc0cabe837e99446e65b9dfd973740a652d09a7ad807e99891a0d8e",
       "role": "Distinct parked hatchback for Bhubaneswar street variety"
+    },
+    {
+      "id": "qhuman-female-standing",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/backgroundposedhumans.html",
+      "file": "models/female_standing.glb",
+      "sha256": "c80fd65b3e3a216e5d4da96d2702702878c1fa20f72074f4d3f03aae536c2b87",
+      "role": "3D standing female citizen replacing blocky shape humans"
+    },
+    {
+      "id": "qhuman-female-walking",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/backgroundposedhumans.html",
+      "file": "models/female_walking.glb",
+      "sha256": "7f3e9bfbd0edf6c6fca1a03a4c4a39b45377a2f75459df05356d0d61ce84b8db",
+      "role": "3D walking female pedestrian replacing primitive placeholders"
+    },
+    {
+      "id": "qhuman-male-standing",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/backgroundposedhumans.html",
+      "file": "models/male_standing.glb",
+      "sha256": "6bf6d3dace839754ba6758589f42ac516475ba2a0e9fc42fda438ea450ac1a05",
+      "role": "3D standing male citizen/shopkeeper replacing blocky humans"
+    },
+    {
+      "id": "qhuman-male-walking",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/backgroundposedhumans.html",
+      "file": "models/male_walking.glb",
+      "sha256": "1d592bfe7f36c737e967dc29f4e9644f17c49ae3175389517d941b45793cad09",
+      "role": "3D walking male pedestrian replacing primitive placeholders"
+    },
+    {
+      "id": "qhuman-male-sitting",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/backgroundposedhumans.html",
+      "file": "models/male_sitting.glb",
+      "sha256": "f96f50fdb444949973c044c62b01f3a0df8be27f827abb0a1c66ffc23fa52786",
+      "role": "3D seated villager at temple rest shelters and Market Lane"
+    },
+    {
+      "id": "qbld-block-1",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/buildings.html",
+      "file": "models/building1_large.glb",
+      "sha256": "f368bf45d0a1d1833449fad4db0f0b5d906df8e44613b237be8a2b42f8756b0b",
+      "role": "Real multi-story urban block for Bhubaneswar skyline"
+    },
+    {
+      "id": "qbld-block-2",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/buildings.html",
+      "file": "models/building2_large.glb",
+      "sha256": "325b4b14caca6d4de4d7bc9e870bee689cbf11025e2a3da0db476d704e743316",
+      "role": "Distinct commercial building beside Market Lane"
+    },
+    {
+      "id": "qbld-corner-3",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/buildings.html",
+      "file": "models/building3_big.glb",
+      "sha256": "074b1e03148417dd316cbe5af5a1f078cdca9a23fb9db6d36004391939e45373",
+      "role": "Corner shopfront building adding architectural variety"
+    },
+    {
+      "id": "qbld-house-1",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/buildings.html",
+      "file": "models/house1.glb",
+      "sha256": "36d592d908365cd95509d8388bf5296ffdccd7ecab6cfd39e4458cd9e6d8df2a",
+      "role": "Detailed residential house near Raghurajpur and Bhubaneswar"
+    },
+    {
+      "id": "qbld-house-2",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/buildings.html",
+      "file": "models/house2.glb",
+      "sha256": "67d61eeea669b0711b0b6b98d7e8b7651612a09424d57e1d75781824d653062d",
+      "role": "Gable residential home adding street diversity"
+    },
+    {
+      "id": "kenney-shop-b",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/city-kit-commercial",
+      "file": "models/building_b.glb",
+      "sha256": "f6898ded5620d978b2176a82f461fb78be1532d7d633209491c95c5c4e7f0adf",
+      "role": "Commercial storefront building for Market Lane expansion"
+    },
+    {
+      "id": "kenney-shop-e",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/city-kit-commercial",
+      "file": "models/building_e.glb",
+      "sha256": "56bb3d63af2316e73e3d7265a7172db9950fc88554b7377febbe505a7852d831",
+      "role": "Mid-rise Bhubaneswar commercial block"
+    },
+    {
+      "id": "kenney-shop-g",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/city-kit-commercial",
+      "file": "models/building_g.glb",
+      "sha256": "f9a66b7b40f051c20a0df04ce4513775a7ab01096bcf95bc1f1941273aded017",
+      "role": "Tall market corner building near Bhubaneswar hub"
+    },
+    {
+      "id": "kenney-parasol",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/city-kit-commercial",
+      "file": "models/detail_parasol_a.glb",
+      "sha256": "7a707393455afba872c20f852b5efff16355c3a78a78631f186fbd4fa5886cf9",
+      "role": "Colorful market umbrella over temple shops and roadside stalls"
+    },
+    {
+      "id": "kaykit-torch",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/dungeon-remastered",
+      "file": "models/torch.glb",
+      "sha256": "608089ae00c5d5b51adbe702a689677b3fef0b29641030a44401188ce108a316",
+      "role": "Sculpted 3D handheld torch for Nuanai horror trail and rest house"
+    },
+    {
+      "id": "kaykit-banner-red",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/dungeon-remastered",
+      "file": "models/banner_red.glb",
+      "sha256": "c69c6eaffc834d6dcc7d19f8fd87145af4323265755588bf5bde85d71e0e3ff3",
+      "role": "Crimson Shakti banner hanging at Rajarani and Lingaraj temples"
+    },
+    {
+      "id": "kaykit-banner-yellow",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/dungeon-remastered",
+      "file": "models/banner_yellow.glb",
+      "sha256": "ec1ad80ad34be1b98c9a324ec58a17d188234789606e4bf1cf2fd06e28e3faaa",
+      "role": "Saffron ceremonial banner at Mukteswar temple and pilgrim shelters"
+    },
+    {
+      "id": "kaykit-temple-pillar",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kaylousberg.itch.io/dungeon-remastered",
+      "file": "models/pillar.glb",
+      "sha256": "e31da496461921475384c62ce761cd23924892bd6f32aeea68bd913545caee33",
+      "role": "Carved stone column supporting temple shelters and gateways"
     }
   ]
 }

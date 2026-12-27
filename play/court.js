@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {temples} from './exploration.js';
 import {stations} from './tales.js';
+import {placeFreeProp} from './free-props.js';
 const H=1.26,front=11.5,bottom=15.7;
 export function footing(x,z){
  for(let i=0;i<temples.length;i++){
@@ -70,30 +71,138 @@ export function hall(group,i){
    for(let k=0;k<8;k++)rod(edge,x+.3*Math.cos(k*.785),H+2,z+.3*Math.sin(k*.785),.032,1.75,.032);
   }
  }
- // Stepped pidha roof and a carved lotus lintel.
- for(let k=0;k<6;k++){
-  const w=10.3-.88*k;
-  box(k%2?shadow:stone,0,5.25+k*.35,7.2,w,.34,w-.5);
-  box(edge,0,5.4+k*.35,7.2,w+.13,.063,w-.37);
+ // Stepped pidha roof — each temple has a distinct silhouette, crest, and goddess sanctum.
+ const tiers = [6, 8, 9][i];
+ const stepH = [.35, .42, .44][i];
+ const shrink = [.88, .92, .74][i];
+ for(let k=0;k<tiers;k++){
+  const w=10.3-shrink*k;
+  box(k%2?shadow:stone,0,5.25+k*stepH,7.2,w,stepH-.01,w-.5);
+  box(edge,0,5.4+k*stepH,7.2,w+.13,.063,w-.37);
+ }
+ const crestY = 5.25 + tiers * stepH + .35;
+ rod(gold,0,crestY,7.2,.45,.65,.45);
+ orb(gold,0,crestY+.55,7.2,.38,.48,.38);
+ if(i===0){
+  // Mukteswar: iconic carved golden Torana archway over the steps.
+  for(const s of [-1,1]){
+   rod(stone,s*2.65,H+1.7,12.1,.28,3.4,.28);
+   box(gold,s*2.65,H+3.45,12.1,.78,.28,.72);
+  }
+  for(let j=0;j<=10;j++){
+   const a=Math.PI*j/10;
+   box(j%2?gold:edge,Math.cos(a)*2.65,H+3.55+Math.sin(a)*1.65,12.1,.52,.36,.36,0,0,a-Math.PI/2);
+  }
+ }else if(i===1){
+  // Rajarani: curved vermilion corner turrets + lotus reflection pool.
+  for(const sx of [-1,1])for(const sz of [4.2,10.2]){
+   for(let t=0;t<4;t++){
+    const rw=.62-.1*t;
+    rod(t%2?edge:stone,sx*4.15,5.3+t*.55,sz,rw,.52,rw);
+   }
+   orb(gold,sx*4.15,7.6,sz,.22,.28,.22);
+  }
+  box(stone,6.7,.1,13.1,3.6,.12,2.8);
+  box(0x286f7c,6.7,.15,13.1,3.0,.06,2.2);
+ }else{
+  // Lingaraj: grand flanking sandstone spires & raised ceremonial pennant mast.
+  for(const s of [-1,1]){
+   box(shadow,s*4.5,6.1,7.2,1.6,2.2,1.6);
+   rod(gold,s*4.5,7.5,7.2,.32,.7,.32);
+   orb(gold,s*4.5,8.0,7.2,.24,.32,.24);
+  }
+  rod(gold,0,crestY+1.4,7.2,.06,2.1,.06);
+  box(0xd92e1e,.72,crestY+2.1,7.2,1.4,.52,.05);
  }
  for(let x=-4.5;x<4.6;x+=.45)box(gold,x,5.22,12.13,.19,.19,.09,0,0,.785);
  for(let j=0;j<24;j++){
   const a=j*Math.PI/12;
   orb(j%2?shadow:0xffffce,1.29*Math.sin(a),H+.012,7.24+1.29*Math.cos(a),.116,.009,.39,0,a);
  }
- // Recessed shrine with border, brass wheel, niches and lamps.
+ // Recessed sanctum with sculpted Goddess / Devi idol, lotus pedestal, crown, halo & diya ring.
  box(shadow,0,3.12,3.27,8.58,3.74,.5);
- box(0x392521,0,2.85,3.56,2.65,3.18,.13);
- for(const x of [-1.5,1.5])rod(edge,x,2.95,3.65,.17,3.3,.17);
+ box(0x2b1a16,0,2.85,3.56,2.85,3.24,.15);
+ for(const x of [-1.55,1.55])rod(edge,x,2.95,3.65,.18,3.35,.18);
+ rod(shadow,0,H+.22,4.08,.92,.44,.72);
+ rod(gold,0,H+.49,4.08,.68,.12,.56);
+ for(let j=0;j<10;j++){
+  const a=j*Math.PI/5;
+  orb(j%2?0xd94b2e:0xffb84d,.58*Math.cos(a),H+.54,4.08+.46*Math.sin(a),.14,.09,.14);
+ }
+ const saree=[0xd93829,0xc91e4a,0xa81c2e][i];
+ const skinCol=[0xe6ad72,0xf0bd84,0xdba066][i];
+ const auraCol=[0xffd466,0xff9966,0xffe082][i];
+ rod(saree,0,H+.98,4.08,.36,.84,.3);
+ rod(gold,0,H+1.28,4.08,.26,.09,.22);
+ rod(saree,0,H+1.52,4.08,.23,.48,.19);
+ orb(gold,0,H+1.6,4.22,.16,.18,.07);
+ for(const s of [-1,1]){
+  rod(skinCol,s*.31,H+1.55,4.1,.055,.42,.055,0,0,s*.48);
+  rod(skinCol,s*.46,H+1.72,4.14,.048,.34,.048,0,0,-s*.18);
+  orb(gold,s*.5,H+1.9,4.15,.08,.08,.08);
+ }
+ orb(skinCol,0,H+1.96,4.1,.16,.19,.15);
+ orb(0xff1e1e,0,H+2.01,4.24,.025,.025,.02);
+ rod(gold,0,H+2.24,4.09,.13,.32,.12);
+ orb(gold,0,H+2.42,4.09,.06,.09,.06);
  for(let j=0;j<16;j++){
   const a=j*Math.PI/8;
-  orb(gold,.87*Math.sin(a),3+.87*Math.cos(a),3.66,.12,.24,.047,0,0,-a);
-  box(edge,0,3,3.64,.04,1.45,.04,0,0,a);
+  orb(auraCol,.88*Math.sin(a),H+1.98+.88*Math.cos(a),3.78,.11,.21,.05,0,0,-a);
  }
- orb(gold,0,3,3.74,.195,.195,.11);
+ if(i===2){
+  rod(gold,.72,H+1.6,4.06,.035,1.8,.035);
+  for(const s of [-1,1])rod(gold,.72+s*.14,H+2.42,4.06,.025,.36,.025,0,0,-s*.35);
+ }
+ const sanctumLight=new T.PointLight(auraCol,11,9,1.7);
+ sanctumLight.position.set(0,H+2.15,4.65);group.add(sanctumLight);
  for(const x of [-2.55,2.55]){
   rod(gold,x,H+.46,4.31,.076,.91,.076);
   for(const h of [.06,.82,.97])rod(gold,x,H+h,4.31,.29,.09,.29);
+ }
+ // Covered Pilgrim Rest Shelter (Mandapa Pavilion) beside each temple.
+ const sx=-9.2,sz=11.4;
+ box(shadow,sx,.26,sz,5.2,.52,4.4);
+ box(edge,sx,.54,sz,5.5,.1,4.7);
+ for(const px of [-2.1,2.1])for(const pz of [-1.7,1.7]){
+  rod(stone,sx+px,1.95,sz+pz,.19,2.8,.19);
+  box(gold,sx+px,3.25,sz+pz,.55,.16,.55);
+ }
+ box([0xa85232,0xb83f32,0x5e4a3d][i],sx,3.52,sz,6.1,.34,5.3);
+ box(edge,sx,3.78,sz,4.4,.28,3.6);
+ orb(gold,sx,4.1,sz,.24,.28,.24);
+ // Proper Local Shop Stall beside each temple (opposite side of steps).
+ const bx=9.0,bz=11.8;
+ box(shadow,bx,.12,bz,5.0,.24,3.4);
+ box([0xd9a05b,0x5e9b89,0xc96b4b][i],bx,.68,bz-.65,4.4,1.12,.92);
+ box(0xe8d7b8,bx,1.26,bz-.65,4.6,.1,1.08);
+ for(const px of [-2.1,2.1]){
+  rod(0x5a3a26,bx+px,1.65,bz-1.05,.09,3.1,.09);
+  rod(0x5a3a26,bx+px,1.65,bz+.75,.09,3.1,.09);
+ }
+ box([0xbd4b2b,0x2b7a69,0x8f2d38][i],bx,3.25,bz-.15,5.1,.18,2.9);
+ placeFreeProp(group,i===0?'banner_yellow.glb':'banner_red.glb',{x:-4.9,y:0,z:12.4,height:2.8,rotY:0});
+ placeFreeProp(group,i===0?'banner_yellow.glb':'banner_red.glb',{x:4.9,y:0,z:12.4,height:2.8,rotY:0});
+ placeFreeProp(group,'candle_triple.glb',{x:0,y:H+.56,z:4.45,height:.34,rotY:0});
+ placeFreeProp(group,'bench.glb',{x:sx-1.1,y:.58,z:sz,height:.82,rotY:0});
+ placeFreeProp(group,'bench.glb',{x:sx+1.1,y:.58,z:sz,height:.82,rotY:0});
+ placeFreeProp(group,'well.glb',{x:sx-3.8,y:0,z:sz+2.8,height:2.7,rotY:.4});
+ placeFreeProp(group,'male_sitting.glb',{x:sx-1.1,y:.58,z:sz+.2,height:1.18,rotY:0});
+ placeFreeProp(group,'detail_parasol_a.glb',{x:bx+2.9,y:0,z:bz+.6,height:2.75,rotY:.2});
+ placeFreeProp(group,'cash_register.glb',{x:bx-1.2,y:1.31,z:bz-.65,height:.38,rotY:0});
+ placeFreeProp(group,'lantern_01.glb',{x:bx+1.6,y:1.31,z:bz-.65,height:.46,rotY:.3});
+ placeFreeProp(group,'male_standing.glb',{x:bx,y:.24,z:bz-1.4,height:1.72,rotY:0});
+ if(i===0){
+  placeFreeProp(group,'dishrack_plates.glb',{x:bx+.4,y:1.31,z:bz-.65,height:.34,rotY:0});
+  placeFreeProp(group,'crate_potatoes.glb',{x:bx-1.6,y:.24,z:bz+.75,height:.45,rotY:.2});
+  placeFreeProp(group,'shopping_basket.glb',{x:bx+1.4,y:.24,z:bz+.85,height:.32,rotY:.5});
+ }else if(i===1){
+  placeFreeProp(group,'display_fruit.glb',{x:bx+.5,y:.24,z:bz+.75,height:.95,rotY:-.2});
+  placeFreeProp(group,'barrel.glb',{x:bx-1.8,y:.24,z:bz+.65,height:.82,rotY:0});
+  placeFreeProp(group,'bucket.glb',{x:bx-.9,y:.24,z:bz+.95,height:.38,rotY:.3});
+ }else{
+  placeFreeProp(group,'candle_multiple.glb',{x:bx+.2,y:1.31,z:bz-.65,height:.34,rotY:0});
+  placeFreeProp(group,'cart.glb',{x:bx-2.8,y:0,z:bz+2.4,height:1.3,rotY:-.6});
+  placeFreeProp(group,'chest.glb',{x:bx+1.8,y:.24,z:bz+.7,height:.58,rotY:-.2});
  }
  const items=[];
  for(const [x,z] of stations){
