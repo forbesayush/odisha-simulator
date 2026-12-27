@@ -1,3 +1,4 @@
+import {surfacePack} from './surfaces.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {places,stories} from './stories.js';
@@ -56,17 +57,7 @@ let surfacePacks=null;
 const wetRoad={value:0};
 function prepareSurfacePacks(){
  if(document.querySelector('meta[name="odisha-surfaces"]')?.content!=='pbr')return;
- const loader=new T.TextureLoader();
- surfacePacks=Object.fromEntries(['asphalt_02','aerial_grass_rock','coast_sand_05'].map(name=>{
-  const textures=['diff','nor_gl','rough'].map(type=>{
-   const texture=loader.load('./assets/surfaces/'+name+'_'+type+'_1k.jpg',undefined,undefined,error=>console.warn('Surface map unavailable',name,type,error));
-   texture.wrapS=texture.wrapT=T.RepeatWrapping;
-   texture.anisotropy=4;
-   if(type==='diff')texture.colorSpace=T.SRGBColorSpace;
-   return texture;
-  });
-  return [name,textures];
- }));
+ surfacePacks=Object.fromEntries(['asphalt_02','aerial_grass_rock','coast_sand_05'].map(name=>[name,surfacePack(name)]));
 }
 function surfaceMaterial(color,options={},pack){
  const textures=surfacePacks?.[pack];

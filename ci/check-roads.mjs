@@ -194,9 +194,24 @@ console.log('Passed dynamic weather, pause, shelter, reduced lightning and resid
  const {temples,walk}=await import('../_game/exploration.js');
  const {footing}=await import('../_game/court.js');
  const {courtBlocked}=await import('../_game/heritage.js');
- const {progress,tales,finishStep}=await import('../_game/tales.js');
+ const {progress,tales,finishStep,stations}=await import('../_game/tales.js');
  const data=progress(null),bank={cash:0};
+ assert.equal(temples.length,tales.length);
+ assert.equal(new Set(temples.map(t=>t.id)).size,temples.length);
+ assert.equal(new Set(tales.map(t=>t.id)).size,tales.length);
  for(const [i,t] of temples.entries()){
+   const tale=tales[i];
+   assert.deepEqual([...tale.order].sort(),[0,1,2]);
+   assert.equal(tale.lines.length,4);
+   for(const line of tale.lines)for(const lang of ['en','hi','or'])assert.ok(line[lang]?.trim());
+   assert.ok(courtBlocked(t.x,t.z+4.5,.27),'Keep visitors off the altar');
+   for(const [x,z] of stations){
+    assert.equal(footing(t.x+x,t.z+z)?.i,i);
+    for(let k=0;k<=40;k++){
+     const f=k/40;
+     assert.ok(!courtBlocked(t.x+x*f,t.z+9.55+(z-9.55)*f,.27),t.id+' blocked station');
+    }
+   }
    const p=carState(t.x,t.z+18.9,Math.PI);
    const move=(down=false)=>{
      const spot=footing(p.x,p.z);
@@ -213,7 +228,7 @@ console.log('Passed dynamic weather, pause, shelter, reduced lightning and resid
    for(let repeat=0;repeat<2;repeat++){data.id=tales[i].id;for(let j=0;j<3;j++)finishStep(data,bank);}
    assert.equal(bank.cash,(i+1)*150);
  }
- console.log('Climbed and descended all three temple staircases, verified car barriers and one-time rewards.');
+ console.log('Verified',temples.length,'staircases, station paths, altar and car barriers and one-time rewards.');
 }
 
 await import('./check-conch.mjs');
