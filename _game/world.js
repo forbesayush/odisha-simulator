@@ -6,6 +6,7 @@ import {makeLandscape} from './landscape.js';
 import {createScenery} from './scenery.js';
 import {createDistricts} from './districts.js';
 import {garlands} from './garlands.js';
+import {placeFreeProp} from './free-props.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const wrap=t=>((t%1)+1)%1;
 const wide=8.5;
@@ -388,19 +389,44 @@ function wheel(scene,x,z){
 }
 function shelters(scene){
  for(const [index,t] of busStops.entries()){
-  const {x,z}=point(t,-12);
-  box(x,.16,z,8,.3,5,0xb5b7a0);
-  box(x,3.1,z,7,.22,3.1,0x698b61);
-  box(x,1.83,z+1.22,6.4,2.28,.12,0x8faba0);
-  box(x,.72,z+.54,4.6,.18,.58,0x547258);
-  for(const dx of [-3.1,3.1])pole(x+dx,1.55,z+1,.1,3.1,.1,0x546052);
+  const {x,z}=point(t,-12),yaw=yawAt(t);
+  const stand=new T.Group();
+  stand.position.set(x,0,z);
+  stand.rotation.y=yaw;
+  scene.add(stand);
+  // Concrete platform curb + tactile yellow safety strip.
+  const make=(w,h,d,col,px,py,pz,extra={})=>{
+   const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:col,roughness:.72,...extra}));
+   m.position.set(px,py,pz);stand.add(m);return m;
+  };
+  make(9.2,.3,5.2,0xb5b7a0,0,.15,0);
+  make(9.2,.08,.36,0xeeb62b,0,.31,-2.42);
+  // Curved modern Ama Bus steel & teal canopy + solar roof strip.
+  make(7.8,.2,3.4,0x1d6b66,0,3.22,.1);
+  make(7.4,.12,1.1,0x1d354f,0,3.36,.6,{metalness:.45,roughness:.3});
+  // Rear glass windbreak + side wing dividers.
+  make(6.8,2.25,.1,0x9bc4cc,0,1.98,1.52,{transparent:true,opacity:.48,roughness:.18,metalness:.15});
+  make(.12,2.25,2.6,0x9bc4cc,-3.4,1.98,.25,{transparent:true,opacity:.42,roughness:.18});
+  make(.12,2.25,2.6,0x9bc4cc,3.4,1.98,.25,{transparent:true,opacity:.42,roughness:.18});
+  // Steel vertical columns & glowing night LED tube under roof.
+  for(const dx of [-3.4,0,3.4])make(.14,3.1,.14,0x374746,dx,1.65,1.42,{metalness:.55,roughness:.35});
+  make(6.4,.08,.18,0xfff2bf,0,3.09,.1,{emissive:0xffd888,emissiveIntensity:1.6});
+  // Timetable board + route header sign.
   const [number,name,routes]=busStopBoards[index];
   const heading=label('AMA BUS '+number+' • '+name);
   const detail=label(routes,6.3,.83);
-  heading.position.set(x,3.95,z-.02);
-  detail.position.set(x,2.4,z-.06);
-  heading.rotation.y=detail.rotation.y=yawAt(t);
-  scene.add(heading,detail);
+  heading.position.set(0,3.95,-.05);
+  detail.position.set(0,2.35,1.4);
+  detail.rotation.y=Math.PI;
+  stand.add(heading,detail);
+  // Bundled CC0 bus stop furniture & waiting 3D passengers.
+  placeFreeProp(stand,'detail_bench.glb',{x:-1.55,y:.3,z:.8,height:.82,rotY:Math.PI});
+  placeFreeProp(stand,'detail_bench.glb',{x:1.55,y:.3,z:.8,height:.82,rotY:Math.PI});
+  placeFreeProp(stand,'detail_light_single.glb',{x:-4.1,y:.3,z:-1.6,height:4.2,rotY:0});
+  placeFreeProp(stand,'dumpster.glb',{x:4.1,y:.3,z:1.2,height:1.05,rotY:0});
+  placeFreeProp(stand,'male_sitting.glb',{x:-1.45,y:.3,z:.62,height:1.18,rotY:Math.PI});
+  placeFreeProp(stand,index%2?'female_standing.glb':'male_standing.glb',{x:1.8,y:.3,z:-.55,height:1.68,rotY:Math.PI});
+  if(index%2===0)placeFreeProp(stand,'female_standing.glb',{x:-2.3,y:.3,z:-.6,height:1.66,rotY:Math.PI+.2});
  }
 }
 function beach(scene,floats){
