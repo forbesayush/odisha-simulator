@@ -114,7 +114,7 @@ body{font-family:Odisha,'DM Sans',system-ui,sans-serif}
 @media(max-width:980px){
  #quick{top:auto;bottom:9.8rem;left:auto;right:.6rem;transform:none}
  #quick button{min-width:34px;min-height:36px;padding:.35rem;font-size:.76rem}
- #strip{top:39%;max-width:80vw;width:max-content}
+ #strip{top:27%;max-width:80vw;width:max-content}
  #dashboard{height:min(32vh,45vw)}
 }
 @media(max-width:700px){

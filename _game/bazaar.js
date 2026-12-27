@@ -85,6 +85,10 @@ export function makeBazaar(scene,{account,stock,translate:t,ui,visit,save,rest,o
    placeFreeProp(root,'detail_awning_wide.glb',{x:0,y:2.85,z:4.58,height:.75,rotY:0});
    placeFreeProp(root,'detail_light_single.glb',{x:-4.6,y:0,z:4.7,height:3.6,rotY:0});
    placeFreeProp(root,'detail_bench.glb',{x:3.85,y:0,z:5.3,height:.84,rotY:0});
+   placeFreeProp(root,'building_b.glb',{x:-13.2,y:0,z:-8.5,height:9.2,rotY:0});
+   placeFreeProp(root,'building_g.glb',{x:13.8,y:0,z:-9.2,height:11.6,rotY:-Math.PI/2});
+   placeFreeProp(root,'detail_parasol_a.glb',{x:-4.2,y:0,z:5.8,height:2.7,rotY:.2});
+   placeFreeProp(root,'female_standing.glb',{x:2.6,y:0,z:6.1,height:1.66,rotY:-.3});
   }else if(i===1){
    placeFreeProp(root,'cabinet_medium.glb',{x:3.3,y:0,z:-2.8,height:1.35,rotY:-Math.PI/2});
    placeFreeProp(root,'book_set.glb',{x:3.3,y:1.35,z:-2.8,height:.22,rotY:.25});
@@ -93,6 +97,9 @@ export function makeBazaar(scene,{account,stock,translate:t,ui,visit,save,rest,o
    placeFreeProp(root,'vintage_oil_lamp.glb',{x:-2.4,y:.9,z:-2.6,height:.38,rotY:.5});
    placeFreeProp(root,'detail_light_single.glb',{x:4.6,y:0,z:4.7,height:3.6,rotY:0});
    placeFreeProp(root,'bench.glb',{x:-3.2,y:0,z:5.15,height:.82,rotY:0});
+   placeFreeProp(root,'house1.glb',{x:-13.4,y:0,z:-8.2,height:7.6,rotY:.15});
+   placeFreeProp(root,'house2.glb',{x:13.6,y:0,z:-8.6,height:7.1,rotY:-.2});
+   placeFreeProp(root,'male_sitting.glb',{x:-3.1,y:0,z:5.0,height:1.18,rotY:0});
   }else{
    placeFreeProp(root,'lantern_01.glb',{x:2.6,y:0,z:4.5,height:.52,rotY:-.2});
    placeFreeProp(root,'chest.glb',{x:-2.85,y:0,z:-2.5,height:.62,rotY:.1});

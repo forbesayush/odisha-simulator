@@ -1,6 +1,6 @@
 /* Keep the road visible behind the controls. */
 :root{--panel:#0b1d21f2;--paper:#f8f5e9;--dim:#c0d1ca;--gold:#ffbd66;--edge:#cfe9e128;--teal:#81e1ce}
-button,select{background:#0d2326e8;border-color:var(--edge);border-radius:10px;font-size:.91rem;font-weight:550;transition:border-color .14s}
+button,select{background:#0d2326e8;border-color:var(--edge);border-radius:10px;font-size:.91rem;font-weight:550;transition:border-color .14s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:hover,select:hover{background:#214244;border-color:#a8d6bf77}
 button:active,.touch button.pressed{background:var(--gold);color:#122125}
 button:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
@@ -112,8 +112,8 @@ body:has(#intro:not([hidden])) #travel{display:none}
  .objective{width:60vw;top:3.6rem;left:.6rem}
  .objective p:not(.eyebrow){font-size:.8rem}
  .map{width:min(130px,31vw);top:3.6rem}
- .survival{width:min(225px,58vw);font-size:.67rem}
- .survival button{padding:.22rem .3rem}
+ .survival{width:min(225px,58vw);font-size:.69rem}
+ .survival button{padding:.32rem .42rem;min-height:38px}
  #journal[open]{grid-template:66px auto minmax(0,1fr) / minmax(0,1fr)}
  #journal .journalhead{padding:.55rem .95rem}
  #journal .journalhead h2{font-size:1.13rem}
@@ -136,19 +136,19 @@ body:has(#intro:not([hidden])) #travel{display:none}
 }
 @media(max-width:700px) and (min-height:521px){
  #quick{right:.5rem;bottom:5.1rem}
- #quick button{min-width:30px;padding:.24rem}
- #quick svg{width:16px;height:16px}
+ #quick button{min-width:36px;min-height:40px;padding:.3rem}
+ #quick svg{width:17px;height:17px}
  .touch{inset-inline:.36rem}
- .touch button{min-width:clamp(33px,10.5vw,50px);padding:.15rem .22rem;min-height:50px}
- .touch button[data-key=Space]{font-size:.66rem}
- .touch div:nth-child(2) button{font-size:.78rem}
- .speed{bottom:4.55rem;max-width:52vw;gap:.28rem}
- .speed #speed{font-size:1.4rem}
+ .touch button{min-width:clamp(38px,11.5vw,54px);padding:.2rem .28rem;min-height:52px}
+ .touch button[data-key=Space]{font-size:.68rem}
+ .touch div:nth-child(2) button{font-size:.82rem}
+ .speed{bottom:4.65rem;max-width:54vw;gap:.34rem}
+ .speed #speed{font-size:1.45rem}
  .speed #driveStats{font-size:.75rem}
- #quick{max-width:42vw}
- #quick button{min-width:29px}
- #switchCharacter{min-height:35px}
- #quick #cameraMode{font-size:.66rem;padding:.2rem}
+ #quick{max-width:44vw}
+ #quick button{min-width:34px}
+ #switchCharacter{min-height:38px;padding:.32rem .55rem}
+ #quick #cameraMode{font-size:.68rem;padding:.24rem}
  .speed:not(.walking) #vehicle{display:none}
 }
 @media(max-height:520px){
@@ -193,10 +193,10 @@ body:has(#journal[open][data-page=conditions]) :is(#hud,.bar,.intro){visibility:
  .intro .lead{display:none}
 }
 @media(max-width:700px) and (min-height:521px){
- .survival{bottom:8.15rem;width:min(169px,42vw);padding:.35rem;gap:.16rem}
+ .survival{bottom:8.15rem;width:min(176px,46vw);padding:.38rem;gap:.2rem}
  .survival label{grid-template-columns:4.35em 1fr 2.6em}
- .survival div{gap:2px}
- .survival button{font-size:.65rem;padding:.15rem .25rem}
+ .survival div{gap:3px}
+ .survival button{font-size:.68rem;padding:.28rem .35rem;min-height:34px}
  .survival div button:last-child{flex-grow:1}
 }
 

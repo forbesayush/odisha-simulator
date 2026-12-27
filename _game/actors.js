@@ -407,7 +407,8 @@ export function pedestrians(scene){
    const dt=Math.max(0,time-(root.userData.last??time-1));root.userData.last=time;
    const turn=yaw-root.rotation.y;
    root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-9*dt));
-   root.visible=!eye||eye.distanceToSquared(p)<110*110;
+   const cullSq=matchMedia('(pointer:coarse)').matches?72*72:110*110;
+   root.visible=!eye||eye.distanceToSquared(p)<cullSq;
    if(!root.visible)return;
    if(rig){
     rig.pose(Math.cos(time*.055+i)<0?-phase:phase,Math.min(1,pace/1.24));
@@ -505,9 +506,20 @@ export function makeTraveler(scene){
  const bikeFront=wheel(bike,0,.75,.34),bikeBack=wheel(bike,0,-.75,.34);
  for(const item of [bikeFront,bikeBack])item.spin.scale.x=.48;
  let bikeWheels;
+ const bikeEnamels=[];
  imported('road-bike').then(model=>{
   if(!model)return;
   bikeBody.forEach(part=>{part.visible=false;});
+  model.traverse(o=>{
+   if(!o.isMesh)return;
+   const mats=Array.isArray(o.material)?o.material:[o.material];
+   for(const mat of mats){
+    if(/paint|body|tank|fairing|metal/i.test(mat.name||'')){
+     const cloned=mat.clone();bikeEnamels.push({mat:cloned,base:cloned.color.getHex()});
+     if(Array.isArray(o.material))o.material[o.material.indexOf(mat)]=cloned;else o.material=cloned;
+    }
+   }
+  });
   if(model.userData.edition){
    bikeWheels=axles(model);
    bikeFront.pivot.visible=bikeBack.pivot.visible=!bikeWheels;
@@ -562,6 +574,8 @@ export function makeTraveler(scene){
    selectScooter(scooterStyle);
    bikePaint.color.setHex(bikeStyle==='sport-bike'?0xd91c2b:0xb04d33);
    bikePaint.metalness=bikeStyle==='sport-bike'?.58:.35;
+   bike.scale.set(bikeStyle==='sport-bike'?1.06:1,bikeStyle==='sport-bike'?.96:1,bikeStyle==='sport-bike'?1.07:1);
+   for(const e of bikeEnamels)e.mat.color.setHex(bikeStyle==='sport-bike'?0xd91c2b:e.base);
    strand.visible=flowers;
    root.visible=shade.visible=visible;
    shade.scale.set(mode==='walk'?.57:1,mode==='walk'?.39:1,1);

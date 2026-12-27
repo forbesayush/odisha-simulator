@@ -15,7 +15,8 @@ function loadFree(file) {
   cache.set(file, getLoader().loadAsync('./assets/free/models/' + file).then(gltf => {
    const src = gltf.scene;
    src.updateMatrixWorld(true);
-   const box = new T.Box3().setFromObject(src, true);
+   let box = new T.Box3().setFromObject(src, true);
+   if (box.isEmpty()) box = new T.Box3().setFromObject(src);
    const size = box.getSize(new T.Vector3());
    const center = box.getCenter(new T.Vector3());
    if (box.isEmpty() || !Number.isFinite(size.length()) || size.y <= 0) return null;
@@ -23,7 +24,7 @@ function loadFree(file) {
    src.position.set(-center.x, -box.min.y, -center.z);
    pivot.add(src);
    return { template: pivot, size };
-  }).catch(() => null));
+  }).catch(err => { console.warn('Free prop unavailable:', file, err?.message || err); return null; }));
  }
  return cache.get(file);
 }
