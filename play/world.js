@@ -411,9 +411,9 @@ function shelters(scene){
   detail.rotation.y=Math.PI;
   stand.add(heading,detail);
   // Bundled CC0 bus stop furniture & waiting 3D passengers.
-  placeFreeProp(stand,'detail_bench.glb',{x:-1.55,y:.3,z:.8,height:.82,rotY:Math.PI});
-  placeFreeProp(stand,'detail_bench.glb',{x:1.55,y:.3,z:.8,height:.82,rotY:Math.PI});
-  placeFreeProp(stand,'detail_light_single.glb',{x:-4.1,y:.3,z:-1.6,height:4.2,rotY:0});
+  placeFreeProp(stand,'painted_wooden_bench.glb',{x:-1.55,y:.3,z:.8,height:.82,rotY:Math.PI});
+  placeFreeProp(stand,'painted_wooden_bench.glb',{x:1.55,y:.3,z:.8,height:.82,rotY:Math.PI});
+  placeFreeProp(stand,'street_lamp_01.glb',{x:-4.1,y:.3,z:-1.6,height:4.2,rotY:0});
   placeFreeProp(stand,'dumpster.glb',{x:4.1,y:.3,z:1.2,height:1.05,rotY:0});
   placeFreeProp(stand,'male_sitting.glb',{x:-1.45,y:.3,z:.62,height:1.18,rotY:Math.PI});
   placeFreeProp(stand,index%2?'female_standing.glb':'male_standing.glb',{x:1.8,y:.3,z:-.55,height:1.68,rotY:Math.PI});

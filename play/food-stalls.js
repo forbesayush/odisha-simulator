@@ -109,8 +109,8 @@ export function makeFoodStalls(scene, { point, yawAt, account, survival, label, 
   placeFreeProp(group, 'detail_parasol_a.glb', { x: 2.35, y: 0, z: .5, height: 2.65, rotY: .2 });
   placeFreeProp(group, 'cash_register.glb', { x: -1.1, y: 1.1, z: 0, height: .36, rotY: 0 });
   placeFreeProp(group, 'candle_triple.glb', { x: 1.25, y: 1.1, z: .05, height: .38, rotY: .3 });
-  placeFreeProp(group, 'chair_stool.glb', { x: -.9, y: 0, z: 1.45, height: .52, rotY: 0 });
-  placeFreeProp(group, 'chair_stool.glb', { x: .9, y: 0, z: 1.45, height: .52, rotY: .4 });
+  placeFreeProp(group, 'CoffeeCart_01.glb', { x: -2.4, y: 0, z: -.15, height: 1.95, rotY: 0 });
+  placeFreeProp(group, 'outdoor_table_chair_set_01.glb', { x: .15, y: 0, z: 2.05, height: .78, rotY: 0 });
   placeFreeProp(group, 'male_standing.glb', { x: 0, y: 0, z: -1.05, height: 1.72, rotY: 0 });
   if (spec.id === 'dahibara' || spec.id === 'bhelpuri') {
    placeFreeProp(group, 'dishrack_plates.glb', { x: .35, y: 1.1, z: -.1, height: .34, rotY: 0 });
