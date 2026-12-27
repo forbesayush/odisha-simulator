@@ -279,15 +279,15 @@ function refreshGarage(){
  ride.refresh();
  for(const b of document.querySelectorAll('[data-scooter]')){
   b.setAttribute('aria-pressed',b.dataset.scooter===scooterStyle);
-  b.onclick=()=>{scooterStyle=b.dataset.scooter;refreshGarage();refreshObjective();save();};
+  b.onclick=()=>{scooterStyle=b.dataset.scooter;if(playing&&!riding&&!trial&&!templeHere()&&!bazaar?.nearby(vehicle)&&mode!=='scooter')changeMode('scooter');refreshGarage();refreshObjective();save();note(b.textContent);};
  }
  for(const b of document.querySelectorAll('[data-bike]')){
   b.setAttribute('aria-pressed',b.dataset.bike===bikeStyle);
-  b.onclick=()=>{bikeStyle=b.dataset.bike;refreshGarage();refreshObjective();save();};
+  b.onclick=()=>{bikeStyle=b.dataset.bike;if(playing&&!riding&&!trial&&!templeHere()&&!bazaar?.nearby(vehicle)&&mode!=='bike')changeMode('bike');refreshGarage();refreshObjective();save();note(b.textContent);};
  }
  for(const b of document.querySelectorAll('[data-body]')){
   b.setAttribute('aria-pressed',b.dataset.body===style);
-  b.onclick=()=>{style=b.dataset.body;car?.repaint(style,paint);refreshGarage();refreshObjective();save();};
+  b.onclick=()=>{style=b.dataset.body;car?.repaint(style,paint);if(playing&&!riding&&!trial&&!templeHere()&&!bazaar?.nearby(vehicle)&&mode!=='car')changeMode('car');refreshGarage();refreshObjective();save();note(b.textContent);};
  }
  $('paints').replaceChildren(...paints.map((hex,i)=>{
   const b=document.createElement('button');
@@ -1527,8 +1527,11 @@ function render(now){
 }
 
 function resize(){
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.25:1.75));
+ const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<700;
+ const maxDpr=isMobile?(innerWidth<=420?1.0:1.15):1.75;
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,maxDpr));
  renderer.setSize(innerWidth,innerHeight);
+ camera.far=isMobile?850:1900;
  camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?62:56;camera.updateProjectionMatrix();
 }
 function fail(){
@@ -1545,7 +1548,7 @@ try{
  drawDash=instruments($('dashboard'));
  look=freeLook(renderer.domElement,()=>survivalActive()&&!bazaar.nearby(vehicle),()=>{if(view!==3){view=3;resetCamera=true;}});
  scene=new T.Scene();scene.fog=new T.FogExp2(0xc8ac80,.00175);scene.background=new T.Color(0xbaaa85);
- camera=new T.PerspectiveCamera(56,innerWidth/innerHeight,.12,1900);
+ camera=new T.PerspectiveCamera(56,innerWidth/innerHeight,.12,matchMedia('(pointer:coarse)').matches?850:1900);
  hemi=new T.HemisphereLight(0xffe1b9,0x59705d,1.6);scene.add(hemi);
  sun=new T.DirectionalLight(0xffd1a0,2.25);sun.position.set(-80,74,112);scene.add(sun);
  const reserved=[];
@@ -1560,7 +1563,7 @@ try{
  car.repaint(style,paint);streets=streetLife(scene,world.obstacles);shore=seaside(scene,world.obstacles);
  meadows=grass(scene,world.obstacles,matchMedia('(pointer:coarse)').matches);
  encounters=createStoryEncounters(scene,stories);cinema=director(scene);
- traveler=makeTraveler(scene);weather=makeAtmosphere(scene,matchMedia('(pointer:coarse)').matches?450:1100);
+ traveler=makeTraveler(scene);weather=makeAtmosphere(scene,matchMedia('(pointer:coarse)').matches?260:1100);
  wildlife=makeWildlife(scene);
  vfx=makeVehicleFX(scene);
  foodStalls=makeFoodStalls(scene,{point,yawAt,account,survival,label,save,note,soundFx:()=>{if(sound)audioFX.effect('stamp');}});

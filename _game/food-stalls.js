@@ -4,7 +4,7 @@ import {tr} from './stories.js';
 
 const STALL_SPECS = [
  {
-  id: 'dahibara', at: .048, offset: -12.6, color: 0xc84b2e,
+  id: 'dahibara', at: .993, offset: 12.2, color: 0xc84b2e,
   title: tr('Cuttack Dahibara Cart', 'कटक दहीबरा ठेला', 'କଟକ ଦହିବରା ଠେଲା'),
   items: [
    { name: tr('Dahibara Aloodum', 'दहीबरा आलूदम', 'ଦହିବରା ଆଳୁଦମ୍'), cost: 25, food: 38, water: 12, stamina: 24 },
