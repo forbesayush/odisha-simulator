@@ -1,5 +1,7 @@
 # Roads of Home • Model credits
 
+[Current vehicle fleet, original artists and licence details](../fleet/CREDITS.md)
+
 The following [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) models were adapted for the browser. Changes include geometry reduction, material conversion, scaling, texture resizing, wheel pivots and new character skinning. The temples are artistic interpretations.
 
 - [Mahindra - Thar Roxx](https://sketchfab.com/3d-models/mahindra-thar-roxx-f85210fe98774b7fab1199d8ee151ead) by ansari_studios (https://sketchfab.com/ansari_studios)

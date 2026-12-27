@@ -1,3 +1,4 @@
+import {park} from './fleet.js';
 import * as T from 'three';
 import {landmarks} from './exploration.js';
 import {placeFreeProp} from './free-props.js';
@@ -64,7 +65,7 @@ export function makeLandscape(scene, {box, pole, sphere, sign, stall, obstacles}
  placeFreeProp(scene, 'water_tower.glb', {x: village.x + 28, y: 0, z: village.z - 22, height: 9.5, rotY: -.3});
  placeFreeProp(scene, 'cart.glb', {x: village.x + 15.5, y: 0, z: village.z + 14.2, height: 1.4, rotY: -.8});
  placeFreeProp(scene, 'bricks.glb', {x: village.x - 24, y: 0, z: village.z + 15.2, height: .85, rotY: .5});
- placeFreeProp(scene, 'normal_car2.glb', {x: village.x + 24, y: 0, z: village.z + 15.5, length: 4.15, rotY: -Math.PI / 2});
+ park(scene,'nano', {x: village.x + 24, y: 0, z: village.z + 15.5, rotY: -Math.PI / 2});
  // Real varied houses & shop buildings framing Raghurajpur and the village approach.
  placeFreeProp(scene, 'house1.glb', {x: village.x - 36, y: 0, z: village.z - 21, height: 7.4, rotY: .2});
  placeFreeProp(scene, 'house2.glb', {x: village.x - 21, y: 0, z: village.z - 24, height: 6.9, rotY: -.15});

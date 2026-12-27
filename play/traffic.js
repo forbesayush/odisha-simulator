@@ -1,6 +1,7 @@
+import {fleetModel,colourBody} from './fleet.js';
 import {ambassador} from './odisha-models.js';
 import * as T from 'three';
-import {point,yawAt,length,blenderAsset} from './world.js';
+import {point,yawAt,length} from './world.js';
 
 export const crossings=[.011,.1,.198,.338,.472,.62,.755,.975];
 export const phaseAt=(time,i)=>((time+i*6)%32)<19?0:((time+i*6)%32)<22?1:2;
@@ -29,14 +30,11 @@ export function makeTraffic(scene){
    lights.push({pole,lamps,i});scene.add(pole);
   }
  }
- const models=['metro-taxi','ghats-suv','coast-mpv','touring-car'].map(name=>blenderAsset(name));
+ const models=['city','creta','wagonr','nano'].map(name=>fleetModel(name));
  const spare=Promise.all(models).then(available=>available.find(Boolean));
  const classic=ambassador().catch(()=>null);
  const trafficBody=i=>(i%5===0?classic:models[i%models.length]).then(body=>body||spare);
- const auto=blenderAsset('auto-rickshaw').then(m=>{if(m)m.userData.isAuto=true;return m;});
- const tyre=new T.TorusGeometry(.188,.069,8,20),hub=new T.CylinderGeometry(.146,.146,.16,14);
- const wheelRubber=new T.MeshStandardMaterial({color:0x15181b});
- const rim=new T.MeshStandardMaterial({color:0xc8c6b8,metalness:.48});
+ const auto=fleetModel('auto');
  const fleetSize=30;
  for(let i=0;i<fleetSize;i++){
   const dir=i%2?1:-1;
@@ -50,27 +48,17 @@ export function makeTraffic(scene){
   (threeWheeler?auto.then(body=>body||trafficBody(i)):trafficBody(i)).then(original=>{
    if(!original)return;
    const model=original.clone();
-   const isAuto=!!original.userData.isAuto;
+   const isAuto=original.userData.fleet==='auto';
    const full=!isAuto;
    if(full){
     car.coachbuilt=true;
     const hue=[0xf2c53d,0x1e4564,0xf4ede3,0x993629,0xcedadb,0x37484a,0xd7c1b1,0x26839a][i%8];
-    model.traverse(node=>{
-     if(node.isMesh&&node.material.name.includes('Touring')){
-      node.material=node.material.clone();node.material.color.setHex(hue);
-     }
-    });
+    colourBody(model,hue);
    }
    car.auto=isAuto;
-   const axles=isAuto?[[ -.584,-.794],[.584,-.794],[0,1.117]]:[[-.91,1.31],[.91,1.31],[-.91,-1.31],[.91,-1.31]];
-   if(original.userData.edition==='ambassador'){
-    for(let j=0;j<4;j++)car.wheels.push(model.getObjectByName('Axle'+j));
-    car.radius=car.wheels[0].position.y;
-   }else for(const [x,z] of axles){
-    const spin=new T.Group();spin.position.set(x,isAuto?.255:.37,z);if(full)spin.scale.set(1.15,1.44,1.44);root.add(spin);
-    const tire=new T.Mesh(tyre,wheelRubber);tire.rotation.y=Math.PI/2;
-    const ax=new T.Mesh(hub,rim);ax.rotation.z=Math.PI/2;
-    spin.add(tire,ax);car.wheels.push(spin);
+   for(let j=0;j<(isAuto?3:4);j++){
+    const wheel=model.getObjectByName('Axle'+j);
+    if(wheel)car.wheels.push(wheel);
    }
    simple.forEach(m=>m.visible=false);root.add(model);
    car.ready=true;
@@ -127,7 +115,7 @@ export function makeTraffic(scene){
     c.t=(1+c.t+c.dir*ds/length)%1;
     position(c);
     c.root.visible=c.root.position.distanceToSquared(player)<190**2;
-    if(c.root.visible)for(const wheel of c.wheels)wheel.rotateX(ds/(c.radius||(c.auto?.255:c.coachbuilt?.37:.34)));
+    if(c.root.visible)for(const wheel of c.wheels)wheel.rotateX(ds/Math.max(.12,wheel.position.y));
    }
    return busHalt;
   },

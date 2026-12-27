@@ -1,3 +1,4 @@
+import {park} from './fleet.js';
 import {prop} from './odisha-models.js';
 import {placeFreeProp} from './free-props.js';
 import * as T from 'three';
@@ -108,8 +109,8 @@ export function makeBazaar(scene,{account,stock,translate:t,ui,visit,save,rest,o
    placeFreeProp(root,'cart.glb',{x:3.85,y:0,z:5.15,height:1.35,rotY:-.6});
    placeFreeProp(root,'firehydrant.glb',{x:4.8,y:0,z:4.65,height:.82,rotY:0});
    placeFreeProp(root,'dumpster.glb',{x:-4.95,y:0,z:4.25,height:1.15,rotY:Math.PI/2});
-   placeFreeProp(root,'normal_car1.glb',{x:6.8,y:0,z:6.6,length:4.25,rotY:Math.PI/2});
-   placeFreeProp(root,'normal_car2.glb',{x:-6.8,y:0,z:6.6,length:4.1,rotY:-Math.PI/2});
+   park(root,'wagonr',{x:6.8,y:0,z:6.6,rotY:Math.PI/2});
+   park(root,'nano',{x:-6.8,y:0,z:6.6,rotY:-Math.PI/2});
    // Real multi-story Odisha commercial buildings & citizens adding skyline variety behind Market Lane.
    placeFreeProp(root,'building1_large.glb',{x:-13.5,y:0,z:-9.5,height:14.5,rotY:0});
    placeFreeProp(root,'building2_large.glb',{x:13.8,y:0,z:-8.5,height:11.8,rotY:Math.PI/2});

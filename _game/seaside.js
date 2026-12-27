@@ -1,3 +1,4 @@
+import {park} from './fleet.js';
 import * as T from 'three';
 import {placeFreeProp} from './free-props.js';
 
@@ -87,8 +88,8 @@ export function seaside(scene,obstacles=[]){
  placeFreeProp(coast,'boat_w_sail.glb',{x:566,y:-.12,z:124,height:4.4,rotY:1.15});
  placeFreeProp(coast,'boat_w_sail.glb',{x:572,y:-.12,z:254,height:4.1,rotY:2.2});
  // Varied parked coastal vehicles (clear of the sand sprint gates).
- placeFreeProp(coast,'sports_car2.glb',{x:516.5,y:0,z:146,length:4.35,rotY:.15});
- placeFreeProp(coast,'normal_car1.glb',{x:516.2,y:0,z:226,length:4.2,rotY:-.1});
+ park(coast,'bmw_m3',{x:516.5,y:0,z:146,rotY:.15});
+ park(coast,'wagonr',{x:516.2,y:0,z:226,rotY:-.1});
  const flags=gates.map((p,i)=>{
   const group=new T.Group();group.position.copy(p);coast.add(group);
   const material=new T.MeshBasicMaterial({color:0x52d5c0});
