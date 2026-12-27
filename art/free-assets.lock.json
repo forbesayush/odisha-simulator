@@ -601,6 +601,126 @@
       "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-survival-kit/models/box_large/box_large.glb",
       "source": "https://kenney.nl/assets/survival-kit",
       "role": "Large wooden shipping crate for Coast Garage, Chilika, Puri Beach, and Last Conch"
+    },
+    {
+      "id": "qcars-sports-gt",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "sports_car.glb",
+      "bytes": 163508,
+      "sha256": "cff10618b8768cb2bba06523b1032fef0cfcc798d7bce5af832a7c8b81069d9f",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/quaternius-cars/models/sports_car/sports_car.glb",
+      "source": "https://quaternius.com/packs/cars.html",
+      "role": "Playable Kalinga GT sports coupe (high speed & tight cornering)"
+    },
+    {
+      "id": "qcars-suv",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "suv.glb",
+      "bytes": 175736,
+      "sha256": "e2738779e6a981124320cb0a1517df64c857ece7d71dcf19bfbc0df6eb7921d3",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/quaternius-cars/models/suv/suv.glb",
+      "source": "https://quaternius.com/packs/cars.html",
+      "role": "Playable Chilika SUV (strong off-road speed & grip)"
+    },
+    {
+      "id": "qcars-taxi",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "taxi.glb",
+      "bytes": 173416,
+      "sha256": "46e0127e4191c03787e1f024233e0dd4e358d9b1ce67b0b597f6411b06172104",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/quaternius-cars/models/taxi/taxi.glb",
+      "source": "https://quaternius.com/packs/cars.html",
+      "role": "Playable Bhubaneswar City Taxi sedan"
+    },
+    {
+      "id": "qcars-cop",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "cop.glb",
+      "bytes": 174284,
+      "sha256": "9c855fb84d1717df99a5958241083d285e8f26ccc56282af9693c3e04a5cc6e8",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/quaternius-cars/models/cop/cop.glb",
+      "source": "https://quaternius.com/packs/cars.html",
+      "role": "Playable Highway Patrol Cruiser (fast interceptor & strong brakes)"
+    },
+    {
+      "id": "kenney-van",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "van.glb",
+      "bytes": 187996,
+      "sha256": "fd9bdb64a0063f5be0b9b1e8326690755e915f7d54ea0438079c350522931b75",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-car-kit/models/van/van.glb",
+      "source": "https://kenney.nl/assets/car-kit",
+      "role": "Playable Courier Van (heavy steady cargo hauler)"
+    },
+    {
+      "id": "kenney-truck",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "truck.glb",
+      "bytes": 188692,
+      "sha256": "9f74298c60069cfc107721a6b4e8589a2f177264dd7be0daf5e61f408ca73e2c",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/kenney-car-kit/models/truck/truck.glb",
+      "source": "https://kenney.nl/assets/car-kit",
+      "role": "Playable Ghat Pickup Truck (high torque off-road hauler)"
+    },
+    {
+      "id": "qtransport-bicycle",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "bicycle.glb",
+      "bytes": 150976,
+      "sha256": "c35e78e401da4ff1806c8d7ed9cf241d1ef1f764c04f22882b79f6efb353efc5",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/quaternius-publictransport/models/bicycle/bicycle.glb",
+      "source": "https://quaternius.com/packs/publictransport.html",
+      "role": "Playable Desi Cycle (quiet lightweight 2-wheeler)"
+    },
+    {
+      "id": "qcars-sports-2",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "sports_car2.glb",
+      "bytes": 169176,
+      "sha256": "c4a48caf38a633bbffc2851731d42fd7404d2cca810473d8dff2712297aa4ae7",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/quaternius-cars/models/sports_car2/sports_car2.glb",
+      "source": "https://quaternius.com/packs/cars.html",
+      "role": "Distinct parked sports coupe at Puri Seafront and Market Lane"
+    },
+    {
+      "id": "qcars-sedan-1",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "normal_car1.glb",
+      "bytes": 158364,
+      "sha256": "1d09cd56908f8bb09f8cbf775c7df9b6d4569b0578cd6fee71a21106aec878ed",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/quaternius-cars/models/normal_car1/normal_car1.glb",
+      "source": "https://quaternius.com/packs/cars.html",
+      "role": "Distinct parked family sedan for Raghurajpur and Market Lane variety"
+    },
+    {
+      "id": "qcars-sedan-2",
+      "provider": "models",
+      "category": "models",
+      "license": "CC0 1.0",
+      "file": "normal_car2.glb",
+      "bytes": 168008,
+      "sha256": "7feecf0bcfc0cabe837e99446e65b9dfd973740a652d09a7ad807e99891a0d8e",
+      "url": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/quaternius-cars/models/normal_car2/normal_car2.glb",
+      "source": "https://quaternius.com/packs/cars.html",
+      "role": "Distinct parked hatchback for Bhubaneswar street variety"
     }
   ]
 }
