@@ -279,15 +279,15 @@ function refreshGarage(){
  ride.refresh();
  for(const b of document.querySelectorAll('[data-scooter]')){
   b.setAttribute('aria-pressed',b.dataset.scooter===scooterStyle);
-  b.onclick=()=>{scooterStyle=b.dataset.scooter;if(playing&&!riding&&!trial&&!templeHere()&&!bazaar?.nearby(vehicle)&&mode!=='scooter')changeMode('scooter');refreshGarage();refreshObjective();save();note(b.textContent);};
+  b.onclick=()=>{scooterStyle=b.dataset.scooter;if(playing&&!riding&&!trial&&!templeHere()&&!bazaar?.nearby(vehicle)&&mode!=='scooter')changeMode('scooter',true);refreshGarage();refreshObjective();save();note(b.textContent);};
  }
  for(const b of document.querySelectorAll('[data-bike]')){
   b.setAttribute('aria-pressed',b.dataset.bike===bikeStyle);
-  b.onclick=()=>{bikeStyle=b.dataset.bike;if(playing&&!riding&&!trial&&!templeHere()&&!bazaar?.nearby(vehicle)&&mode!=='bike')changeMode('bike');refreshGarage();refreshObjective();save();note(b.textContent);};
+  b.onclick=()=>{bikeStyle=b.dataset.bike;if(playing&&!riding&&!trial&&!templeHere()&&!bazaar?.nearby(vehicle)&&mode!=='bike')changeMode('bike',true);refreshGarage();refreshObjective();save();note(b.textContent);};
  }
  for(const b of document.querySelectorAll('[data-body]')){
   b.setAttribute('aria-pressed',b.dataset.body===style);
-  b.onclick=()=>{style=b.dataset.body;car?.repaint(style,paint);if(playing&&!riding&&!trial&&!templeHere()&&!bazaar?.nearby(vehicle)&&mode!=='car')changeMode('car');refreshGarage();refreshObjective();save();note(b.textContent);};
+  b.onclick=()=>{style=b.dataset.body;car?.repaint(style,paint);if(playing&&!riding&&!trial&&!templeHere()&&!bazaar?.nearby(vehicle)&&mode!=='car')changeMode('car',true);refreshGarage();refreshObjective();save();note(b.textContent);};
  }
  $('paints').replaceChildren(...paints.map((hex,i)=>{
   const b=document.createElement('button');
@@ -672,8 +672,8 @@ function visitLandmark(item){
  notice=item;releaseControls();refreshDiscovery();refreshObjective();save();
  $('discovery').showModal();
 }
-function changeMode(next=travelModes[(travelModes.indexOf(mode)+1)%travelModes.length]){
- if(!survivalActive()||riding)return;
+function changeMode(next=travelModes[(travelModes.indexOf(mode)+1)%travelModes.length],fromGarage=false){
+ if(!survivalActive(fromGarage)||riding)return;
  if(trial){note(label(ui.beachHelp));return;}
  if(next===mode||trade.open)return;
  if(templeHere()){note(label(ui.stepOut));return;}
@@ -732,8 +732,9 @@ function switchCharacter(){
  if(!survivalActive())return;
  setCharacter(character==='mousa'?'mousi':'mousa');
 }
-function survivalActive(){
- return !night.active&&playing&&!cut&&!trade.open&&!journal.open&&!$('discovery').open&&!document.hidden;
+// Garage selections may change a stationary vehicle while the Journal pauses movement.
+function survivalActive(fromGarage=false){
+ return !night.active&&playing&&!cut&&!trade.open&&(fromGarage||!journal.open)&&!$('discovery').open&&!document.hidden;
 }
 function alertSupplies(text){
  supplyMessage=text;supplyMessageUntil=Date.now()+2800;
