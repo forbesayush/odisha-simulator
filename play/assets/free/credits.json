@@ -378,6 +378,96 @@
       "file": "models/box_large.glb",
       "sha256": "641bb12d664fa1b772913a8f1a2366e0ef506905246fd8e6c8c3682e66ef665b",
       "role": "Large wooden shipping crate for Coast Garage, Chilika, Puri Beach, and Last Conch"
+    },
+    {
+      "id": "qcars-sports-gt",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/cars.html",
+      "file": "models/sports_car.glb",
+      "sha256": "cff10618b8768cb2bba06523b1032fef0cfcc798d7bce5af832a7c8b81069d9f",
+      "role": "Playable Kalinga GT sports coupe (high speed & tight cornering)"
+    },
+    {
+      "id": "qcars-suv",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/cars.html",
+      "file": "models/suv.glb",
+      "sha256": "e2738779e6a981124320cb0a1517df64c857ece7d71dcf19bfbc0df6eb7921d3",
+      "role": "Playable Chilika SUV (strong off-road speed & grip)"
+    },
+    {
+      "id": "qcars-taxi",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/cars.html",
+      "file": "models/taxi.glb",
+      "sha256": "46e0127e4191c03787e1f024233e0dd4e358d9b1ce67b0b597f6411b06172104",
+      "role": "Playable Bhubaneswar City Taxi sedan"
+    },
+    {
+      "id": "qcars-cop",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/cars.html",
+      "file": "models/cop.glb",
+      "sha256": "9c855fb84d1717df99a5958241083d285e8f26ccc56282af9693c3e04a5cc6e8",
+      "role": "Playable Highway Patrol Cruiser (fast interceptor & strong brakes)"
+    },
+    {
+      "id": "kenney-van",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/car-kit",
+      "file": "models/van.glb",
+      "sha256": "fd9bdb64a0063f5be0b9b1e8326690755e915f7d54ea0438079c350522931b75",
+      "role": "Playable Courier Van (heavy steady cargo hauler)"
+    },
+    {
+      "id": "kenney-truck",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://kenney.nl/assets/car-kit",
+      "file": "models/truck.glb",
+      "sha256": "9f74298c60069cfc107721a6b4e8589a2f177264dd7be0daf5e61f408ca73e2c",
+      "role": "Playable Ghat Pickup Truck (high torque off-road hauler)"
+    },
+    {
+      "id": "qtransport-bicycle",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/publictransport.html",
+      "file": "models/bicycle.glb",
+      "sha256": "c35e78e401da4ff1806c8d7ed9cf241d1ef1f764c04f22882b79f6efb353efc5",
+      "role": "Playable Desi Cycle (quiet lightweight 2-wheeler)"
+    },
+    {
+      "id": "qcars-sports-2",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/cars.html",
+      "file": "models/sports_car2.glb",
+      "sha256": "c4a48caf38a633bbffc2851731d42fd7404d2cca810473d8dff2712297aa4ae7",
+      "role": "Distinct parked sports coupe at Puri Seafront and Market Lane"
+    },
+    {
+      "id": "qcars-sedan-1",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/cars.html",
+      "file": "models/normal_car1.glb",
+      "sha256": "1d09cd56908f8bb09f8cbf775c7df9b6d4569b0578cd6fee71a21106aec878ed",
+      "role": "Distinct parked family sedan for Raghurajpur and Market Lane variety"
+    },
+    {
+      "id": "qcars-sedan-2",
+      "provider": "models",
+      "license": "CC0 1.0",
+      "source": "https://quaternius.com/packs/cars.html",
+      "file": "models/normal_car2.glb",
+      "sha256": "7feecf0bcfc0cabe837e99446e65b9dfd973740a652d09a7ad807e99891a0d8e",
+      "role": "Distinct parked hatchback for Bhubaneswar street variety"
     }
   ]
 }

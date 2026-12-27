@@ -26,11 +26,11 @@
   <div class="wordmark"><span aria-hidden="true">◉</span> ODISHA <small data-t="edition">ROADS OF HOME</small></div>
   <nav>
     <button id="travel" data-t="transport" aria-keyshortcuts="V" aria-label="Travel mode" disabled>Travel</button>
-    <button id="skyButton" aria-haspopup="dialog" aria-keyshortcuts="T"><span class="weatherIcon" aria-hidden="true"></span><span id="currentSky"></span></button>
+    <button id="skyButton" aria-haspopup="dialog" aria-keyshortcuts="T"><span class="weatherIcon" aria-hidden="true"></span><span id="currentSky">Weather</span></button>
     <button id="journalToggle" aria-keyshortcuts="M Escape" data-t="journal">Journal</button>
     <button id="sound" data-t="soundOff" aria-pressed="false">Sound off</button>
     <label class="sr" for="language" data-t="language">Language</label>
-    <select id="language"><option value="or">ଓଡ଼ିଆ</option><option value="hi">हिन्दी</option><option value="en">English</option></select>
+    <select id="language"><option value="or">ଓଡ଼ିଆ</option><option value="hi">हिन्दी</option><option value="en" selected>English</option></select>
   </nav>
 </header>
 <main>
@@ -46,9 +46,9 @@
     <button class="subtle" id="explore" data-t="free" disabled>Free drive</button>
     <button class="subtle" id="sandRun" data-t="beachRace" disabled>Puri Sand Sprint</button>
     <button class="subtle" id="craftRun" data-t="craftRun" disabled>Craft Courier</button>
-    <button id="nightStart" style="grid-column:1/-1" data-t="nightLabel" disabled></button>
+    <button id="nightStart" style="grid-column:1/-1" data-t="nightLabel" disabled>The Last Conch · Puri horror</button>
     </div>
-    <div class="introLinks"><button id="openControls" data-t="bindings"></button><button id="openMix" data-t="mixer"></button></div>
+    <div class="introLinks"><button id="openControls" data-t="bindings">Controls</button><button id="openMix" data-t="mixer">Sound mixer</button></div>
     <p class="error" id="error" role="alert" hidden></p>
   </section>
   <section id="hud" hidden>
@@ -173,9 +173,26 @@
     <div id="rideRecords"></div>
     <div class="garageRow"><button id="clearTrip" data-t="clearTrip"></button><button id="defaultRide" data-t="defaultRide"></button></div>
    </div>
-    <button id="quitSprint" hidden data-t="quit"></button><div class="garageRow"><button data-body="touring-car" data-t="hatch">City hatch</button><button data-body="ghats-suv" data-t="suv">Thar Roxx</button><button data-body="ambassador">Ambassador</button></div>
+    <button id="quitSprint" hidden data-t="quit"></button>
+    <div class="garageRow" aria-label="4-Wheelers">
+     <button data-body="touring-car" data-t="hatch">City hatch</button>
+     <button data-body="ghats-suv" data-t="suv">Thar Roxx</button>
+     <button data-body="ambassador">Ambassador</button>
+     <button data-body="sports-gt">Kalinga GT</button>
+     <button data-body="coastal-suv">Chilika SUV</button>
+     <button data-body="odisha-taxi">City Taxi</button>
+     <button data-body="police-cruiser">Patrol Cruiser</button>
+     <button data-body="delivery-van">Courier Van</button>
+     <button data-body="pickup-truck">Ghat Pickup</button>
+    </div>
     <div class="garageRow" id="paints"></div>
-    <div class="garageRow"><button data-scooter="ola">OLA Electric</button><button data-scooter="urban">Urban Scooty</button></div>
+    <div class="garageRow" aria-label="2-Wheelers">
+     <button data-scooter="ola">OLA Electric</button>
+     <button data-scooter="urban">Urban Scooty</button>
+     <button data-scooter="bicycle">Desi Cycle</button>
+     <button data-bike="road-bike">Street Bike</button>
+     <button data-bike="sport-bike">Puri Racer 400</button>
+    </div>
     <details class="archive" id="localModels">
      <summary>Personal models · अपने मॉडल · ନିଜ ମଡେଲ</summary>
      <p>Tank house, kirana shop, railway station, handpump, trishul and community complex. Select the original GLBs once. Files stay in this browser.</p>

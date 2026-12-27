@@ -101,6 +101,8 @@ export function makeBazaar(scene,{account,stock,translate:t,ui,visit,save,rest,o
    placeFreeProp(root,'cart.glb',{x:3.85,y:0,z:5.15,height:1.35,rotY:-.6});
    placeFreeProp(root,'firehydrant.glb',{x:4.8,y:0,z:4.65,height:.82,rotY:0});
    placeFreeProp(root,'dumpster.glb',{x:-4.95,y:0,z:4.25,height:1.15,rotY:Math.PI/2});
+   placeFreeProp(root,'normal_car1.glb',{x:6.8,y:0,z:6.6,length:4.25,rotY:Math.PI/2});
+   placeFreeProp(root,'normal_car2.glb',{x:-6.8,y:0,z:6.6,length:4.1,rotY:-Math.PI/2});
   }
   return {root,world,local,person,name,title,greeting,angle,i,facade:world(0,5.6),
    cover(visible,atDoor){

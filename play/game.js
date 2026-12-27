@@ -18,7 +18,7 @@ import {wallet,words,makeBazaar} from './bazaar.js';
 import {buildWorld,point,yawAt,closest,roadGrip,isWater,worldLimit,zoneAt,surveyPaths,discoveryPoints} from './world.js';
 import {makeCar,makeBus,pedestrians,makeTraveler} from './actors.js';
 import {ridePanel,rideText} from './ride.js';
-import {olaSpec,urbanSpec,carState,drive,vehicleSpecs,finitePose} from './driving.js';
+import {olaSpec,urbanSpec,carSpecs,twoWheelerSpecs,carState,drive,vehicleSpecs,finitePose} from './driving.js';
 import {stories,ui,tr} from './stories.js';
 import {navigatorFor} from './navigation.js';
 import {setupCourts,trailWords,stalls,silk,courtBlocked,restoreTrail,transact,sellerAt} from './heritage.js';
@@ -77,8 +77,10 @@ $('hindiNews').onclick=()=>news('o7SRVlmuujA','DD News · Puri 2025');
 $('stopNews').onclick=stopNews;
 let streets,shore,look,drawDash,signal=-1,indicator=0,highBeam=false;
 const paints=[0xc44028,0x127c84,0x23416c,0xe9debb,0x37393d,0xb68c43];
-let style=['touring-car','ambassador'].includes(loaded.style)?loaded.style:'ghats-suv';
-let scooterStyle=loaded.scooterStyle==='urban'?'urban':'ola';
+const validBodies=Object.keys(carSpecs);
+let style=validBodies.includes(loaded.style)?loaded.style:'ghats-suv';
+let scooterStyle=['ola','urban','bicycle'].includes(loaded.scooterStyle)?loaded.scooterStyle:'ola';
+let bikeStyle=loaded.bikeStyle==='sport-bike'?'sport-bike':'road-bike';
 let paint=paints.includes(loaded.paint)?loaded.paint:paints[0];
 let trip=Number.isFinite(loaded.trip)?Math.max(0,loaded.trip):0;
 const stamps=new Set(posters.map((_,i)=>i).filter(i=>Array.isArray(loaded.stamps)&&loaded.stamps.includes(i)));
@@ -276,6 +278,10 @@ function refreshGarage(){
  for(const b of document.querySelectorAll('[data-scooter]')){
   b.setAttribute('aria-pressed',b.dataset.scooter===scooterStyle);
   b.onclick=()=>{scooterStyle=b.dataset.scooter;refreshGarage();refreshObjective();save();};
+ }
+ for(const b of document.querySelectorAll('[data-bike]')){
+  b.setAttribute('aria-pressed',b.dataset.bike===bikeStyle);
+  b.onclick=()=>{bikeStyle=b.dataset.bike;refreshGarage();refreshObjective();save();};
  }
  for(const b of document.querySelectorAll('[data-body]')){
   b.setAttribute('aria-pressed',b.dataset.body===style);
@@ -530,7 +536,7 @@ const save=()=>{
   scene:cut?{id:cut.s.id,kind:cut.kind,line:cut.line}:pendingScene,autoScene,
   ...panel.settings(),ride:ride.settings(),speechSpeed,big,mix:levels,soundEnabled:audio?sound:loaded.soundEnabled,
   weather:{mode:climate.mode,elapsed:climate.elapsed,wet:climate.wet,rain:climate.rain,cloud:climate.cloud,mist:climate.mist},lightning,voiceMode,
-  nightRecord,style,scooterStyle,paint,trail,journey,craft,trial,stamps:[...stamps],bestSand,trip,
+  nightRecord,style,scooterStyle,bikeStyle,paint,trail,journey,craft,trial,stamps:[...stamps],bestSand,trip,
   account,lang,complete:[...complete],story:story?.id,step,car:[vehicle.x,vehicle.z,vehicle.yaw],mode,hour,
   discovered:[...discovered],tracked:tracked?.id,character,survival,finaleComplete,courierBest,
   supplies:Object.fromEntries(resources.map(item=>[item.id,item.readyAt]))
@@ -596,7 +602,10 @@ function refreshObjective(){
   $('mission').hidden=false;$('mission').textContent=label(tales[i].title);
   $('goal').textContent=label(tales[i].action);
  }
- $('vehicle').textContent=label(riding?ui.riding:mode==='car'?(style==='ambassador'?tr('Ambassador','एम्बेसडर','ଆମ୍ବାସାଡର'):style==='ghats-suv'?ui.suv:ui.hatch):mode==='scooter'?tr(...Array(3).fill(scooterStyle==='urban'?'Urban':'OLA Electric')):ui[mode]);
+ const carNames={ambassador:tr('Ambassador','एम्बेसडर','ଆମ୍ବାସାଡର'),'ghats-suv':ui.suv,'touring-car':ui.hatch,'sports-gt':tr('Kalinga GT','कलिंगा GT','କଳିଙ୍ଗ GT'),'coastal-suv':tr('Chilika SUV','चिलिका SUV','ଚିଲିକା SUV'),'odisha-taxi':tr('City Taxi','सिटी टैक्सी','ସିଟି ଟ୍ୟାକ୍ସି'),'police-cruiser':tr('Patrol Cruiser','पेट्रोल क्रूज़र','ପାଟ୍ରୋଲ୍ କ୍ରୁଜର୍'),'delivery-van':tr('Courier Van','कूरियर वैन','କୁରିଅର ଭ୍ୟାନ୍'),'pickup-truck':tr('Ghat Pickup','घाट पिकअप','ଘାଟ ପିକଅପ୍')};
+ const scooterNames={ola:'OLA Electric',urban:'Urban',bicycle:'Desi Cycle'};
+ const bikeNames={'road-bike':'Street Bike','sport-bike':'Puri Racer 400'};
+ $('vehicle').textContent=label(riding?ui.riding:mode==='car'?(carNames[style]||ui.hatch):mode==='scooter'?tr(...Array(3).fill(scooterNames[scooterStyle]||'OLA Electric')):mode==='bike'?tr(...Array(3).fill(bikeNames[bikeStyle]||'Street Bike')):ui[mode]);
  $('switchCharacter').textContent=label(ui[character]);
  $('travel').disabled=!playing||riding||!!bazaar?.nearby(vehicle);
  $('speed').parentElement.classList.toggle('walking',mode==='walk'&&!riding);
@@ -1331,7 +1340,7 @@ function render(now){
       }
     }else {
      vehicle.damage=account.damage[mode];input.rain=climate.wet;input.sand=onSand(vehicle.x,vehicle.z);
-     const spec=mode==='scooter'?(scooterStyle==='ola'?olaSpec:urbanSpec):vehicleSpecs[mode];
+     const spec=mode==='car'?(carSpecs[style]||vehicleSpecs.car):mode==='scooter'?(twoWheelerSpecs[scooterStyle]||olaSpec):(twoWheelerSpecs[bikeStyle]||vehicleSpecs.bike);
      ride.input(vehicle,input,trial);
      if((held.has('ShiftLeft')||held.has('ShiftRight'))&&!trial)input.power*=.42;
      drive(vehicle,input,FIXED,roadGrip(vehicle.x,vehicle.z),collision,spec);
@@ -1382,7 +1391,7 @@ function render(now){
  }else if(document.documentElement.dataset.hall)delete document.documentElement.dataset.hall;
  visualVehicle.elevation=courtSpot?.y||0;visualVehicle.clock=reduceMotion?0:time;
  const freeWalking=playing&&!story&&!journey.id&&!cut&&mode==='walk'&&!riding;
- traveler.update(visualVehicle,mode,mode!=='car'&&!riding&&!cut&&view!==1,dt,character,freeWalking,trail.flowers,scooterStyle);
+ traveler.update(visualVehicle,mode,mode!=='car'&&!riding&&!cut&&view!==1,dt,character,freeWalking,trail.flowers,scooterStyle,bikeStyle);
  world.landscape.update(time);
  const busPos=bus.root.position;
  where.set(riding?busPos.x:visualVehicle.x,0,riding?busPos.z:visualVehicle.z);

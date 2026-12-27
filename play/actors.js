@@ -1,4 +1,5 @@
 import {ambassador} from './odisha-models.js';
+import {loadFreeVehicle} from './free-props.js';
 import * as T from 'three';
 import {human} from './stride.js';
 import {blenderAsset,imported,label,point,yawAt,busStops,length} from './world.js';
@@ -143,15 +144,18 @@ export function makeCar(scene){
  
  const wheelset=[wheel(fallback,-.91,1.31,.37),wheel(fallback,.91,1.31,.37),wheel(fallback,-.91,-1.31,.37),wheel(fallback,.91,-1.31,.37)];
  let cabWheels,roadWheels,selected='touring-car',colour=0xc44028;
+ const customBodies=new Set(['sports-gt','coastal-suv','odisha-taxi','police-cruiser','delivery-van','pickup-truck']);
  const bodies=new Map(),enamels=[];
  function repaint(style,paint){
   selected=style;colour=paint;
   const active=bodies.has(selected)?selected:bodies.has('ghats-suv')?'ghats-suv':bodies.keys().next().value;
   const thar=!!roadWheels&&active==='ghats-suv';
   const classic=active==='ambassador';
-  wheelset.forEach(w=>w.pivot.visible=!thar&&!classic);
+  const custom=customBodies.has(active);
+  wheelset.forEach(w=>w.pivot.visible=!thar&&!classic&&!custom);
+  plate.visible=!custom;
   plate.position.set(0,thar?.44:.59,thar?-2.04:-2.248);
-  for(const light of brakeMeshes)light.position.z=thar?-1.95:-2.201;
+  for(const light of brakeMeshes){light.visible=!custom;light.position.z=thar?-1.95:-2.201;}
   for(const [id,model] of bodies)model.visible=id===active;
   for(const enamel of enamels)enamel.color.setHex(colour);
  }
@@ -187,6 +191,16 @@ export function makeCar(scene){
   cabWheels=axles(model);receive('ambassador',model);
   document.documentElement.dataset.ambassador='ready';
  }).catch(e=>console.warn('Classic car unavailable',e));
+ for(const [id,file,len] of [
+  ['sports-gt','sports_car.glb',4.45],
+  ['coastal-suv','suv.glb',4.55],
+  ['odisha-taxi','taxi.glb',4.35],
+  ['police-cruiser','cop.glb',4.5],
+  ['delivery-van','van.glb',4.75],
+  ['pickup-truck','truck.glb',4.85],
+ ]){
+  loadFreeVehicle(file,len,0).then(model=>{if(model)receive(id,model);});
+ }
  return {
   root,
   repaint,
@@ -201,8 +215,8 @@ export function makeCar(scene){
    shade.position.x=car.x;shade.position.z=car.z;shade.rotation.z=car.yaw;
    shell.rotation.x=T.MathUtils.damp(shell.rotation.x,-T.MathUtils.clamp(car.ax*.011,-.09,.09),5,dt);
    shell.rotation.z=T.MathUtils.damp(shell.rotation.z,T.MathUtils.clamp(car.cornering*.008,-.12,.12),5,dt);
-   if(cabWheels&&bodies.get('ambassador').visible)cabWheels(car);
-   if(roadWheels&&bodies.get('ghats-suv').visible)roadWheels(car);
+   if(cabWheels&&bodies.get('ambassador')?.visible)cabWheels(car);
+   if(roadWheels&&bodies.get('ghats-suv')?.visible)roadWheels(car);
    for(const {pivot,spin,z} of wheelset){
      const p=wheelPose(car,pivot.position.x,z,.37,2.62);
      pivot.rotation.y=p.angle;spin.rotation.x=p.roll;
@@ -405,20 +419,21 @@ export function makeTraveler(scene){
   if(!versions[key]||key===active)return;
   active=key;
   for(const [id,model] of Object.entries(versions))model.visible=id===active;
-  for(const w of [front,back])w.pivot.visible=!rollers[active];
+  for(const w of [front,back])w.pivot.visible=active!=='bicycle'&&!rollers[active];
+  plateScooter.visible=active!=='bicycle';
   plateScooter.position.set(0,key==='ola'?.388:.513,key==='ola'?-1.014:-.992);
   document.documentElement.dataset.scooty=key;
  }
  const front=wheel(scooter,0,.63,.256),back=wheel(scooter,0,-.63,.245);
  for(const item of [front,back])item.spin.scale.x=.53;
  plateScooter=label('OD 02 CP 2136',.23,.065);plateScooter.rotation.y=Math.PI;plateScooter.visible=false;scooter.add(plateScooter);
- for(const [key,promise] of [['ola',imported('ola')],['urban',imported('urban')]]){
+ for(const [key,promise] of [['ola',imported('ola')],['urban',imported('urban')],['bicycle',loadFreeVehicle('bicycle.glb',1.82,0)]]){
   promise.then(model=>{
    if(!model)return;
    scooterBody.forEach(part=>part.visible=false);
    versions[key]=model;model.visible=false;scooter.add(model);
-   rollers[key]=axles(model);
-   plateScooter.visible=true;
+   rollers[key]=key==='bicycle'?null:axles(model);
+   plateScooter.visible=key!=='bicycle';
    if(!active||key==='ola')selectScooter(key);
   });
  }
@@ -487,8 +502,10 @@ export function makeTraveler(scene){
  const shade=shadow(scene,0,0,2.2,3.4);
  return {
   root,
-  update(state,mode,visible,dt,character,showName,flowers=false,scooterStyle='ola'){
+  update(state,mode,visible,dt,character,showName,flowers=false,scooterStyle='ola',bikeStyle='road-bike'){
    selectScooter(scooterStyle);
+   bikePaint.color.setHex(bikeStyle==='sport-bike'?0xd91c2b:0xb04d33);
+   bikePaint.metalness=bikeStyle==='sport-bike'?.58:.35;
    strand.visible=flowers;
    root.visible=shade.visible=visible;
    shade.scale.set(mode==='walk'?.57:1,mode==='walk'?.39:1,1);
