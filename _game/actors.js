@@ -1,3 +1,4 @@
+import {fleetModel,cars,equip} from './fleet.js';
 import {ambassador} from './odisha-models.js';
 import {loadFreeVehicle,loadFreeRaw} from './free-props.js';
 import * as T from 'three';
@@ -62,12 +63,12 @@ function wheel(group,x,z,radius){
  }
  return {pivot,spin,z};
 }
-function indicators(parent,x,y,front,rear,w){
+function indicators(parent,x,y,front,rear,w,rearY=y){
  const lights=[];
  for(const side of [-1,1]){
   const lamp=new T.MeshBasicMaterial({color:0xffad22,toneMapped:false});
   for(const z of [front,rear]){
-   const bulb=box(parent,lamp,-side*x,y,z,w,w*.42,.034);
+   const bulb=box(parent,lamp,-side*x,z===rear?rearY:y,z,w,w*.42,.034);
    bulb.visible=false;lights.push({bulb,side});
   }
  }
@@ -186,7 +187,7 @@ export function makeCar(scene){
  
  const wheelset=[wheel(fallback,-.91,1.31,.37),wheel(fallback,.91,1.31,.37),wheel(fallback,-.91,-1.31,.37),wheel(fallback,.91,-1.31,.37)];
  let cabWheels,roadWheels,selected='touring-car',colour=0xc44028;
- const customBodies=new Set(['sports-gt','coastal-suv','odisha-taxi','police-cruiser','delivery-van','pickup-truck']);
+ let current;
  const customWheelRigs=new Map();
  const bodies=new Map(),enamels=[];
  function repaint(style,paint){
@@ -194,7 +195,8 @@ export function makeCar(scene){
   const active=bodies.has(selected)?selected:bodies.has('ghats-suv')?'ghats-suv':bodies.keys().next().value;
   const thar=!!roadWheels&&active==='ghats-suv';
   const classic=active==='ambassador';
-  const custom=customBodies.has(active);
+  current=customWheelRigs.get(active);
+  const custom=!!current;
   wheelset.forEach(w=>w.pivot.visible=!thar&&!classic&&!custom);
   plate.visible=!custom;
   plate.position.set(0,thar?.44:.59,thar?-2.04:-2.248);
@@ -206,7 +208,7 @@ export function makeCar(scene){
   if(!model)return;
   fallback.children.forEach(part=>{if(!wheelset.some(w=>w.pivot===part))part.visible=false;});
   model.traverse(o=>{
-   if(!o.isMesh||!/Touring|Carpaint/.test(o.material.name))return;
+   if(!o.isMesh||!/Touring|Carpaint|FleetPaint/.test(o.material.name)||id==='police-cruiser')return;
    o.material=o.material.clone();
    o.material.roughness=.25;o.material.metalness=.28;
    // Keep the chrome, lamps and interior in their original colours.
@@ -228,24 +230,20 @@ export function makeCar(scene){
   if(model?.userData.edition)roadWheels=axles(model);
   receive('ghats-suv',model);
  });
- blenderAsset('touring-car').then(model=>receive('touring-car',model));
+
  ambassador().then(src=>{
   const model=src.clone();
   cabWheels=axles(model);receive('ambassador',model);
   document.documentElement.dataset.ambassador='ready';
  }).catch(e=>console.warn('Classic car unavailable',e));
- for(const [id,file,len] of [
-  ['sports-gt','sports_car.glb',4.45],
-  ['coastal-suv','suv.glb',4.55],
-  ['odisha-taxi','taxi.glb',4.35],
-  ['police-cruiser','cop.glb',4.5],
-  ['delivery-van','van.glb',4.75],
-  ['pickup-truck','truck.glb',4.85],
- ]){
-  loadFreeVehicle(file,len,0).then(model=>{
-   if(!model)return;
-   const rig=attachFreeWheels(model,false);
-   if(rig)customWheelRigs.set(id,rig);
+ for(const [id,key] of Object.entries(cars)){
+  fleetModel(key).then(async model=>{
+   if(!model){
+    if(id==='touring-car')receive(id,await blenderAsset('touring-car'));
+    return;
+   }
+   const spin=axles(model),lights=equip(model,label);
+   customWheelRigs.set(id,state=>{spin(state);lights(state);});
    receive(id,model);
   });
  }
@@ -255,8 +253,8 @@ export function makeCar(scene){
   update(car,dt,visible=true){
    shade.visible=visible;
    if(!visible)return;
-   blink(car.blink);
-   dents.visible=car.damage>12;
+   blink(current?0:car.blink);
+   dents.visible=!current&&car.damage>12;
    for(const light of brakes)light.emissiveIntensity=car.braking>.2?5:.54;
    shell.scale.z=1-(car.damage||0)*.00085;
    root.position.set(car.x,.055,car.z);root.rotation.y=car.yaw;
@@ -265,7 +263,7 @@ export function makeCar(scene){
    shell.rotation.z=T.MathUtils.damp(shell.rotation.z,T.MathUtils.clamp(car.cornering*.008,-.12,.12),5,dt);
    if(cabWheels&&bodies.get('ambassador')?.visible)cabWheels(car);
    if(roadWheels&&bodies.get('ghats-suv')?.visible)roadWheels(car);
-   for(const [id,rig] of customWheelRigs){if(bodies.get(id)?.visible)rig(car);}
+   current?.(car);
    for(const {pivot,spin,z} of wheelset){
      const p=wheelPose(car,pivot.position.x,z,.37,2.62);
      pivot.rotation.y=p.angle;spin.rotation.x=p.roll;
@@ -506,28 +504,20 @@ export function makeTraveler(scene){
  const bikeFront=wheel(bike,0,.75,.34),bikeBack=wheel(bike,0,-.75,.34);
  for(const item of [bikeFront,bikeBack])item.spin.scale.x=.48;
  let bikeWheels;
- const bikeEnamels=[];
- imported('road-bike').then(model=>{
+ const bikes=new Map();
+ function addBike(id,model){
   if(!model)return;
-  bikeBody.forEach(part=>{part.visible=false;});
-  model.traverse(o=>{
-   if(!o.isMesh)return;
-   const mats=Array.isArray(o.material)?o.material:[o.material];
-   for(const mat of mats){
-    if(/paint|body|tank|fairing|metal/i.test(mat.name||'')){
-     const cloned=mat.clone();bikeEnamels.push({mat:cloned,base:cloned.color.getHex()});
-     if(Array.isArray(o.material))o.material[o.material.indexOf(mat)]=cloned;else o.material=cloned;
-    }
-   }
-  });
-  if(model.userData.edition){
-   bikeWheels=axles(model);
-   bikeFront.pivot.visible=bikeBack.pivot.visible=!bikeWheels;
-  }
-  const plate=label('OD 13  7024',.247,.07);
-  plate.position.set(0,.657,-1.063);plate.rotation.y=Math.PI;
-  bike.add(model,plate);
- });
+  model.visible=false;
+  bikes.set(id,{model,spin:axles(model)});
+  bike.add(model);
+ }
+ // The existing model remains available on incomplete/offline installs.
+ imported('road-bike').then(model=>addBike('fallback',model));
+ for(const [id,file] of [['road-bike','royal-enfield-bullet'],['sport-bike','motorbike']]){
+  fleetModel(file).then(model=>addBike(id,model));
+ }
+ const roadLamps=indicators(bike,.129,.91,.489,-1.093,.062,.587);
+ const sportLamps=indicators(bike,.105,.89,.658,-.887,.061,.893);
  const bikeLamps=indicators(bike,.134,.84,.837,-.882,.073);
  const scooterLamps=indicators(scooter,.132,.64,.695,-.905,.066);
  const rearStop=new T.MeshBasicMaterial({color:0xff3825,toneMapped:false});
@@ -572,10 +562,16 @@ export function makeTraveler(scene){
   root,
   update(state,mode,visible,dt,character,showName,flowers=false,scooterStyle='ola',bikeStyle='road-bike'){
    selectScooter(scooterStyle);
-   bikePaint.color.setHex(bikeStyle==='sport-bike'?0xd91c2b:0xb04d33);
-   bikePaint.metalness=bikeStyle==='sport-bike'?.58:.35;
-   bike.scale.set(bikeStyle==='sport-bike'?1.06:1,bikeStyle==='sport-bike'?.96:1,bikeStyle==='sport-bike'?1.07:1);
-   for(const e of bikeEnamels)e.mat.color.setHex(bikeStyle==='sport-bike'?0xd91c2b:e.base);
+   const chosen=bikes.get(bikeStyle)||bikes.get('fallback');
+   for(const option of bikes.values())option.model.visible=chosen===option;
+   bikeWheels=chosen?.spin;
+   bikeBody.forEach(part=>part.visible=!chosen);
+   bikeFront.pivot.visible=bikeBack.pivot.visible=!bikeWheels;
+   const sport=chosen?.model.userData.fleet==='motorbike';
+   const bullet=chosen?.model.userData.fleet==='royal-enfield-bullet';
+   if(bullet)bikeStop.position.set(0,.646,-1.143);
+   else if(sport)bikeStop.position.set(0,.922,-.997);
+   else bikeStop.position.set(0,.879,-.964);
    strand.visible=flowers;
    root.visible=shade.visible=visible;
    shade.scale.set(mode==='walk'?.57:1,mode==='walk'?.39:1,1);
@@ -614,13 +610,17 @@ export function makeTraveler(scene){
     const ridingBike=mode==='bike';
     bikeStop.visible=scooterStop.visible=state.braking>.15;
     const chassis=ridingBike?bike:scooter;
-    (ridingBike?bikeLamps:scooterLamps)(state.blink);
+    if(ridingBike){
+     roadLamps(bullet?state.blink:0);
+     sportLamps(sport?state.blink:0);
+     bikeLamps(!sport&&!bullet?state.blink:0);
+    }else scooterLamps(state.blink);
     const steerWheel=ridingBike?bikeFront:front;
     const rearWheel=ridingBike?bikeBack:back;
     // Both meshes bank around the contact patch with the simulated lean.
     chassis.rotation.z=-state.bank;
     riderRig.rotation.z=chassis.rotation.z;
-    const seat=ridingBike?(bikeWheels?-.138:.08):active==='urban'?-.122:-.086;
+    const seat=ridingBike?(bikeWheels?(sport?-.102:-.138):.08):active==='urban'?-.122:-.086;
     const rig=ridingBike?bikeWheels:rollers[active];
     rig?.(state);
     // Lower the rider with suspension compression, preserving seat offset.
@@ -631,7 +631,7 @@ export function makeTraveler(scene){
     chassis.position.y=riderRig.position.y=0;
     const lift=radius*(1-Math.cos(state.bank))*.25;
     chassis.position.y=lift;
-    riderRig.position.set(seat*Math.sin(state.bank),seat*Math.cos(state.bank)-sink+lift,ridingBike?.012:.045);
+    riderRig.position.set(seat*Math.sin(state.bank),seat*Math.cos(state.bank)-sink+lift,ridingBike?(sport?.07:bullet?-.024:.012):.045);
     steerWheel.pivot.rotation.y=state.steer;
     steerWheel.spin.rotation.x=state.frontTravel/(ridingBike?.34:.256);
     rearWheel.spin.rotation.x=state.rearTravel/(ridingBike?.34:.245);

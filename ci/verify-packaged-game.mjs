@@ -145,8 +145,8 @@ try{
    return d.sceneryComplete==='true' && d.ambassador==='ready' && ['village-pump','ricksha','mandapa','vendor','hut','construction','villa','terrace','heritage','courtyard','bhelpuri'].every(name=>d.odishaModels?.split(',').includes(name)) && d.canopyModels==='9' && d.herdModels==='6' && Number(d.trees)>180 && Number(d.houses)>18 && Number(d.understory)>500;
   })()`)),'District models or roadside placements missing');
   assert.equal(await evaluate('document.documentElement.dataset.coachbuilt'),'24');
-  for(const name of ['metro-taxi','ghats-suv','coast-mpv','touring-car']){
-   assert.equal(responses.get(new URL('assets/blender/'+name+'.glb',game).href),200);
+  for(const name of ['city','creta','wagonr','nano','auto']){
+   assert.equal(responses.get(new URL('assets/fleet/'+name+'.glb',game).href),200);
   }
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.fleet==='ready'&&document.documentElement.dataset.officers==='8'&&document.documentElement.dataset.scooty==='ola'&&document.documentElement.dataset.collection==='11'&&document.documentElement.dataset.odia==='ready'")),'Missing coast models or Odia typeface');
 
@@ -190,7 +190,9 @@ try{
     assert.ok(await retry(()=>responses.get(url)===200),'The game did not load '+url);
    }
   }
-  assert.equal(responses.get(new URL('assets/blender/touring-car.glb',game).href),200);
+  for(const name of ['mclaren','scorpio','hilux','minivan','motorbike','royal-enfield-bullet','bmw_m3']){
+   assert.ok(await retry(()=>responses.get(new URL('assets/fleet/'+name+'.glb',game).href)===200),'Missing fleet model '+name);
+  }
   const saveState=()=>evaluate(`document.dispatchEvent(new Event('visibilitychange'));
    JSON.parse(localStorage.getItem('odisha-roads-of-home-v1'))`);
   const key=(type,code,value)=>call('Input.dispatchKeyEvent',{type,code,key:value});

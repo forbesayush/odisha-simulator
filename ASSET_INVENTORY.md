@@ -17,7 +17,10 @@ Last updated: 2026-12-27 · Branch: `odisha-survival`
 | Hindustan Ambassador | `assets/odisha/ambassador.glb` by `rSquare` | Sketchfab | CC BY 4.0 | Integrated & live (animated axles) |
 | OLA Electric Scooty | `assets/collection/ola.glb` by `nijjar creative` | Sketchfab | CC BY 4.0 | Integrated & live (animated axles) |
 | Urban Motor Scooter | `assets/collection/urban.glb` | Innerscene | CC0 1.0 | Integrated & live |
-| Road Motorcycle | `assets/collection/road-bike.glb` | Innerscene | CC0 1.0 | Integrated & live |
+| Motorcycle fallback | `assets/collection/road-bike.glb` | Innerscene | CC0 1.0 | Fallback only |
+| Playable cars | Wagon R, Creta, McLaren P1, City Taxi, Scorpio Patrol, minivan, Hilux | [Fleet credits](_game/assets/fleet/CREDITS.md) | CC BY 4.0 | Integrated |
+| Motorcycles | Royal Enfield Bullet, Bajaj Pulsar | [Fleet credits](_game/assets/fleet/CREDITS.md) | CC BY 4.0 | Integrated |
+| Traffic and parked models | Auto-rickshaw, Nano, BMW M3 and reused passenger cars | [Fleet credits](_game/assets/fleet/CREDITS.md) | CC BY 4.0 | Integrated |
 | Ama City Bus | `assets/collection/city-bus.glb` | Innerscene | CC0 1.0 | Integrated & live |
 | Indian Ricksha | `assets/odisha/ricksha.glb` by `anandmohan662` | Sketchfab | CC BY 4.0 | Integrated & live |
 | Indian Man / Traffic Officer | `assets/collection/traffic-officer.glb` by `Pixel_Monster` | Sketchfab | CC BY 4.0 | Integrated & live |
@@ -111,9 +114,6 @@ Please download the items you want and upload `.glb`, `.gltf`, `.fbx`, `.blend`,
 
 | Current Stylized Asset | Target Realistic Equivalent | Best Next Sources |
 |---|---|---|
-| `sports_car.glb` / `sports_car2.glb` (Quaternius) | Realistic coupe / unbranded GT | Innerscene / Sketchfab CC BY |
-| `suv.glb`, `taxi.glb`, `cop.glb` (Quaternius) | Innerscene Family SUV / Saloon / Indian Police SUV | Innerscene CC0 (links above) / Sketchfab CC BY |
-| `van.glb`, `truck.glb` (Kenney) | Indian passenger van / Tata commercial truck | Sketchfab CC BY (`Low poly Tata truck` etc.) |
 | `bicycle.glb` (Quaternius) | Realistic Indian roadster bicycle (Hero/Atlas style) | Sketchfab CC BY |
 | `female_walking/standing.glb`, `male_walking/standing/sitting.glb` | Realistic Indian pedestrians (Mixamo/MakeHuman/MB-Lab) | Mixamo / MakeHuman / Sketchfab CC BY |
 | `building1_large.glb`, `building2_large.glb`, `building3_big.glb`, `house1/2.glb` | Bhubaneswar residential & Puri market facades | Sketchfab CC BY / Poly Haven textures |
