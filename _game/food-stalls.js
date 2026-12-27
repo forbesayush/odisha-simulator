@@ -100,10 +100,10 @@ export function makeFoodStalls(scene, { point, yawAt, account, survival, label, 
    p2.position.set(px, 1.35, -.45);
    group.add(p, p2);
   }
-  // Glowing warm bulb under canopy for night visibility.
-  const lamp = new T.PointLight(0xffb85c, 4.5, 9, 1.7);
-  lamp.position.set(0, 2.35, .6);
-  group.add(lamp);
+  // Glowing warm bulb under canopy for night visibility (emissive avoids per-pixel light loop cost).
+  const bulb = new T.Mesh(new T.SphereGeometry(.12, 8, 6), new T.MeshBasicMaterial({ color: 0xffd585 }));
+  bulb.position.set(0, 2.55, .6);
+  group.add(bulb);
 
   // Real CC0 food & shop props + 3D citizen vendor.
   placeFreeProp(group, 'detail_parasol_a.glb', { x: 2.35, y: 0, z: .5, height: 2.65, rotY: .2 });

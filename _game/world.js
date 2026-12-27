@@ -410,8 +410,7 @@ function shelters(scene){
   make(.12,2.25,2.6,0x9bc4cc,3.4,1.98,.25,{transparent:true,opacity:.42,roughness:.18});
   // Steel vertical columns & glowing night LED tube under roof.
   for(const dx of [-3.4,0,3.4])make(.14,3.1,.14,0x374746,dx,1.65,1.42,{metalness:.55,roughness:.35});
-  make(6.4,.08,.18,0xfff2bf,0,3.09,.1,{emissive:0xffd888,emissiveIntensity:1.1});
-  const led=new T.PointLight(0xffdfb0,5,11,1.7);led.position.set(0,2.85,0);stand.add(led);
+  make(6.4,.08,.18,0xfff2bf,0,3.09,.1,{emissive:0xffd888,emissiveIntensity:1.6});
   // Timetable board + route header sign.
   const [number,name,routes]=busStopBoards[index];
   const heading=label('AMA BUS '+number+' • '+name);
