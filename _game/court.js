@@ -183,8 +183,8 @@ export function hall(group,i){
  placeFreeProp(group,i===0?'banner_yellow.glb':'banner_red.glb',{x:-4.9,y:0,z:12.4,height:2.8,rotY:0});
  placeFreeProp(group,i===0?'banner_yellow.glb':'banner_red.glb',{x:4.9,y:0,z:12.4,height:2.8,rotY:0});
  placeFreeProp(group,'candle_triple.glb',{x:0,y:H+.56,z:4.45,height:.34,rotY:0});
- placeFreeProp(group,'bench.glb',{x:sx-1.1,y:.58,z:sz,height:.82,rotY:0});
- placeFreeProp(group,'bench.glb',{x:sx+1.1,y:.58,z:sz,height:.82,rotY:0});
+ placeFreeProp(group,'painted_wooden_bench.glb',{x:sx-1.1,y:.58,z:sz,height:.82,rotY:0});
+ placeFreeProp(group,'painted_wooden_bench.glb',{x:sx+1.1,y:.58,z:sz,height:.82,rotY:0});
  placeFreeProp(group,'well.glb',{x:sx-3.8,y:0,z:sz+2.8,height:2.7,rotY:.4});
  placeFreeProp(group,'male_sitting.glb',{x:sx-1.1,y:.58,z:sz+.2,height:1.18,rotY:0});
  placeFreeProp(group,'detail_parasol_a.glb',{x:bx+2.9,y:0,z:bz+.6,height:2.75,rotY:.2});
