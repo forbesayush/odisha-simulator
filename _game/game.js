@@ -30,6 +30,8 @@ import {restoreSurvival,survivalMeter} from './survival-rules.js';
 import {craftStart,craftStops,craftCopy} from './craft-run.js';
 import {createStoryEncounters,finaleAt,storyCopy} from './story-encounters.js';
 import {director,sceneFor,resumeScene,cinemaText,lightingPrompt} from './cinema.js';
+import {makeVehicleFX} from './effects.js';
+import {makeFoodStalls} from './food-stalls.js';
 Object.assign(ui,{nightLabel:tr("The Last Conch  ·  Puri horror","अंतिम शंख  ·  पुरी की डरावनी रात","ଶେଷ ଶଙ୍ଖ  ·  ପୁରୀର ଭୂତ କାହାଣୀ")},shrineCopy,rideText,cinemaText,words,copy,survivalCopy,craftCopy,storyCopy,{error:tr(
  'The 3D world could not load. Reload in a browser with WebGL enabled.',
  '3D दुनिया लोड नहीं हुई। WebGL चालू करके फिर खोलें।',
@@ -545,7 +547,7 @@ const save=()=>{
  catch{ /* The game can run with browser storage disabled. */ }
 };
 function openMenu(id='trips'){
- if(cut||trade.open||$('discovery').open||journal.open)return;
+ if(cut||trade.open||$('discovery').open||journal.open||$('foodStallDialog')?.open)return;
  // Release input before opening. The dialog's close event is delivered
  // asynchronously and must not discard keys pressed after resuming.
  releaseControls();document.activeElement?.blur();renderJournal();buildMixer();journal.showModal();panel.page(id);
@@ -855,7 +857,7 @@ function nearbyLandmark(){
 }
 function interact(){
  if(trial)return;
- if(!playing||cut||journal.open||trade.open||$('discovery').open)return;
+ if(!playing||cut||journal.open||trade.open||$('discovery').open||$('foodStallDialog')?.open)return;
  const b=bus.root.position;
  if(riding){
   if(bus.stopped){
@@ -874,6 +876,8 @@ function interact(){
  }
  const shop=sellerAt(vehicle);
  if(shop&&mode==='walk'){openSeller(shop);return;}
+ const fs=foodStalls?.nearby(vehicle.x,vehicle.z);
+ if(fs&&(mode==='walk'||Math.abs(vehicle.speed)<6)){held.clear();vehicle.speed=0;foodStalls.open(fs);return;}
  const site=bazaar.nearby(vehicle);
  if(site&&mode==='walk'){held.clear();vehicle.speed=0;bazaar.open(site);
  if(sound)audioFX.say(['kitchen','house','garage'][site.i],true);return;}
@@ -983,6 +987,13 @@ for(const [id,key] of Object.entries({cruise:'KeyY',hazards:'KeyN',behind:'Brack
  $(id).onclick=()=>{rideAction(key);ride.hide();$(id).blur();};
 }
 $('tune').onclick=()=>openMenu('garage');
+$('turbo').onclick=()=>{
+ if(!playing||cut||riding||mode==='walk'||trial||turboCooldown>0)return;
+ turboTimer=1.4;turboCooldown=4.5;
+ if(sound)audioFX.effect('stamp');
+ $('turbo').blur();
+ note('⚡ NITRO!');
+};
 window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
  if(panel.captureKey(e))return;
@@ -1139,7 +1150,7 @@ const go=()=>held.has('KeyW')||held.has('ArrowUp');
 const backwards=()=>held.has('KeyS')||held.has('ArrowDown');
 const steer=()=>Number(held.has('KeyA')||held.has('ArrowLeft'))-Number(held.has('KeyD')||held.has('ArrowRight'));
 
-let renderer,scene,camera,bus,world,car,people,hemi,sun,traveler,weather,wildlife,encounters;
+let renderer,scene,camera,bus,world,car,people,hemi,sun,traveler,weather,wildlife,encounters,vfx,foodStalls,turboTimer=0,turboCooldown=0,fxCooldown=0;
 const targetLook=new T.Vector3(),smoothLook=new T.Vector3(),camGoal=new T.Vector3();
 const where=new T.Vector3();
 const busDelta=new T.Vector3();
@@ -1223,6 +1234,11 @@ function hud(p,yaw,target,zone){
  $('clock').textContent=label(ui[period])+' · '+String(clockHour).padStart(2,'0')+':'+String(clockMinutes).padStart(2,'0');
  gearEl.textContent=riding?'A':vehicle.gear<0?'R':mode==='scooter'&&vehicle.gear?'D':vehicle.gear||'N';
  $('cruise').disabled=!!trial;
+ const turboBtn=$('turbo');
+ if(turboBtn){
+  turboBtn.disabled=turboCooldown>0||!!riding||mode==='walk'||!!trial;
+  turboBtn.textContent=turboTimer>0?'⚡ BOOST!':turboCooldown>0?`⚡ ${turboCooldown.toFixed(1)}s`:'⚡ NITRO';
+ }
  ride.status(!cut&&!riding&&mode!=='walk'&&!inside,vehicle,view,indicator,highBeam,
   onSand(p.x,p.z)?'loose':!roadGrip(p.x,p.z)?'offroad':climate.wet>.13?'wetGrip':'asphalt',!!trial);
  regionEl.textContent=label(region);
@@ -1253,10 +1269,11 @@ function hud(p,yaw,target,zone){
  $('bottleCount').textContent=survival.bottles;
  const item=nearestSupply();
  let hint='';
- const seller=!riding&&sellerAt(vehicle),service=nearbyService();
+ const seller=!riding&&sellerAt(vehicle),service=nearbyService(),fs=!riding&&foodStalls?.nearby(vehicle.x,vehicle.z);
  if(reachStation())hint=panel.key('E')+' · '+label(tales[taleIndex()].action);
  else if(journey.id&&mode==='walk'&&(!templeHere()||templeHere().stairs))hint=label(ui.climb);
  else if(service)hint=panel.key('E')+' · '+label(servicePrompt(service));
+ else if(fs&&(mode==='walk'||Math.abs(vehicle.speed)<6))hint=panel.key('E')+' · '+label(fs.title);
  else if(seller)hint=mode==='walk'?label(words.talk)+' '+seller.host:label(ui.foot);
  else if(inside)hint=label(words.talk)+' '+inside.name;
  else if(!riding&&craftStop()&&d<6)hint=label(!threshold(vehicle.speed,6)?ui.craftSlow:craft.step?ui.craftInteract:ui.craftPickup);
@@ -1347,6 +1364,15 @@ function render(now){
      drive(vehicle,input,FIXED,roadGrip(vehicle.x,vehicle.z),collision,spec);
      indicator=ride.record(vehicle,FIXED,indicator);
      if(Number.isFinite(vehicle.distance))trip+=vehicle.distance;
+     if(turboTimer>0&&!trial){
+      const boostSpec=mode==='car'?(carSpecs[style]||vehicleSpecs.car):mode==='scooter'?(twoWheelerSpecs[scooterStyle]||olaSpec):(twoWheelerSpecs[bikeStyle]||vehicleSpecs.bike);
+      vehicle.speed=Math.min(boostSpec.forward*1.28,vehicle.speed+11*FIXED);
+      vfx?.boost(vehicle.x,vehicle.z,vehicle.yaw);
+     }
+     if(vehicle.impact>3.5&&fxCooldown<=0){
+      vfx?.impact(vehicle.x,vehicle.z,(vehicle.impact-3)/6);
+      fxCooldown=.16;
+     }
      if(vehicle.impact>5&&damageCooldown<=0){
       account.damage[mode]=Math.min(100,account.damage[mode]+Math.round((vehicle.impact-4)*1.45));
       damageCooldown=.75;if(sound)audioFX.effect('crash');alertSupplies(words.crash);save();
@@ -1354,6 +1380,7 @@ function render(now){
     }
     validateMotion();
     damageCooldown=Math.max(0,damageCooldown-FIXED);
+    fxCooldown=Math.max(0,fxCooldown-FIXED);
    }
    playerPosition.set(vehicle.x,0,vehicle.z);
    trafficTime+=FIXED;
@@ -1468,6 +1495,8 @@ function render(now){
  if(room||camera.position.distanceTo(camGoal)>56){camera.position.copy(camGoal);smoothLook.copy(targetLook);}
  else{camera.position.lerp(camGoal,alpha);smoothLook.lerp(targetLook,alpha);}
  camera.lookAt(smoothLook);
+ turboTimer=Math.max(0,turboTimer-dt);turboCooldown=Math.max(0,turboCooldown-dt);
+ vfx?.update(dt,camera,{x:vehicle.x,z:vehicle.z,yaw:vehicle.yaw,damage:account.damage[mode]||0,driving:playing&&mode!=='walk'&&!riding&&!cut,reduceMotion});
  cinema.update(cut,character,camera,reduceMotion);
  bazaar.update(camera.position,room,time,vehicle);
  world.scenery(time,camera.position,world.water.uniforms.day.value);
@@ -1533,6 +1562,8 @@ try{
  encounters=createStoryEncounters(scene,stories);cinema=director(scene);
  traveler=makeTraveler(scene);weather=makeAtmosphere(scene,matchMedia('(pointer:coarse)').matches?450:1100);
  wildlife=makeWildlife(scene);
+ vfx=makeVehicleFX(scene);
+ foodStalls=makeFoodStalls(scene,{point,yawAt,account,survival,label,save,note,soundFx:()=>{if(sound)audioFX.effect('stamp');}});
  resources=createSupplies(scene,point);
  for(const item of resources){
   const readyAt=loaded.supplies?.[item.id];

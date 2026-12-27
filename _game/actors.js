@@ -110,6 +110,48 @@ function axles(model){
   }
  };
 }
+// Re-pivot CC0 GLB wheel nodes around their true geometric bounding-box center in chassis space
+// so both single wheels and combined axle meshes spin cleanly without orbiting.
+function attachFreeWheels(wrap,isBicycle=false){
+ if(!wrap)return null;
+ wrap.updateMatrixWorld(true);
+ const matched=[];
+ wrap.traverse(o=>{
+  const n=o.name||'';
+  if(/Front(Left|Right)?Wheel|wheel-front/i.test(n))matched.push({o,kind:'front'});
+  else if(/BackWheels?|wheel-back/i.test(n))matched.push({o,kind:'back'});
+  else if(isBicycle&&/^Handle/i.test(n))matched.push({o,kind:'handle'});
+ });
+ if(!matched.length)return null;
+ const rigs=[];
+ let minZ=Infinity,maxZ=-Infinity;
+ for(const {o,kind} of matched){
+  const box=new T.Box3().setFromObject(o);
+  if(box.isEmpty())continue;
+  const center=box.getCenter(new T.Vector3());
+  const size=box.getSize(new T.Vector3());
+  wrap.worldToLocal(center);
+  const steerPivot=new T.Group();
+  steerPivot.position.copy(center);
+  wrap.add(steerPivot);
+  const spinPivot=new T.Group();
+  steerPivot.add(spinPivot);
+  spinPivot.attach(o);
+  const radius=Math.max(.12,Math.max(size.y,size.z)*.5);
+  if(kind!=='handle'){minZ=Math.min(minZ,center.z);maxZ=Math.max(maxZ,center.z);}
+  rigs.push({steerPivot,spinPivot,x:center.x,z:center.z,radius,kind});
+ }
+ if(!rigs.length)return null;
+ const base=Math.max(1.1,maxZ-minZ);
+ return state=>{
+  for(const {steerPivot,spinPivot,x,z,radius,kind} of rigs){
+   if(kind==='handle'){steerPivot.rotation.y=(state.steer||0)*.7;continue;}
+   const {roll,angle}=wheelPose(state,x,z,radius,base);
+   steerPivot.rotation.y=kind==='front'?angle:0;
+   spinPivot.rotation.x=roll;
+  }
+ };
+}
 export function makeCar(scene){
  const root=new T.Group(),shell=new T.Group();root.add(shell);scene.add(root);
  const shade=shadow(scene,0,0,3.6,6.4);
@@ -145,6 +187,7 @@ export function makeCar(scene){
  const wheelset=[wheel(fallback,-.91,1.31,.37),wheel(fallback,.91,1.31,.37),wheel(fallback,-.91,-1.31,.37),wheel(fallback,.91,-1.31,.37)];
  let cabWheels,roadWheels,selected='touring-car',colour=0xc44028;
  const customBodies=new Set(['sports-gt','coastal-suv','odisha-taxi','police-cruiser','delivery-van','pickup-truck']);
+ const customWheelRigs=new Map();
  const bodies=new Map(),enamels=[];
  function repaint(style,paint){
   selected=style;colour=paint;
@@ -199,7 +242,12 @@ export function makeCar(scene){
   ['delivery-van','van.glb',4.75],
   ['pickup-truck','truck.glb',4.85],
  ]){
-  loadFreeVehicle(file,len,0).then(model=>{if(model)receive(id,model);});
+  loadFreeVehicle(file,len,0).then(model=>{
+   if(!model)return;
+   const rig=attachFreeWheels(model,false);
+   if(rig)customWheelRigs.set(id,rig);
+   receive(id,model);
+  });
  }
  return {
   root,
@@ -217,6 +265,7 @@ export function makeCar(scene){
    shell.rotation.z=T.MathUtils.damp(shell.rotation.z,T.MathUtils.clamp(car.cornering*.008,-.12,.12),5,dt);
    if(cabWheels&&bodies.get('ambassador')?.visible)cabWheels(car);
    if(roadWheels&&bodies.get('ghats-suv')?.visible)roadWheels(car);
+   for(const [id,rig] of customWheelRigs){if(bodies.get(id)?.visible)rig(car);}
    for(const {pivot,spin,z} of wheelset){
      const p=wheelPose(car,pivot.position.x,z,.37,2.62);
      pivot.rotation.y=p.angle;spin.rotation.x=p.roll;
@@ -438,7 +487,7 @@ export function makeTraveler(scene){
    if(!model)return;
    scooterBody.forEach(part=>part.visible=false);
    versions[key]=model;model.visible=false;scooter.add(model);
-   rollers[key]=key==='bicycle'?null:axles(model);
+   rollers[key]=key==='bicycle'?attachFreeWheels(model,true):axles(model);
    plateScooter.visible=key!=='bicycle';
    if(!active||key==='ola')selectScooter(key);
   });
