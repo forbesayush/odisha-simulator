@@ -5,7 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {human} from './stride.js';
 import {apparition} from './mohini.js';
 import {prop} from './odisha-models.js';
-import {placeFreeProp} from './free-props.js';
+import {placeFreeProp,makeHandheldTorch} from './free-props.js';
 import {center as X,tunnels,tunnelAt,tasks,logs,barricades,sighting,clamp} from './hollow-route.js';
 
 const tau=Math.PI*2;
@@ -332,6 +332,10 @@ export function hollowWorld(){
  }
  const pool=new T.Mesh(new T.PlaneGeometry(2.4,1.5),new T.MeshBasicMaterial({color:0x02020a,map:halo,transparent:true,depthWrite:false,opacity:.91}));pool.rotation.x=-Math.PI/2;scene.add(pool);
  const player=new T.Group();scene.add(player);
+ const handheld=makeHandheldTorch();
+ handheld.group.position.set(-.34,.96,.24);
+ handheld.group.rotation.x=-.26;
+ player.add(handheld.group);
  let lodge;
  const cast={},ghosts=[];
  for(const id of ['mousa','mousi'])human(id).then(o=>{if(o){cast[id]=o;player.add(o.model);}});
@@ -393,6 +397,7 @@ export function hollowWorld(){
   fire.intensity=flicker*(target-d<16?28:inside?34:p.lantern?4:0);
   player.position.set(c,.045+p.height,-d);player.rotation.y=Math.PI+p.face;
   player.visible=!menu&&!caught;
+  handheld.update(t,p.lantern&&!menu&&!caught,p.flash>0?1:0);
   for(const [id,o] of Object.entries(cast)){
    o.model.visible=id===hero;
    if(id===hero)o.pose(p.phase,Math.min(1,p.speed/4),p.speed>5?1:0,false,'',0,0,t);

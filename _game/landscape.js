@@ -65,6 +65,13 @@ export function makeLandscape(scene, {box, pole, sphere, sign, stall, obstacles}
  placeFreeProp(scene, 'cart.glb', {x: village.x + 15.5, y: 0, z: village.z + 14.2, height: 1.4, rotY: -.8});
  placeFreeProp(scene, 'bricks.glb', {x: village.x - 24, y: 0, z: village.z + 15.2, height: .85, rotY: .5});
  placeFreeProp(scene, 'normal_car2.glb', {x: village.x + 24, y: 0, z: village.z + 15.5, length: 4.15, rotY: -Math.PI / 2});
+ // Real varied houses & shop buildings framing Raghurajpur and the village approach.
+ placeFreeProp(scene, 'house1.glb', {x: village.x - 36, y: 0, z: village.z - 21, height: 7.4, rotY: .2});
+ placeFreeProp(scene, 'house2.glb', {x: village.x - 21, y: 0, z: village.z - 24, height: 6.9, rotY: -.15});
+ placeFreeProp(scene, 'building_b.glb', {x: village.x + 36, y: 0, z: village.z + 19, height: 8.2, rotY: Math.PI});
+ placeFreeProp(scene, 'building_g.glb', {x: village.x + 42, y: 0, z: village.z - 16, height: 11.4, rotY: -Math.PI / 2});
+ placeFreeProp(scene, 'male_sitting.glb', {x: village.x - 14.5, y: 0, z: village.z + 15.8, height: 1.2, rotY: .5});
+ placeFreeProp(scene, 'female_standing.glb', {x: village.x + 12.2, y: 0, z: village.z + 13.8, height: 1.66, rotY: -.4});
 
  const hx = hide.x, hz = hide.z;
  for (const dx of [-5.5, 5.5]) {

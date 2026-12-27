@@ -327,10 +327,11 @@ function raceStep(dt,p){
   trial=null;refreshObjective();save();
  }
 }
-function cameraMode(next=view>3?0:(view+1)%4){
+function cameraMode(next=view===6?0:view>3?0:(view===3?6:view+1)){
  if(!survivalActive())return;
  view=next;look.reset(); resetCamera=true;
  if(view===3)note(label(tr('Free camera · drag to orbit','फ़्री कैमरा · खींचकर घुमाएँ','ମୁକ୍ତ କ୍ୟାମେରା · ଟାଣି ଘୁରାନ୍ତୁ')));
+ if(view===6)note(label(tr('Drone View · aerial orbit','ड्रोन व्यू · हवाई दृश्य','ଡ୍ରୋନ୍ ଦୃଶ୍ୟ · ଆକାଶରୁ')));
 }
 function capture(){
  if(!survivalActive())return;
@@ -412,7 +413,7 @@ function extras(dt,p,room,active){
  }
  shore(p,vehicle.yaw,active&&!riding?mode:null,vehicle.speed,trial,time,camera.position);
  drawDash(driving&&view===1,vehicle,time,hour,mode,trip,indicator,signal,highBeam||(ride.cfg.rainBeam&&storm>.22)||hour<6||hour>=18);
- $('cameraMode').textContent=panel.key('C')+' · '+['3D','POV','↑','360°','↶','◉'][view];
+ $('cameraMode').textContent=panel.key('C')+' · '+['3D','POV','↑','360°','↶','◉','DRONE'][view];
  $('quick').hidden=!!room||!!journey.id;
  if(time>leaveMessage&&!audioFX.speaking())$('taleSpeech').hidden=true;
  if(time>stripEnd)$('strip').hidden=true;
@@ -1439,6 +1440,12 @@ function render(now){
   targetLook.y=side?(carBody?.82:.79):1.25;
  }
  if(playing&&!cut&&view===3)look.position(camGoal,targetLook,where,pose,held,dt);
+ if(playing&&!cut&&view===6){
+  const orbitAngle=time*.18;
+  const dist=mode==='walk'?30:42;
+  camGoal.set(where.x+Math.sin(orbitAngle)*dist,27+Math.sin(time*.35)*3.5,where.z+Math.cos(orbitAngle)*dist);
+  targetLook.set(where.x,1.8,where.z);
+ }
  if(playing&&!cut&&view===1&&!riding&&mode==='car'){
   camGoal.y=1.32;targetLook.y=1.48;
  }

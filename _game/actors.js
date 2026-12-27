@@ -1,5 +1,5 @@
 import {ambassador} from './odisha-models.js';
-import {loadFreeVehicle} from './free-props.js';
+import {loadFreeVehicle,loadFreeRaw} from './free-props.js';
 import * as T from 'three';
 import {human} from './stride.js';
 import {blenderAsset,imported,label,point,yawAt,busStops,length} from './world.js';
@@ -334,6 +334,12 @@ export function pedestrians(scene){
    if(!figure)return;
    simple.forEach(part=>part.visible=false);
    rig=figure;applyFabric(rig.model);root.add(rig.model);
+  }).catch(()=>{});
+  // Replace primitive shape fallback humans with real 3D CC0 sculpted humans while/if Blender rigs load.
+  loadFreeRaw(i%2===0?'female_walking.glb':'male_walking.glb',1.68).then(mesh3d=>{
+   if(!mesh3d||rig)return;
+   simple.forEach(part=>part.visible=false);
+   root.add(mesh3d);
   });
   return {root,update(time,eye){
    const local=i>=18?villageRoutes[(i-18)%villageRoutes.length]:null;
