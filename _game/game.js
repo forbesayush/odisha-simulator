@@ -685,6 +685,43 @@ function changeMode(next=travelModes[(travelModes.indexOf(mode)+1)%travelModes.l
  vehicle=carState(vehicle.x,vehicle.z,vehicle.yaw);
  look.reset();resetCamera=true;held.clear();view=0;refreshObjective();save();
 }
+const fullFleet=[
+ {mode:'walk',label:'On foot'},
+ {mode:'scooter',scooter:'ola',label:'OLA Electric'},
+ {mode:'scooter',scooter:'urban',label:'Urban Scooty'},
+ {mode:'scooter',scooter:'bicycle',label:'Desi Cycle'},
+ {mode:'bike',bike:'road-bike',label:'Street Bike'},
+ {mode:'bike',bike:'sport-bike',label:'Puri Racer 400'},
+ {mode:'car',body:'touring-car',label:'City hatch'},
+ {mode:'car',body:'ghats-suv',label:'Thar Roxx'},
+ {mode:'car',body:'ambassador',label:'Ambassador'},
+ {mode:'car',body:'sports-gt',label:'Kalinga GT'},
+ {mode:'car',body:'coastal-suv',label:'Chilika SUV'},
+ {mode:'car',body:'odisha-taxi',label:'City Taxi'},
+ {mode:'car',body:'police-cruiser',label:'Patrol Cruiser'},
+ {mode:'car',body:'delivery-van',label:'Courier Van'},
+ {mode:'car',body:'pickup-truck',label:'Ghat Pickup'},
+];
+function cycleVehicle(){
+ if(!survivalActive()||riding||trade.open)return;
+ if(trial){note(label(ui.beachHelp));return;}
+ if(templeHere()){note(label(ui.stepOut));return;}
+ if(bazaar.nearby(vehicle)){alertSupplies(ui.walkIn);return;}
+ if(Math.abs(vehicle.speed)>1.3){modeWarning=2;note(label(ui.moving));return;}
+ const idx=fullFleet.findIndex(v=>v.mode===mode&&(v.body?v.body===style:v.scooter?v.scooter===scooterStyle:v.bike?v.bike===bikeStyle:true));
+ const nextIdx=(idx+1)%fullFleet.length;
+ const target=fullFleet[nextIdx];
+ const before=mode;mode=target.mode;
+ if(target.mode!=='walk'&&collision(vehicle.x,vehicle.z)){mode=before;note(label(ui.moving));return;}
+ if(target.body){style=target.body;car?.repaint(style,paint);}
+ if(target.scooter)scooterStyle=target.scooter;
+ if(target.bike)bikeStyle=target.bike;
+ indicator=0;
+ vehicle=carState(vehicle.x,vehicle.z,vehicle.yaw);
+ look.reset();resetCamera=true;held.clear();view=0;
+ refreshGarage();refreshObjective();save();
+ note(`${target.label} (${nextIdx+1}/${fullFleet.length})`);
+}
 function setCharacter(value){
  if(!characters.includes(value))return;
  character=value;
@@ -1038,7 +1075,7 @@ window.addEventListener('keydown',e=>{
   if(code==='KeyP')capture();
   if(['KeyG','KeyN','KeyZ','KeyX','KeyY','BracketLeft','BracketRight'].includes(code))rideAction(code);
   if(['KeyI','KeyJ','KeyK','KeyL','KeyU','KeyO'].includes(code)&&view!==3)cameraMode(3);
-  if(code==='KeyV')changeMode();
+  if(code==='KeyV')cycleVehicle();
   if(travelKeys[code])changeMode(travelKeys[code]);
   if(code==='KeyH')switchCharacter();
   if(code==='KeyF')gather();
