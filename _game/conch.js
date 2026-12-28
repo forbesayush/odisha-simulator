@@ -3,7 +3,7 @@ import {nextTo,restoreTicket,enterMemory,openTile,haunt,distract,search} from '.
 export const rites=['petals','water','flame'];
 export const places=[
  ['petals',-1.1,16.8],['water',1.1,12],['flame',0,7.7],
- ['radio',0,49],['west',-6,40],['east',6,31],['bell',0,21],['rescue',-6,12],['gate',0,1],
+ ['radio',0,49],['west',-6,40],['east',6,31],['bell',0,21],['rescue',-6,12],['gate',0,-10.35],
  ['note1',6,51],['note2',-6,29],['note3',6,16],
  ['cell1',6,43],['cell2',-6,23],['cell3',5,8],
  ['hide1',-8,46],['hide2',8,25],['hide3',-8,17]
@@ -12,6 +12,32 @@ export const point=id=>places.find(a=>a[0]===id);
 export const blocks=[[-3.7,45,1.45,.72],[3.9,36,1.7,.86],[-3.8,33,1.36,.83],[4,25,1.35,.8],[-3.6,17,1.4,.79],[3.8,12,1.35,.84]];
 export const distance=(p,[,x,z])=>Math.hypot(p.x-x,p.z-z);
 const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
+// The three doorways share the same coordinates with the renderer and map.
+export const halls=[
+ {id:'lakshmi',x:-7.25,half:3.02},
+ {id:'durga',x:0,half:3.65},
+ {id:'saraswati',x:7.25,half:3.02}
+];
+export const threshold=-4.1;
+export const hallAt=(x,z)=>z<=threshold&&z>=-13.65?halls.find(h=>Math.abs(x-h.x)<h.half):undefined;
+export const heightAt=(x,z)=>z>=-2.3?0:halls.some(h=>Math.abs(x-h.x)<h.half)?limit((-z-2.3)*.3,0,.54):0;
+export function templeSolid(x,z,pad=.28){
+ if(z>-2.3+pad)return false;
+ const h=halls.find(a=>Math.abs(x-a.x)<a.half);
+ if(!h||z< -13.48+pad)return true;
+ const u=Math.abs(x-h.x);
+ if(z>threshold-.32-pad)return u>1.66-pad;
+ if(u>h.half-.27-pad)return true;
+ if(z< -11.48+pad&&u<1.84+pad)return true;
+ return u>h.half-1.05-pad&&[6.45,9.64,12.66].some(row=>Math.abs(z+row)<.36+pad);
+}
+export function visitTemples(){
+ // Separate transient run. Never overwrite story progress or unlock rewards.
+ const p=spawn({},0);
+ Object.assign(p.r,{radio:true,bell:true,lights:3,wards:3,reel:21});
+ Object.assign(p,{tour:true,z:3.2,ward:true,grace:0});
+ return p;
+}
 export const melody=[1,3,2];
 const newRun=difficulty=>({difficulty,reel:0,extra:0,lights:0,wards:0,radio:false,bell:false,rescue:false,items:[],seconds:0,caught:0,pulses:0,marker:null});
 export function record(raw){
@@ -58,8 +84,11 @@ export function canTalk(p){
 }
 export function nearby(p){
  const r=p.r;
+ const h=hallAt(p.x,p.z);
+ if(h&&(p.tour||h.x!==0)&&p.z<=-8.4)return ['offering',h.x,-10.35];
+ if(p.tour)return;
  return places.filter(([id])=>targets(r).includes(id)||id==='rescue'&&r.bell&&!r.rescue||
-  /^(note|cell|hide)/.test(id)&&!r.items.includes(id)).find(a=>distance(p,a)<(a[0]==='gate'?3.1:2.35));
+  /^(note|cell|hide)/.test(id)&&!r.items.includes(id)).find(a=>distance(p,a)<(a[0]==='gate'?1.25:2.35));
 }
 export const protectedAt=p=>p.z<=5.4||p.r.lights&1&&distance(p,point('west'))<3.35||p.r.lights&2&&distance(p,point('east'))<3.35;
 export function checkpoint(p,id){
@@ -76,6 +105,7 @@ export function action(p){
  if(p.hidden){p.hidden=false;p.grace=1.8;return 'leave';}
  const [id]=nearby(p)||[];
  if(!id)return 'guide';
+ if(id==='offering'){p.offering=2.5;return id;}
  if(rites.includes(id)){
   p.status=id;p.index=0;p.pots=[0,0];p.beat=-.75;return id;
  }
@@ -169,6 +199,7 @@ function move(p,dt,input){
  const {r,shadow:s}=p;
  const dx=p.hidden?0:input.x,dz=p.hidden?0:input.z,len=Math.hypot(dx,dz);
  r.seconds+=dt;
+ if(p.offering>0)p.offering=Math.max(0,p.offering-dt);
  for(const id of ['decoy','grace','stun','blackout'])p[id]=Math.max(0,p[id]-dt);
  if(p.breath>25)p.exhausted=false;
  p.running=!!(len&&input.run&&!input.sneak&&!p.exhausted);
@@ -177,18 +208,24 @@ function move(p,dt,input){
  const v=(input.sneak?1.55:p.running?6.3:3.55)*Math.min(1,len);
  const seat=traveller(p);
  const open=(x,z)=>(!seat||Math.hypot(x-seat.x,z-seat.z)>.71)&&
-  (p.memory?openTile(p,x,z):!blocks.some(([a,b,w,h])=>Math.abs(x-a)<w+.35&&Math.abs(z-b)<h+.35));
+  (p.memory?openTile(p,x,z):!templeSolid(x,z)&&!blocks.some(([a,b,w,h])=>Math.abs(x-a)<w+.35&&Math.abs(z-b)<h+.35));
  const x=p.x,z=p.z;
  if(len){
   const dir=Math.atan2(dx,dz)-p.yaw;
   p.yaw+=Math.atan2(Math.sin(dir),Math.cos(dir))*(1-Math.exp(-17*dt));
-  const nx=p.memory?x+v*dt*dx/len:limit(x+v*dt*dx/len,-9,9),nz=p.memory?z+v*dt*dz/len:limit(z+v*dt*dz/len,r.wards===3?.6:6.1,58);
+  const edge=z<5.4?9.9:9;
+  const nx=p.memory?x+v*dt*dx/len:limit(x+v*dt*dx/len,-edge,edge),nz=p.memory?z+v*dt*dz/len:limit(z+v*dt*dz/len,r.wards===3?-13.1:6.1,p.tour?4.9:58);
   if(open(nx,z))p.x=nx;if(open(p.x,nz))p.z=nz;
  }
  const moved=Math.hypot(p.x-x,p.z-z);
  p.speed+=(moved/dt-p.speed)*(1-Math.exp(-17*dt));p.phase+=moved*(p.running?2:3);
  p.noise=p.hidden?0:!moved?.06:input.sneak?.12:p.running?1:.54;
  if(p.memory){haunt(p,dt);return;}
+ const hall=hallAt(p.x,p.z);
+ if(hall&&!p.inside){
+  p.inside=hall.id;
+  p.entry=(p.entry||0)+1;
+ }else if(p.z>threshold+.8){p.inside=null;p.offering=0;}
  p.ward=!!protectedAt(p);
  p.charge=limit(p.charge+(p.ward||p.hidden?20:p.lamp?-1.45:5.2)*dt,0,100);
  if(!p.charge)p.lamp=false;

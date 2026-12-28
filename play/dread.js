@@ -7,7 +7,7 @@ export function dread(api){
  // buffers between pauses but never restart a loop from a stale promise.
  const decoded=new Map(),beds=new Map();
  let generation=0;
- let nextCall=0,variant=0,shout;
+ let nextCall=0,variant=0,shout,entryUntil=0;
  function clip(name){
    const url=['rain','surf'].includes(name)?'./assets/field/'+name+'.ogg':'./assets/hollow/'+name+'.mp3';
    if(!decoded.has(name))decoded.set(name,fetch(url).then(r=>{
@@ -16,15 +16,22 @@ export function dread(api){
    }).then(bytes=>ctx.decodeAudioData(bytes)));
    return decoded.get(name);
  }
- async function call(side,token){
+ async function call(side,token,entry=false){
   const name=variant++%2?'wail':'cry';
   try{
    const buffer=await clip(name);
-   if(token!==generation||!bus||!api.audio()||api.speaking?.()||document.hidden)return;
+   if(token!==generation||!bus||!api.audio()||document.hidden)return;
+   if(!entry&&(api.speaking?.()||ctx.currentTime<entryUntil))return;
    const source=ctx.createBufferSource(),pan=ctx.createStereoPanner(),volume=ctx.createGain();
    source.buffer=buffer;pan.pan.value=side;volume.gain.value=.62;
    source.connect(volume).connect(pan).connect(bus);
-   shout={source,volume};
+   if(shout)shout.source.stop();
+   if(entry){
+    source.playbackRate.value=name==='cry'?.9:1.035;
+    pan.connect(bus.delaySend);
+    entryUntil=ctx.currentTime+buffer.duration/source.playbackRate.value;
+   }
+   shout={source,volume,entry};
    source.onended=()=>{
     if(shout?.source===source)shout=null;
     source.disconnect();volume.disconnect();pan.disconnect();
@@ -44,7 +51,19 @@ export function dread(api){
    beds.set(name,{source,volume});
   }catch{decoded.delete(name);}
  }
+ function prepareDoor(){
+  if(!bus)return;
+  for(const key of ['cry','wail'])if(!decoded.has(key))clip(key).catch(()=>{});
+ }
+ function doorway(x){
+  if(!bus||!api.audio()||document.hidden)return;
+  if(ctx.currentTime<entryUntil)return false;
+  // Reserve the cue while its buffer loads. Safe zones mute ordinary chase cries.
+  entryUntil=ctx.currentTime+1.5;
+  call(x<0?.48:x>0?-.48:.16,generation,true);
+ }
  function stop(){
+  entryUntil=0;
   generation++;
   if(shout){shout.source.stop(ctx.currentTime+.1);shout=null;}
   for(const {source,volume} of beds.values()){
@@ -98,7 +117,10 @@ export function dread(api){
    if(Number.isFinite(distance)){bed('rain',generation);bed('surf',generation);}
   }
   const hushed=quiet||api.speaking?.();
-  if(shout)shout.volume.gain.setTargetAtTime(hushed||danger<=0?0:.62,ac.currentTime,.07);
+  if(shout){
+   const level=shout.entry?(quiet?0:api.speaking?.()?.29:.77):hushed||danger<=0?0:.62;
+   shout.volume.gain.setTargetAtTime(level,ac.currentTime,.07);
+  }
   if(!hushed&&danger>0&&ac.currentTime>=nextCall){
    if(!beds.has('pursuit'))bed('pursuit',generation);
    call(side,generation);nextCall=ac.currentTime+9+Math.random()*5;
@@ -157,5 +179,5 @@ export function dread(api){
   }
   was=urgent;
  }
- return {update,stop};
+ return {update,stop,prepareDoor,doorway};
 }

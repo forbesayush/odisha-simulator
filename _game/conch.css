@@ -273,3 +273,16 @@ body.nightActive>main,body.nightActive>header{display:none!important}
 @keyframes nuanaiFade{0%,56%{background-color:transparent}100%{background-color:#070505}}
 #conch .lodgePlay .hrSettings [aria-pressed=false]{color:#bbb;background:#10181d}
 #conch .lodgePlay .hrTouch [data-road=use]{max-width:27vw;white-space:normal}
+
+/* Leave the sculpture and the offering in view during darshan. */
+#conch.ncVisit .ncBars,#conch.ncVisit .ncPad :is([data-do=pulse],[data-do=lure],[data-do=sneak]){display:none}
+#conch.ncVisit [data-do=use]{grid-column:1/-1}
+#conch.ncVisit .ncCenter{bottom:6%;width:min(44vw,440px);pointer-events:none}
+#conch.ncVisit .ncGuide{max-width:43vw}
+#conch.ncVisit #ncMap{width:clamp(72px,16vw,138px);height:auto}
+@media(max-width:620px) and (orientation:portrait){
+ #conch.ncVisit .ncCenter{bottom:calc(5vh + 153px);width:88vw}
+ #conch.ncVisit .ncPad{width:48vw}
+ #conch.ncVisit .ncGuide{max-width:39vw}
+ #conch.ncVisit .ncRight{max-width:55vw}
+}

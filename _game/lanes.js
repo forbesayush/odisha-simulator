@@ -119,6 +119,12 @@ export function decorate(scene,shade){
   const b=stations[k].base.position;
   focus.position.set(b.x+.6,1.8,b.z+.83);focus.intensity=stage>=0?5.7:r.bell?2.6:0;
   petals.visible=r.wards===3;
+  if(ghost){
+   const reach=calm?0:p.chase;
+   ghost.rotation.x=.037*Math.sin(2*t)+reach*.24;
+   ghost.rotation.z=calm?0:.046*Math.sin(t*1.68);
+   ghost.position.y=.074+.071*Math.sin(t*2.92);
+  }
   if(head){head.rotation.y=calm?0:.28*Math.sin(t*2);head.rotation.z=calm?0:.19*Math.sin(1.3*t);}
   if(glimpse){
    glimpse.visible=!!(r.difficulty&&r.radio&&!calm&&!won&&!p.ward&&stage<0&&
