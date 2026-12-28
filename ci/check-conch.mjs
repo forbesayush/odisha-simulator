@@ -1,8 +1,24 @@
 import assert from 'node:assert/strict';
-import {ritual,pattern,record,spawn,goal,targets,action,puzzle,tool,point,tick,finish,protectedAt,nearby} from '../_game/conch.js';
+import {halls,visitTemples,templeSolid,heightAt,ritual,pattern,record,spawn,goal,targets,action,puzzle,tool,point,tick,finish,protectedAt,nearby} from '../_game/conch.js';
 const data=record(),account={cash:250};
 const go=(p,id)=>{const [,x,z]=point(id);Object.assign(p,{x,z});assert.equal(nearby(p)?.[0],id);return action(p);};
 const frames=(p,n,x=0,z=0,run=false,sneak=false)=>{for(let i=0;i<n;i++)tick(p,1/60,{x,z,run,sneak});};
+for(const h of halls){
+ const visitor=visitTemples();
+ frames(visitor,Math.round(Math.abs(h.x)*60/3.55),Math.sign(h.x));
+ frames(visitor,222,0,-1);
+ assert.equal(visitor.entry,1);assert.equal(visitor.inside,h.id);
+ assert.equal(heightAt(visitor.x,visitor.z),.54);
+ assert.equal(action(visitor),'offering');assert.equal(visitor.status,'play');
+ frames(visitor,100,0,-1);
+ assert.ok(visitor.z>=-11.2&&visitor.z< -11);
+ assert.ok(templeSolid(h.x+1.68,-4.1)&&templeSolid(h.x+h.half-1.05,-6.45));
+ frames(visitor,225,0,1);assert.equal(visitor.inside,null);
+ frames(visitor,130,0,-1);assert.equal(visitor.entry,2);
+}
+const locked=spawn(record(),0);locked.z=8;frames(locked,150,0,-1);
+assert.equal(locked.z,6.1);assert.ok(!locked.entry);
+console.log('All three temple routes, stairs, blocked doors, offerings and re-entry passed.');
 const tune=(p,market=true)=>{
  assert.equal(go(p,'radio'),'radio');assert.equal(puzzle(p,2),'static');
  for(let i=0;i<3;i++)puzzle(p,3);assert.equal(puzzle(p,2),'signal');
@@ -41,7 +57,8 @@ for(const mode of [0,1,2]){
  }
  Object.assign(p,{x:0,z:4,grace:0});p.shadow={x:0,z:4.1};
  frames(p,600);assert.equal(p.fear,0);assert.ok(p.ward);assert.equal(p.status,'play');
- assert.equal(go(p,'gate'),'won');assert.equal(finish(data,account),[350,100,0][mode]);assert.equal(finish(data,account),0);
+ frames(p,238,0,-1);assert.equal(p.inside,'durga');assert.equal(p.entry,1);
+ assert.equal(action(p),'won');assert.equal(finish(data,account),[350,100,0][mode]);assert.equal(finish(data,account),0);
 }
 assert.equal(account.cash,700);assert.equal(data.awards.length,7);assert.ok(data.best.every(v=>v>0));
 const b=record(),p=spawn(b);tune(p);frames(p,900);assert.equal(p.status,'caught');

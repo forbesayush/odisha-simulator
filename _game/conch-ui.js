@@ -21,7 +21,7 @@ function memoryMap(c,p,g,hints){
  if(p.r.difficulty)dot(p.shadow,6,'#ff4557');
  dot(p,5,'white');
 }
-import {canTalk,ritual,pattern,rites,spawn,goal,tick,finish,action,nearby,collected,tool,puzzle,places,badges,distance,melody} from './conch.js';
+import {visitTemples,halls,hallAt,threshold,canTalk,ritual,pattern,rites,spawn,goal,tick,finish,action,nearby,collected,tool,puzzle,places,badges,distance,melody} from './conch.js';
 import {copy,lines} from './conch-lines.js';
 import {nightWorld} from './conch-world.js';
 import {channel} from './mix.js';
@@ -128,16 +128,17 @@ export function chapter(book,api){
  function screen(next){
   if(next!=='play')tension.stop();
   clear();shell.style.setProperty('--alarm','0');stage=next;shell.dataset.stage=stage;
+  shell.classList.toggle('ncVisit',!!p.tour&&stage==='play');
   shell.classList.toggle('ncBig',book.large);
   const buttons=(...ids)=>'<div class="ncActions">'+ids.map((k,i)=>button(k,k==='menu'?L('back'):'',i?'':'primary')).join('')+'</div>';
-  const settings=()=>'<p>'+L('help')+'</p>'+toggles();
+  const settings=()=>'<p>'+L(p.tour?'exploreHalls':'help')+'</p>'+toggles();
   const stats=()=>'<div class="ncStats">◷ '+clock(p.r.seconds)+'   ·   ✉ '+collected(p.r)+'/3   ·   '+'☾'+' × '+p.r.caught+'</div>';
   if(stage==='menu'){
    panel(L('title'),button('forest',api.text({en:'The Voice at Nuanai',hi:'नुआनई की आवाज़',or:'ନୂଆନଈର ସ୍ୱର'})+'   ·   2.4 km   →','ncRoad')+'<p>'+L('warning')+'</p><p class="ncTicket">'+L('route')+'</p><div class="ncChoices">'+['story','chase','hard'].map((k,i)=>'<button data-do="diff'+i+'" aria-pressed="'+(difficulty===i)+'" '+(i===2&&!book.awards.includes('dawn')?'disabled':'')+'>'+L(k)+'<small>'+(book.best[i]?'★ '+clock(book.best[i]):i===2&&!book.awards.includes('dawn')?'◇ '+L('dawn'):['○','○ ○','○ ○ ○'][i])+'</small></button>').join('')+'</div>'+
-    (book.run?buttons('resume','restart','back'):buttons('play','mohini','back'))+settings()+badgesRow());
+    (book.run?buttons('resume','restart','back'):buttons('play','mohini','back'))+button('tour',L('visitTemples')+'  →','ncRoad')+'<p>'+L('exploreHalls')+'</p>'+settings()+badgesRow());
   }else if(stage==='confirm')panel(L('confirm'),buttons('play','mohini','menu'));
   else if(stage==='pause'){
-   panel(L('pause'),stats()+buttons('resume','back')+settings()+
+   panel(L('pause'),p.tour?buttons('resume','back')+settings():stats()+buttons('resume','back')+settings()+
     '<p class="ncKeys">WASD · Shift '+L('run')+' · Z '+L('sneak')+' · Q '+L('pulse')+' · G '+L('lure')+' · F '+L('lamp')+' · C '+L('view')+' · M '+L('map')+'</p>'+
     p.r.items.filter(k=>k.startsWith('note')).map(k=>'<p>'+L(k)+'</p>').join('')+badgesRow());
   }else if(stage==='reveal'||stage==='snare'){
@@ -166,6 +167,7 @@ export function chapter(book,api){
     <div id="ncStick"><div id="ncKnob"></div></div>
     <div class="ncPad">${[['use','E'],['pulse','Q'],['lure','G'],['lamp','F'],['run','⇧'],['sneak','Z']].map(([id,key])=>button(id,'<kbd>'+key+'</kbd> '+L(id))).join('')}</div>`;
    if(p.memory)$('ncMap').height=168;
+   if(p.tour)$('ncMap').height=125;
    $('ncMap').hidden=!showMap;hud();
   }else if(rites.includes(stage)){
    const petal=stage==='petals',water=stage==='water';
@@ -221,7 +223,9 @@ export function chapter(book,api){
   const r=p.r,m=p.memory,g=m?nextStop(p):goal(p),next=m?nextTo(p):nearby(p),dist=distance(p,g);
   const prompt=canTalk(p)?'speak':p.hidden?'leave':next?next[0].replace(/[123]$/,''):'';
   shell.style.setProperty('--alarm',calm()?0:p.chase*.62);
-  const dir=Math.atan2(g[1]-p.x,p.z-g[2]);
+  const hall=m?null:hallAt(p.x,p.z);
+  const exit=hall&&hall.x!==0;
+  const dir=Math.atan2((exit?hall.x:g[1])-p.x,p.z-(exit?0:g[2]))+(p.lens?.yaw||0)+(view===1?Math.PI:0);
   const arrow='↑↗→↘↓↙←↖'[(Math.round(dir*4/Math.PI)+8)%8];
   $('ncTime').textContent='PURI    /    '+clock(r.seconds)+'   ·   ✉ '+collected(r)+'/3';
   $('ncGoal').textContent=L(g[0]);$('ncDist').textContent=(book.hints||guide>sceneTime?arrow+'  '+Math.round(dist)+' m    ':'')+'✦ '+((r.lights&1)+((r.lights&2)>>1))+'/2';
@@ -231,10 +235,20 @@ export function chapter(book,api){
    $('ncDist').textContent=(book.hints||guide>sceneTime?arrow+'  '+Math.round(dist)+' m   ·   ':'')+(m.step+1)+' / 7';
    $('ncExtra').textContent=m.step===6&&r.difficulty?'⚠  '+L('run'):'';
   }
+  if(!m&&r.wards===3){
+   $('ncGoal').textContent=hall?L(hall.id):L('courtyard');
+   $('ncDist').textContent=p.tour?(hall?L(prompt?'offering':'approach'):L('visitTemples')):exit?L('leaveHall'):arrow+'  '+Math.round(dist)+' m · '+L('gate');
+   if(p.tour)$('ncTime').textContent='PURI    /    '+clock(r.seconds);
+   $('ncExtra').textContent=p.tour?'':r.rescue?'✓ '+L('rescue'):'';
+  }
   if(r.thread==='held')$('ncExtra').textContent+=($('ncExtra').textContent?'  ·  ':'')+'⌁ '+L('bound');
   $('ncenergy').value=p.breath;$('nclamp').value=p.charge;$('ncfear').value=p.fear;
-  $('ncWarn').textContent=timer>sceneTime?notice:p.hidden?L('hidden'):p.ward?'✦ '+L('refuge'):p.chase>.38?L('danger'):'';
-  $('ncUse').textContent=prompt?'E  ·  '+L(prompt):'';
+  $('ncWarn').textContent=timer>sceneTime?notice:p.hidden?L('hidden'):p.tour?'':p.ward?'✦ '+L('refuge'):p.chase>.38?L('danger'):'';
+  $('ncUse').textContent=prompt&&!p.tour?'E  ·  '+L(prompt==='gate'?'finishNight':prompt):'';
+  if(p.tour){
+   const use=shell.querySelector('[data-do=use]'),label=L(prompt||'use');
+   if(use.lastChild.textContent.trim()!==label)use.lastChild.textContent=' '+label;
+  }
   $('ncSpeech').hidden=sceneTime>subtitle||!line;$('ncSpeech').firstChild.textContent=line;
   const btn=id=>shell.querySelector('[data-do="'+id+'"]');
   btn('lamp').setAttribute('aria-pressed',p.lamp);btn('lure').disabled=p.decoy>0;
@@ -244,11 +258,17 @@ export function chapter(book,api){
   if(!showMap)return;
   const c=$('ncMap').getContext('2d');c.clearRect(0,0,168,276);c.fillStyle='#102330dd';c.fillRect(0,0,168,276);
   if(m)return memoryMap(c,p,g,book.hints||guide>sceneTime);
-  const X=x=>84+x*7,Z=z=>12+z*4.28;
+  const X=x=>84+x*7,Z=z=>p.tour?86+z*5.75:60+z*3.55;
   const dot=(x,z,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(X(x),Z(z),r,0,Math.PI*2);c.fill();};
+  const depth=Z(threshold)-Z(-13.65);
   c.fillStyle='#ffd98844';c.fillRect(0,0,168,Z(5.4));
-  if(book.hints||guide>sceneTime){c.strokeStyle='#ffcb76';c.setLineDash([4,5]);c.beginPath();c.moveTo(X(p.x),Z(p.z));c.lineTo(X(g[1]),Z(g[2]));c.stroke();}
+  for(const h of halls){
+   c.fillStyle=h===hall?'#72f3cd':'#c7a669';c.fillRect(X(h.x-h.half),Z(-13.65),h.half*14,depth);
+   c.fillStyle='#102330';c.fillRect(X(h.x-h.half)+2,Z(-13.65)+2,h.half*14-4,depth-4);c.fillRect(X(h.x)-10,Z(threshold)-4,20,8);
+  }
+  if((book.hints||guide>sceneTime)&&!p.tour){c.strokeStyle='#ffcb76';c.setLineDash([4,5]);c.beginPath();c.moveTo(X(p.x),Z(p.z));if(exit){c.lineTo(X(hall.x),Z(0));c.lineTo(X(0),Z(0));}c.lineTo(X(g[1]),Z(g[2]));c.stroke();}
   for(const [id,x,z] of places){
+   if(p.tour)continue;
    if(r.items.includes(id)||id==='rescue'&&(!r.bell||r.rescue))continue;
    dot(x,z,id===g[0]?'#ffbe55':id.startsWith('hide')?'#54e6cd':id==='rescue'?'#bc99ff':'#c7d7cc99',id===g[0]?8:4);
   }
@@ -280,6 +300,11 @@ export function chapter(book,api){
     p.r.thread='held';chime(1);notify(L('bound'));api.save();
    }
    screen('play');return;
+  }
+  if(id==='tour'&&stage==='menu'){
+   lens.reset();p=visitTemples();view=0;warning=true;line=voice='';
+   subtitle=shot=day=timer=guide=stepAt=toneAt=sceneTime=0;
+   api.autoAudio?.();api.audio()?.resume();screen('play');return;
   }
   if(id==='forest'){openRun();return;}
   if(id==='back'){tension.stop();api.stop();clear();stage='closed';shell.hidden=true;shell.replaceChildren();api.close();return;}
@@ -339,6 +364,7 @@ export function chapter(book,api){
   if(id==='view'){lens.reset();view=(view+1)%3;return;}
   if(id==='map'){showMap=!showMap;$('ncMap').hidden=!showMap;return;}
   if(id==='replay'){say(voice);return;}
+  if(p.tour&&['pulse','lure'].includes(id))return;
   if(id==='use'){
    if(canTalk(p)){
     api.stop();subtitle=0;line='';sound(178,1.7,.06,0,71);screen('visitor');return;
@@ -347,11 +373,13 @@ export function chapter(book,api){
    if(p.status==='coast'||p.status==='reveal'){reveal();return;}
    if(event==='ticketHome'){view=0;lens.reset();screen('play');}
    if(p.memory?.fright>2.6&&event.startsWith('tape'))anklets();
+   if(event==='offering'){chime(2);notify(L('offered'));return;}
    if(event==='won'){
     reward=finish(book,api.account);api.save();day=.01;screen('sunrise');say('safe');
     [220,330,440].forEach((f,i)=>sound(f,3,.108,i*.27));return;
    }
    if(p.status!=='play'){screen(p.status);return;}
+   if(event==='guide'&&p.tour){notify(L('courtyard'));return;}
    if(event==='guide'){guide=sceneTime+5;notify('↝  '+L((p.memory?nextStop(p):goal(p))[0]));return;}
    if(lines[event]){say(event);chime(2);notify('✓ '+L('save'));}
    if(event.startsWith('note')){line=L(event);subtitle=sceneTime+7;}
@@ -431,7 +459,10 @@ export function chapter(book,api){
   frame(renderer,dt){
    if(stage==='road')return road.frame(renderer,dt);
    p.lens=lens.update(dt);
-   if(stage==='play')tension.update(p.chase,0,p.memory?1:0,calm(),p.shadow.x>p.x?.65:-.65);
+   if(stage==='play'){
+    tension.update(p.chase,0,p.memory?1:0,calm(),p.shadow.x>p.x?.65:-.65);
+    if(!calm()&&!p.memory&&p.r.wards===3&&p.z<6)tension.prepareDoor();
+   }
    if(stage==='reveal'||stage==='snare'){
     const prev=shot;shot+=dt;sceneTime+=dt;
     if(!calm()&&prev<=5.3&&shot>5.3){sound(162,1.4,.15,0,33);sound(1430,.59,.038,0,210);}
@@ -451,6 +482,7 @@ export function chapter(book,api){
     sceneTime+=dt;
     const move={x:ax+Number(pressed('right'))-Number(pressed('left')),z:az+Number(pressed('down'))-Number(pressed('up')),run:pressed('run'),sneak:pressed('sneak')};
     Object.assign(move,relative(move.x,move.z,p.lens.yaw+(view===1?Math.PI:0)));
+    const beforeEntry=p.entry;
     const protectedBefore=p.r.thread==='held';
     const steps=Math.ceil(dt*60);
     for(let j=0;j<steps;j++)tick(p,dt/steps,move);
@@ -463,8 +495,14 @@ export function chapter(book,api){
      else{screen('caught');say('caught');}
      if(!calm())sound(124,1,.18,0,36);
     }else{
+     if(p.entry!==beforeEntry){
+      const h=hallAt(p.x,p.z);
+      if(h&&!calm()){
+       if(tension.doorway(h.x)!==false)notify(L('scream'));
+      }
+     }
      if(!p.memory&&p.ward&&p.z<=5.4&&!warning){
-      warning=true;say('safe');
+      warning=true;notify(L('courtyard'));
       for(const harmonic of [1,2,3,4])sound(172*harmonic,3.4,.18/harmonic,0,211*harmonic);
      }
      if(sceneTime>=toneAt){

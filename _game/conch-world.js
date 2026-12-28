@@ -1,3 +1,4 @@
+import {sanctuaries,keepsakes} from './conch-temples.js';
 import {orbit} from './night-camera.js';
 import {seatedVisitor} from './traveller.js';
 import {prop} from './odisha-models.js';
@@ -6,11 +7,11 @@ import * as T from 'three';
 import {decorate} from './lanes.js';
 import {rites} from './conch.js';
 import {human} from './stride.js';
-import {places,blocks,targets,point,goal} from './conch.js';
+import {places,blocks,targets,point,goal,heightAt,templeSolid,hallAt} from './conch.js';
 
 export function nightWorld(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(56,1,.06,185);
- const visitor=seatedVisitor(scene);
+ const visitor=seatedVisitor(scene),temples=sanctuaries(scene);
  const tau=2*Math.PI,up=new T.Vector3(0,1,0);
  let seed=75;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
  const material=(color,lit=false)=>lit?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.74});
@@ -71,7 +72,7 @@ export function nightWorld(){
   for(let i=0;i<6;i++)rod(i%2?amber:brick,x,k*(18.7+i*.43),z,(3-i*.37)*k,.46*k,(3-i*.37)*k);
   orb(amber,x,k*21.45,z,.68*k,1.12*k,.68*k);
  }
- spire(0,-22,1.34);spire(-8,-17,.71);spire(9,-20,.84);
+ spire(0,-22,1.34);
  const wheel=new T.TorusGeometry(1.06,.086,8,32);
  add(wheel,cream,0,31.5,-22,1,1,1,0,0,0,true);
  for(let i=0;i<4;i++)box(cream,0,31.5,-22,2.12,.068,.07,0,0,i*Math.PI/4,true);
@@ -79,8 +80,15 @@ export function nightWorld(){
  const flag=new T.Mesh(new T.PlaneGeometry(5.4,1.46,16,2),new T.MeshBasicMaterial({color:0xff4121,side:T.DoubleSide}));
  flag.position.set(-2.7,34,-22);scene.add(flag);
  for(const side of [-1,1])prop(scene,'trishul',side*3.2,.025,3.8,0,2.8,true).catch(console.warn);
- // Bundled CC0 ruin arch, carved gate pillars, abandoned cart, crate, and votive candles.
- placeFreeProp(scene,'arch_round.glb',{x:0,y:0,z:5.6,height:6.4,rotY:0});
+ // A lit threshold across the lane, clear of the camera and the ritual stations.
+ for(const side of [-1,1]){
+  rod(stone,side*4.78,3.05,5.64,.229,6.1,.229);
+  for(const y of [.21,.68,5.76,6.05])rod(amber,side*4.78,y,5.64,.368,.174,.368);
+ }
+ for(let k=0;k<=42;k++){
+  const a=k*Math.PI/42;
+  box(k%3?stone:amber,4.78*Math.cos(a),6.16+1.65*Math.sin(a),5.64,.335,.405,.355,0,0,Math.atan2(-1.65*Math.cos(a),4.78*Math.sin(a)));
+ }
  for(const side of [-1,1]){
   placeFreeProp(scene,'pillar_square.glb',{x:side*5.2,y:0,z:4.8,height:2.4,rotY:0});
   placeFreeProp(scene,'candle_multiple.glb',{x:side*4.6,y:0,z:3.6,height:.46,rotY:side*.4});
@@ -89,15 +97,7 @@ export function nightWorld(){
  placeFreeProp(scene,'box_large.glb',{x:6.7,y:0,z:24.2,height:1.05,rotY:-.35});
  placeFreeProp(scene,'candle_triple.glb',{x:-5.6,y:0,z:12.2,height:.42,rotY:.2});
  placeFreeProp(scene,'lantern_01.glb',{x:5.6,y:0,z:12.2,height:.56,rotY:-.3});
- for(let i=0;i<7;i++)box(i%2?0xf0aa4e:0xffeac7,0,7.5+i*.73,-9,15-i*1.8,.8,10-i*1.18);
  for(const side of [-1,1]){
-  box(stone,side*9.2,2.5,-8,10,5,4);
-  for(let i=0;i<5;i++){
-   const x=side*(3+i*1.06);
-   rod(0xffdfa8,x,3.6,-5,.43,7.2,.43);
-   for(const y of [.34,.83,5.95,6.81])box(brick,x,y,-5,1.02,.32,1.02);
-   glow(cream,x,5.54,-4.51,.1,.26,.1);
-  }
   for(let z=-1;z<60;z+=5){
    const x=side*(12.1+rnd()),h=4+rnd()*6;
    box([0x834536,0x677789,0xb98566,0x3f5d6a][Math.floor(rnd()*4)],x,h/2,z,4.8,h,5);
@@ -130,7 +130,7 @@ export function nightWorld(){
   box(0x75412e,x,.68,z,2*w,1.32,2*h);box(stone,x,1.38,z,2*w+.07,.14,2*h+.07);
   for(let i=0;i<24;i++)orb(i%2?0xdf6a21:0xb39d23,x+(rnd()-.5)*1.76*w,1.52+rnd()*.13,z+(rnd()-.5)*1.6*h,.135,.14,.14);
  }
- const posts={};
+ const posts={},items=keepsakes();
  for(const [id,x,z] of places){
   if(id==='gate'||rites.includes(id))continue;
   if(id.startsWith('hide')){
@@ -150,8 +150,7 @@ export function nightWorld(){
     for(let i=-1;i<=1;i++)add(new T.CylinderGeometry(.09,.23,.39,12),amber,x+i*.5,2.19-i*.08,z,1,1,1);
    }else{rod(amber,x,1.13,z,.37,.22,.37);glow(cream,x,1.4,z,.08,.23,.08);}
   }
-  const mesh=new T.Mesh(small?cube:new T.OctahedronGeometry(.25),material(id.startsWith('cell')?0xa1fbeb:id.startsWith('note')?0xfff4c5:amber,true));
-  if(small)mesh.scale.set(.36,.43,.09);
+  const mesh=small?items[id.slice(0,4)].clone():new T.Mesh(new T.OctahedronGeometry(.25),material(amber,true));
   mesh.position.set(x,small?.75:2.2,z);scene.add(mesh);
   posts[id]={mesh,ring:pool(0xffb049,.23,1.42,1.42)};
   posts[id].ring.position.set(x,.029,z);
@@ -208,31 +207,35 @@ export function nightWorld(){
   flagPos.needsUpdate=true;
   motes.position.y=Math.sin(t*.43)*.46;
   const active=targets(r);
+  const hall=hallAt(x,z),elevation=heightAt(x,z);temples(p,t,calm);
   for(const [id,{mesh,ring}] of Object.entries(posts)){
    const lit=id==='west'&&r.lights&1||id==='east'&&r.lights&2;
-   mesh.visible=!r.items.includes(id)&&(/^(note|cell)/.test(id)||active.includes(id)||id==='rescue'&&r.bell&&!r.rescue);
-   mesh.rotation.y=t*1.5;ring.visible=mesh.visible||!!lit;
+   mesh.visible=!p.tour&&!r.items.includes(id)&&(/^(note|cell)/.test(id)||active.includes(id)||id==='rescue'&&r.bell&&!r.rescue);
+   mesh.rotation.y=calm?0:/^(note|cell)/.test(id)?.5*Math.sin(t*1.6):t*1.5;ring.visible=mesh.visible||!!lit;
    ring.material.color.set(lit?0x72ffd2:0xffb049);ring.scale.setScalar(lit?3.35:1.36);
   }
-  const [,gx,gz]=goal(p);marker.position.set(gx,.055,gz);
+  const [,gx,gz]=goal(p);marker.position.set(gx,heightAt(gx,gz)+.06,gz);
   halo.visible=r.wards===3;
   halo.scale.setScalar(4.4+.16*Math.sin(t*2));
-  beacon.intensity=r.wards===3?365:185;
-  marker.scale.setScalar(1.4+Math.sin(3*t)*.12);marker.visible=!won;
+  beacon.intensity=T.MathUtils.lerp(31,r.wards===3?176:155,T.MathUtils.smoothstep(z,-5.8,-1.3));
+  torch.position.y+=elevation;
+  if(hall)torch.intensity=p.lamp?6:1;
+  marker.scale.setScalar(1.4+Math.sin(3*t)*.12);marker.visible=!won&&!p.tour&&(!hall||!hall.x);
   ripple.visible=p.stun>2.9;ripple.scale.setScalar((4-p.stun)*7);ripple.position.set(x,.075,z);
   if(lastRun!==p){lastRun=p;follower.set(x+.94,0,z+1);}
   const altar=details(p,t,calm,won);
-  const mate=r.rescue;
+  const mate=r.rescue&&!p.tour;
   follower.lerp(new T.Vector3(x+(x>7?-1.24:1.24),0,z+(p.ward?-.25:.48)),.16);
   for(const [name,{root,body,feet}] of Object.entries(cast)){
    const main=name===hero;
    root.visible=altar?false:main?!p.hidden:!!mate&&!p.hidden||!mate&&r.bell&&!won;
-   if(main)root.position.set(x,0,z);else if(mate)root.position.copy(follower);else root.position.set(-7.2,0,12);
+   if(!main&&(p.tour||z< -2.1))root.visible=false;
+   if(main)root.position.set(x,elevation,z);else if(mate)root.position.copy(follower);else root.position.set(-7.2,0,12);
    root.rotation.y=main||mate?p.yaw:0;
    body?.pose(p.phase,main||mate?Math.min(1,p.speed*.52):0,p.running?1:0,false,'',0,0,t);
-   feet.visible=root.visible;feet.position.set(root.position.x,.041,root.position.z);
+   feet.visible=root.visible;feet.position.set(root.position.x,root.position.y+.041,root.position.z);
   }
-  shade.visible=!won&&!altar&&((r.radio&&r.difficulty>0&&!p.ward)||shot>0);
+  shade.visible=!p.tour&&!won&&!altar&&((r.radio&&r.difficulty>0&&!p.ward)||shot>0);
   if(shot>0)shade.position.set((shot-2.45)*4,.12,51);
   else if(dip>.01)shade.position.set((p.blackout-1.4)*4,.13,43);
   else shade.position.set(s.x,.1+.1*Math.sin(t*3),s.z);
@@ -253,8 +256,17 @@ export function nightWorld(){
   }else if(won){
    camera.position.set(x*.3,2.2+day*2.8,10+day*8);camera.lookAt(0,5+day*8,-12);
   }else{
-   orbit(camera,x,z,p.lens,view===2?2.36:ratio<.93?4.25:3.62,.4,
-    (u,v)=>Math.abs(u)>5.7||v<-.65,0,view===1?Math.PI:0);
+   const distance=orbit(camera,x,z,p.lens,view===2?2.36:ratio<.93?4.25:3.62,hall?.69:.4,
+    (u,v)=>Math.abs(u)>9.91||templeSolid(u,v,.12),elevation,view===1?Math.PI:0);
+   if(distance<.62){cast[hero].root.visible=false;cast[hero].feet.visible=false;}
+   if(hall&&view!==1){
+    // Lift the view as the player approaches. Keep orbit and look-back controls.
+    const a=T.MathUtils.smoothstep(-z,4.18,9.95)*Math.max(0,Math.cos(p.lens.yaw))**4;
+    const lift=1.04*a;
+    camera.position.y+=lift;
+    const s=Math.sin(p.lens.yaw),c=Math.cos(p.lens.yaw);
+    camera.lookAt(x-1.32*s+(hall.x-x)*a*.39,1.27+elevation+.74*a-1.32*Math.tan(p.lens.pitch),z-1.32*c);
+   }
   }
   visitor(p,t,calm,shot>0||won);
   sky.position.copy(camera.position);renderer.render(scene,camera);
