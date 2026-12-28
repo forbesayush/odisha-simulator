@@ -151,12 +151,12 @@ try{
   assert.ok(await retry(()=>evaluate("document.documentElement.dataset.fleet==='ready'&&document.documentElement.dataset.officers==='8'&&document.documentElement.dataset.scooty==='ola'&&document.documentElement.dataset.collection==='11'&&document.documentElement.dataset.odia==='ready'")),'Missing coast models or Odia typeface');
 
   const stems=[...chapterIds.flatMap(id=>['open','reply-mousa','reply-mousi','end','handoff'].map(k=>id+'-'+k)),'shore-last','finale-0','finale-1','finale-2'];
-  for(const id of ['wick','echo','thread'])for(let k=0;k<4;k++)stems.push('court-'+id+'-'+k);
+  for(const id of ['wick','echo','thread','pennant','slate'])for(let k=0;k<4;k++)stems.push('court-'+id+'-'+k);
   for(const k of ['intro','signal','west','east','ring','rescue','safe','home','alone','caught','petals','water','flame','woven','filled','lit'])stems.push('conch-'+k);
   for(const k of ['arrival','showing','rollcall','ticketHome'])stems.push('conch-'+k);
   for(let k=0;k<21;k++)if(k%7!==6)stems.push('conch-tape'+k);
   const speechFiles=stems.flatMap(key=>['or','en','hi'].map(code=>key+'-'+code));
-  assert.equal(speechFiles.length,252);
+  assert.equal(speechFiles.length,276);
   for(const voice of ['market','crossing','coast','kitchen',...speechFiles]){
    const sound=await fetch(new URL('assets/voices/'+voice+'.wav',game));
    assert.equal(sound.status,200,voice);

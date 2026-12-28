@@ -30,27 +30,33 @@ export function templeWall(x,z,pad){
 }
 // Bake the stone tracery and foliage once. Repeated ornaments share one draw call.
 function batch(group){
- const vs=[],ns=[],cs=[],m=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),normal=new T.Matrix3(),c=new T.Color();
+ const vs=[],ns=[],cs=[],indices=[],m=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),normal=new T.Matrix3(),c=new T.Color();
  const cube=new T.BoxGeometry(),round=new T.IcosahedronGeometry(1,0),cyl=new T.CylinderGeometry(1,1,1,12);
  function add(g,tint,x,y,z,w,h,d,rx=0,ry=0,rz=0){
   q.setFromEuler(new T.Euler(rx,ry,rz));m.compose(v.set(x,y,z),q,new T.Vector3(w,h,d));normal.getNormalMatrix(m);
   c.set(tint);
   const {position,normal:n}=g.attributes;
-  for(let j=0;j<(g.index?.count??position.count);j++){
-   const i=g.index?g.index.getX(j):j;
+  // Preserve the indexed vertices of curved faces and the seams of hard edges.
+  const offset=vs.length/3;
+  if(g.index){
+   for(const index of g.index.array)indices.push(offset+index);
+  }else{
+   for(let i=0;i<position.count;i++)indices.push(offset+i);
+  }
+  for(let i=0;i<position.count;i++){
    v.fromBufferAttribute(position,i).applyMatrix4(m);vs.push(v.x,v.y,v.z);
    v.fromBufferAttribute(n,i).applyNormalMatrix(normal);ns.push(v.x,v.y,v.z);
    cs.push(c.r,c.g,c.b);
   }
  }
  function finish(textured=false){
-  const g=new T.BufferGeometry();
+  const g=new T.BufferGeometry();g.setIndex(indices);
   for(const [key,array] of [['position',vs],['normal',ns],['color',cs]])g.setAttribute(key,new T.Float32BufferAttribute(array,3));
   const obj=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.88}));
   if(textured){
    const uv=[];
    for(let j=0;j<vs.length;j+=3){
-    const [x,y,z]=[vs[j],vs[j+1],vs[j+2]];
+    const x=vs[j],y=vs[j+1],z=vs[j+2];
     uv.push((Math.abs(ns[j])>.7?z:x)*.72,(Math.abs(ns[j+1])>.7?z:y)*.72);
    }
    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));obj.material.map=sandstone();
@@ -131,7 +137,8 @@ export function hall(group,i){
   orb(j%2?shadow:0xffffce,1.29*Math.sin(a),H+.012,7.24+1.29*Math.cos(a),.116,.009,.39,0,a);
  }
  box(shadow,0,3.12,3.27,8.58,3.74,.5);
- shrine(batch(group),i);
+ const altar=shrine(batch(group),i);
+ altar.name='sanctum';
  if(i>=3){
   tower({box,rod,orb},i,stone,edge,shadow);
   for(const side of [-1,1]){
@@ -211,6 +218,8 @@ export function hall(group,i){
  const ring=new T.Mesh(new T.RingGeometry(.57,.64,48),new T.MeshBasicMaterial({color:0xffc448,side:T.DoubleSide}));
  ring.rotation.x=-Math.PI/2;group.add(ring);
  const pebble=new T.Mesh(new T.OctahedronGeometry(.145),ring.material);group.add(pebble);
+ ring.visible=pebble.visible=false;
+ for(const item of items)item.visible=false;
  return (time,target,lit)=>{
   ring.visible=pebble.visible=!!target;
   if(target){
