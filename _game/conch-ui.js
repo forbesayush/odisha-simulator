@@ -225,7 +225,8 @@ export function chapter(book,api){
   shell.style.setProperty('--alarm',calm()?0:p.chase*.62);
   const hall=m?null:hallAt(p.x,p.z);
   const exit=hall&&hall.x!==0;
-  const dir=Math.atan2((exit?hall.x:g[1])-p.x,p.z-(exit?0:g[2]))+(p.lens?.yaw||0)+(view===1?Math.PI:0);
+  const approach=!m&&r.wards===3&&!hall&&Math.abs(p.x)>1.36;
+  const dir=Math.atan2((exit?hall.x:g[1])-p.x,p.z-(exit?0:approach?Math.max(p.z,0):g[2]))+(p.lens?.yaw||0)+(view===1?Math.PI:0);
   const arrow='↑↗→↘↓↙←↖'[(Math.round(dir*4/Math.PI)+8)%8];
   $('ncTime').textContent='PURI    /    '+clock(r.seconds)+'   ·   ✉ '+collected(r)+'/3';
   $('ncGoal').textContent=L(g[0]);$('ncDist').textContent=(book.hints||guide>sceneTime?arrow+'  '+Math.round(dist)+' m    ':'')+'✦ '+((r.lights&1)+((r.lights&2)>>1))+'/2';
@@ -237,9 +238,12 @@ export function chapter(book,api){
   }
   if(!m&&r.wards===3){
    $('ncGoal').textContent=hall?L(hall.id):L('courtyard');
-   $('ncDist').textContent=p.tour?(hall?L(prompt?'offering':'approach'):L('visitTemples')):exit?L('leaveHall'):arrow+'  '+Math.round(dist)+' m · '+L('gate');
+   const guidance=p.tour?'':Math.round(dist)+' m · ';
+   $('ncDist').textContent=hall
+    ?exit&&!p.tour?L('leaveHall'):L(prompt==='gate'?'finishNight':prompt?'offering':'approach')
+    :arrow+' '+guidance+L('gate');
    if(p.tour)$('ncTime').textContent='PURI    /    '+clock(r.seconds);
-   $('ncExtra').textContent=p.tour?'':r.rescue?'✓ '+L('rescue'):'';
+   $('ncExtra').textContent=hall?.id==='jagannath'?L('triad'):p.tour?'':r.rescue?'✓ '+L('rescue'):'';
   }
   if(r.thread==='held')$('ncExtra').textContent+=($('ncExtra').textContent?'  ·  ':'')+'⌁ '+L('bound');
   $('ncenergy').value=p.breath;$('nclamp').value=p.charge;$('ncfear').value=p.fear;
@@ -258,15 +262,19 @@ export function chapter(book,api){
   if(!showMap)return;
   const c=$('ncMap').getContext('2d');c.clearRect(0,0,168,276);c.fillStyle='#102330dd';c.fillRect(0,0,168,276);
   if(m)return memoryMap(c,p,g,book.hints||guide>sceneTime);
-  const X=x=>84+x*7,Z=z=>p.tour?86+z*5.75:60+z*3.55;
+  const X=x=>104+x*5.15,Z=z=>p.tour?86+z*5.75:60+z*3.55;
   const dot=(x,z,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(X(x),Z(z),r,0,Math.PI*2);c.fill();};
   const depth=Z(threshold)-Z(-13.65);
   c.fillStyle='#ffd98844';c.fillRect(0,0,168,Z(5.4));
   for(const h of halls){
-   c.fillStyle=h===hall?'#72f3cd':'#c7a669';c.fillRect(X(h.x-h.half),Z(-13.65),h.half*14,depth);
-   c.fillStyle='#102330';c.fillRect(X(h.x-h.half)+2,Z(-13.65)+2,h.half*14-4,depth-4);c.fillRect(X(h.x)-10,Z(threshold)-4,20,8);
+   c.fillStyle=h===hall?'#72f3cd':'#c7a669';c.fillRect(X(h.x-h.half),Z(-13.65),h.half*10.3,depth);
+   c.fillStyle='#102330';c.fillRect(X(h.x-h.half)+2,Z(-13.65)+2,h.half*10.3-4,depth-4);c.fillRect(X(h.x)-7,Z(threshold)-4,14,8);
+   if(p.tour){
+    c.fillStyle=h===hall?'#72f3cd':'#ffdb93';c.textAlign='center';c.font='bold 14px system-ui';
+    c.fillText(L(h.id==='jagannath'?'gate':h.id).split(' ')[0].slice(0,1),X(h.x),Z(-10));
+   }
   }
-  if((book.hints||guide>sceneTime)&&!p.tour){c.strokeStyle='#ffcb76';c.setLineDash([4,5]);c.beginPath();c.moveTo(X(p.x),Z(p.z));if(exit){c.lineTo(X(hall.x),Z(0));c.lineTo(X(0),Z(0));}c.lineTo(X(g[1]),Z(g[2]));c.stroke();}
+  if((book.hints||guide>sceneTime)&&!p.tour){c.strokeStyle='#ffcb76';c.setLineDash([4,5]);c.beginPath();c.moveTo(X(p.x),Z(p.z));if(exit){c.lineTo(X(hall.x),Z(0));c.lineTo(X(0),Z(0));}else if(approach)c.lineTo(X(0),Z(Math.max(p.z,0)));c.lineTo(X(g[1]),Z(g[2]));c.stroke();c.setLineDash([]);}
   for(const [id,x,z] of places){
    if(p.tour)continue;
    if(r.items.includes(id)||id==='rescue'&&(!r.bell||r.rescue))continue;
@@ -379,7 +387,7 @@ export function chapter(book,api){
     [220,330,440].forEach((f,i)=>sound(f,3,.108,i*.27));return;
    }
    if(p.status!=='play'){screen(p.status);return;}
-   if(event==='guide'&&p.tour){notify(L('courtyard'));return;}
+   if(event==='guide'&&p.tour){notify([...halls].sort((a,b)=>a.x-b.x).map(h=>L(h.id==='jagannath'?'gate':h.id).split(' · ')[0]).join(' · '));return;}
    if(event==='guide'){guide=sceneTime+5;notify('↝  '+L((p.memory?nextStop(p):goal(p))[0]));return;}
    if(lines[event]){say(event);chime(2);notify('✓ '+L('save'));}
    if(event.startsWith('note')){line=L(event);subtitle=sceneTime+7;}

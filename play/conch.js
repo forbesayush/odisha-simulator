@@ -12,23 +12,29 @@ export const point=id=>places.find(a=>a[0]===id);
 export const blocks=[[-3.7,45,1.45,.72],[3.9,36,1.7,.86],[-3.8,33,1.36,.83],[4,25,1.35,.8],[-3.6,17,1.4,.79],[3.8,12,1.35,.84]];
 export const distance=(p,[,x,z])=>Math.hypot(p.x-x,p.z-z);
 const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
-// The three doorways share the same coordinates with the renderer and map.
+// The four doorways share the same coordinates with the renderer and map.
 export const halls=[
- {id:'lakshmi',x:-7.25,half:3.02},
- {id:'durga',x:0,half:3.65},
- {id:'saraswati',x:7.25,half:3.02}
+ {id:'lakshmi',x:-7.65,half:3.02},
+ {id:'durga',x:-14.65,half:3.45},
+ {id:'saraswati',x:7.65,half:3.02},
+ {id:'jagannath',x:0,half:4.23,altar:2.52}
 ];
+const westWall=Math.min(...halls.map(h=>h.x-h.half));
+const eastWall=Math.max(...halls.map(h=>h.x+h.half));
 export const threshold=-4.1;
 export const hallAt=(x,z)=>z<=threshold&&z>=-13.65?halls.find(h=>Math.abs(x-h.x)<h.half):undefined;
 export const heightAt=(x,z)=>z>=-2.3?0:halls.some(h=>Math.abs(x-h.x)<h.half)?limit((-z-2.3)*.3,0,.54):0;
 export function templeSolid(x,z,pad=.28){
+ // The west terrace ends at the market wall. Slide along it without snapping
+ // a player to the middle of the lane when they turn back towards town.
+ if(x<westWall+pad||x>eastWall-pad||z>5.4-pad&&Math.abs(x)>9)return true;
  if(z>-2.3+pad)return false;
  const h=halls.find(a=>Math.abs(x-a.x)<a.half);
  if(!h||z< -13.48+pad)return true;
  const u=Math.abs(x-h.x);
  if(z>threshold-.32-pad)return u>1.66-pad;
  if(u>h.half-.27-pad)return true;
- if(z< -11.48+pad&&u<1.84+pad)return true;
+ if(z< -11.48+pad&&u<(h.altar||1.84)+pad)return true;
  return u>h.half-1.05-pad&&[6.45,9.64,12.66].some(row=>Math.abs(z+row)<.36+pad);
 }
 export function visitTemples(){
@@ -213,8 +219,7 @@ function move(p,dt,input){
  if(len){
   const dir=Math.atan2(dx,dz)-p.yaw;
   p.yaw+=Math.atan2(Math.sin(dir),Math.cos(dir))*(1-Math.exp(-17*dt));
-  const edge=z<5.4?9.9:9;
-  const nx=p.memory?x+v*dt*dx/len:limit(x+v*dt*dx/len,-edge,edge),nz=p.memory?z+v*dt*dz/len:limit(z+v*dt*dz/len,r.wards===3?-13.1:6.1,p.tour?4.9:58);
+  const nx=p.memory?x+v*dt*dx/len:limit(x+v*dt*dx/len,westWall,eastWall),nz=p.memory?z+v*dt*dz/len:limit(z+v*dt*dz/len,r.wards===3?-13.1:6.1,p.tour?4.9:58);
   if(open(nx,z))p.x=nx;if(open(p.x,nz))p.z=nz;
  }
  const moved=Math.hypot(p.x-x,p.z-z);
