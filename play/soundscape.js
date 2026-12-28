@@ -91,7 +91,7 @@ function loadLine(key){
 export function preload(key){
  if(context&&enabled&&mode!=='field'&&key&&!document.hidden)loadLine(key).catch(()=>{});
 }
-export async function say(key,force=false,dialogue=null,voiceLanguage=language,deviceOnly=false){
+export async function say(key,force=false,dialogue=null,voiceLanguage=language){
  if(!context||!key||!enabled||document.hidden||mode==='field'||!levels.master||!levels.dialogue)return;
  if(!force&&(speaking()||context.currentTime-last<9))return;
  stopVoice();const gen=generation;
@@ -156,7 +156,6 @@ export async function say(key,force=false,dialogue=null,voiceLanguage=language,d
   }catch{if(valid())finish('blocked');return;}
   if(!valid())return;
  }
- if(deviceOnly){if(!local(false))finish('subtitles');return;}
  if(mode==='device'&&local(true))return;
  return file();
 }

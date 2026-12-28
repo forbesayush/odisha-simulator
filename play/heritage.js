@@ -33,7 +33,7 @@ export function setupCourts(scene,reserved){
   const update=hall(group,i);
   const plate=label(t.name.or+' · '+t.name.en,6.8,1.13);
   plate.position.set(0,4.49,i>=3?12.16:11.57);group.add(plate);
-  groups.push({group,floats,update,plate});
+  groups.push({group,floats,update,plate,altar:group.getObjectByName('sanctum')});
   const rail=new T.MeshStandardMaterial({color:0x543622});
   for(const x of [-3.8,3.8]){
    const post=new T.Mesh(new T.CylinderGeometry(.075,.09,3.8,8),rail);
@@ -65,9 +65,11 @@ export function setupCourts(scene,reserved){
  }
  return (p,time,open,journey)=>{
   trees(p);
-  for(const [i,{group,floats,update,plate}] of groups.entries()){
+  for(const [i,{group,floats,update,plate,altar}] of groups.entries()){
    const d=group.position.distanceToSquared(p);
    group.visible=d<(compact?205:360)**2;
+   if(!group.visible)continue;
+   altar.visible=d<(compact?65:115)**2;
    plate.visible=p.z-group.position.z>16.8||Math.abs(p.x-group.position.x)>8;
    if(d<95**2){
     const t=tales[i],active=journey?.id===t.id;

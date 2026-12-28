@@ -140,6 +140,10 @@ function sections(view){
  $('pages').scrollTop=0;
 }
 for(const b of $('tripTabs').children)b.onclick=()=>sections(b.dataset.view);
+function stationHint(t){
+ const place=[ui.entranceMark,ui.leftMark,ui.rightMark][t.order[journey.stage]];
+ return label(t.action)+' · '+label(place);
+}
 function templeMenu(){
  $('hindiTrack').checked=journey.hindi;
  const total=tales.length+stories.length+1;
@@ -153,8 +157,8 @@ function templeMenu(){
   article.className='tale'+(active?' current':'');article.dataset.id=t.id;
   small.textContent=(done?'✓  ':'')+label(temples[i].name)+(active?' · '+journey.stage+'/3':done?'':' · ₹150');
   title.textContent=label(t.title);const action=document.createElement('span');
-  action.textContent=label(t.action)+(active?'  ·  '+(journey.stage+1)+' / 3':'');
-  if(active)small.textContent=label(temples[i].name);
+  action.textContent=active?stationHint(t):label(t.action);
+  if(active)small.textContent=label(temples[i].name)+' · '+(journey.stage+1)+' / 3';
   captions.append(small,title,action);
   const play=document.createElement('button');
   play.textContent=label(active?ui.keepGoing:done?ui.replay:ui.playTale)+'  →';
@@ -171,10 +175,11 @@ function narrate(i,k){
  const line=tales[i].lines[k],code=journey.hindi?'hi':lang;
  lastLine={i,k};leaveMessage=time+Math.max(8,label(line).length*.12);
  $('taleLine').textContent=label(line);
+ $('taleLine').scrollTop=$('taleSpeech').scrollTop=0;
  $('taleReplay').textContent='↻ '+code.toUpperCase();
  $('taleSpeech').hidden=false;
  if(!audio&&loaded.soundEnabled!==false)toggleSound();
- if(sound)audioFX.say('court-'+tales[i].id+'-'+k+'-'+code,true,line,code,tales[i].device);
+ if(sound)audioFX.say('court-'+tales[i].id+'-'+k+'-'+code,true,line,code);
 }
 $('taleReplay').onclick=()=>{
  if(!lastLine)return;
@@ -200,7 +205,7 @@ function interactTemple(){
  releaseControls();vehicle.speed=0;
  const cash=finishStep(journey,account);
  if(sound){
-  if(i===1){
+  if(i===1&&audio?.ac&&channel('effects')){
    const ctx=audio.ac;
    for(const ratio of [1,2.02,3.93]){
     const o=ctx.createOscillator(),g=ctx.createGain();
@@ -610,7 +615,7 @@ function refreshObjective(){
   const i=taleIndex();
   $('chapter').textContent=label(temples[i].name)+'  ·  '+(journey.stage+1)+' / 3';
   $('mission').hidden=false;$('mission').textContent=label(tales[i].title);
-  $('goal').textContent=label(tales[i].action);
+  $('goal').textContent=stationHint(tales[i]);
  }
  const carNames={ambassador:tr('Ambassador','एम्बेसडर','ଆମ୍ବାସାଡର'),'ghats-suv':ui.suv,'touring-car':ui.hatch,'sports-gt':tr('Kalinga GT','कलिंगा GT','କଳିଙ୍ଗ GT'),'coastal-suv':tr('Chilika SUV','चिलिका SUV','ଚିଲିକା SUV'),'odisha-taxi':tr('City Taxi','सिटी टैक्सी','ସିଟି ଟ୍ୟାକ୍ସି'),'police-cruiser':tr('Patrol Cruiser','पेट्रोल क्रूज़र','ପାଟ୍ରୋଲ୍ କ୍ରୁଜର୍'),'delivery-van':tr('Courier Van','कूरियर वैन','କୁରିଅର ଭ୍ୟାନ୍'),'pickup-truck':tr('Ghat Pickup','घाट पिकअप','ଘାଟ ପିକଅପ୍')};
  const scooterNames={ola:'OLA Electric',urban:'Urban',bicycle:'Desi Cycle'};

@@ -15,8 +15,26 @@ export function shrine(b,i){
  const width=i===3?2.25:1.45;
  box(0x25181a,0,3.13,3.57,6.55,3.72,.12);
  box(cloth,0,3.13,3.66,width*2+.56,3.62,.08);
+ // Pleated backdrop, woven border and suspended brass lamps.
+ const folds=18+i*2;
+ const pleat=(width*2+.56)/folds;
+ const shade=new T.Color(cloth).multiplyScalar(.52).getHex();
+ for(let k=0;k<folds;k++){
+  const x=(k-(folds-1)*.5)*pleat;
+  box(shade,x,3.13,3.704,pleat*.28,3.58,.012);
+  for(const y of [2.03,4.70]){
+   box(gold,x,y,3.726,.073,.073,.025,0,0,Math.PI/4);
+  }
+ }
+ for(const y of [1.94,2.12,4.61,4.79])box(gold,0,y,3.72,width*2+.56,.022,.022);
  for(const side of [-1,1]){
   const x=side*(width+.29);
+  const hang=side*(i===3?2.91:2.45);
+  rod(gold,hang,4.49,3.99,.015,.91,.015);
+  for(let k=0;k<5;k++)bead(hang,4.12+k*.16,3.99,.042,gold);
+  oval(0xa65a26,hang,4.01,3.99,.205,.095,.155);
+  rod(gold,hang,4.058,3.99,.226,.046,.17);
+  oval(0xffdf86,hang,4.16,4.12,.039,.107,.032);
   rod(gold,x,3.09,3.76,.09,3.6,.09);
   for(let n=0;n<13;n++)bead(x,1.6+n*.25,3.86,.065,n%3?orange:ivory);
   rod(gold,side*2.95,1.96,4.22,.047,1.4,.047);
@@ -63,6 +81,12 @@ export function shrine(b,i){
    const x=d*1.33,y=d?3.35:3.07,r=d?.608:.495,skin=d<0?ivory:d?ink:0xffbd24;
    halo(x,y+.15,r*1.23);
    box(d<0?0x177856:d?0xa92832:0xe37220,x,2.36,4.16,r*1.56,1,.48);
+   for(const side of [-1,1])for(let j=0;j<6;j++){
+    const a=side*(.44+j*.14);
+    bead(x+r*.98*Math.sin(a),y+r*.98*Math.cos(a),4.39,.05,j%2?gold:ivory);
+   }
+   for(let j=-4;j<=4;j++)bead(x+j*r*.11,y-r*.90-.135*(1-j*j/16),4.492,.037,gold);
+   oval(0x169886,x,y-r*.90-.206,4.5,.051,.068,.028);
    for(const h of [1.93,2.015])box(gold,x,h,4.414,r*1.56,.033,.024);
    for(let n=-3;n<=3;n++){
     box(n%2?gold:ivory,x+n*.105,2.136,4.418,.044,.044,.023,0,0,.785);
